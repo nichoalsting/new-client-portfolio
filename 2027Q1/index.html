@@ -456,6 +456,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const k = norm(industry); if (!k) return null;
     if (INDEX.has(k)) return INDEX.get(k);
     for (const g of GROUPS) for (const p of [g.yahooPrefix, g.gicsPrefix]) if (p && (k === norm(p) || k.startsWith(norm(p) + ' -') || k.startsWith(norm(p) + ' '))) return g;
+    
+
+    if (/\breits?\b|real estate investment trust/i.test(k)) return GROUPS.find(g => g.id === 'REITS') || null;
     return null;
   }
   const HK_MARKETS = new Set(['EQ_HK', 'EQ_CN']);
@@ -505,7 +508,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.71';
+  const ENGINE_VERSION = '1.12.72';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -733,7 +736,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '通信服务': 'Communication Services', '通訊服務': 'Communication Services', '通信服務': 'Communication Services', '日常消费品': 'Consumer Staples', '日常消費品': 'Consumer Staples', '必需消費品': 'Consumer Staples', '必需消费品': 'Consumer Staples',
     '原材料': 'Materials', '物料': 'Materials', '能源': 'Energy', '公用事业': 'Utilities', '公用事業': 'Utilities' };
   const GICS_SET = new Set(Object.values(GICS_EN));
-  function gicsSector(v) { const s = str(v); if (!s) return null; if (GICS_EN[s]) return GICS_EN[s]; const en = [...GICS_SET].find(x => x.toLowerCase() === s.toLowerCase()); return en || s; }
+  
+
+  const YAHOO_SECTOR = { 'Technology': 'Information Technology', 'Consumer Defensive': 'Consumer Staples', 'Consumer Cyclical': 'Consumer Discretionary', 'Basic Materials': 'Materials', 'Financial Services': 'Financials', 'Healthcare': 'Health Care' };
+  function gicsSector(v) { const s = str(v); if (!s) return null; if (GICS_EN[s]) return GICS_EN[s]; if (YAHOO_SECTOR[s]) return YAHOO_SECTOR[s]; const en = [...GICS_SET].find(x => x.toLowerCase() === s.toLowerCase()); return en || s; }
   const BBG_ALIASES = {
     code: ['bloomberg_code', 'security', 'ticker', 'bbg_security'],
     beta: ['BETA_ADJ_OVERRIDABLE', 'EQY_BETA', 'beta'],
@@ -793,11 +799,17 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   function classify(row, bbg) {
     if (bbg && bbg.assetClass && ['equity', 'bond', 'bond_fund', 'equity_fund', 'mixed_fund', 'mmf', 'structured', 'derivative'].includes(bbg.assetClass)) return { cls: bbg.assetClass, basis: 'Bloomberg／人手覆寫' };
     const t = [row.product_type_name, row.asset_category, row.stock_name].map(str).join(' ').toLowerCase();
-    const name = str(row.stock_name).toLowerCase();
-    if (/option|期權|期权|warrant|窩輪|窝轮|牛熊|cbbc|future|期貨|期货|\bswap\b/.test(t)) return { cls: 'derivative', basis: '產品類別' };
+    const name = str(row.stock_name).toLowerCase(), typeT = [row.product_type_name, row.asset_category].map(str).join(' ').toLowerCase();
+    
+
+    if (/option|期權|期权|warrant|窩輪|窝轮|牛熊|cbbc|future|期貨|期货|\bswap\b/.test(typeT) || /option|期權|期权|warrant|窩輪|窝轮|牛熊|cbbc|\bfutures\b|期貨|期货|\bswap\b/.test(name)) return { cls: 'derivative', basis: '產品類別' };
     if (/money market|貨幣市場|货币市场|貨幣基金|货币基金|\bmmf\b|現金管理|现金管理/.test(t)) return { cls: 'mmf', basis: '產品類別' };
     if (/treasury|國債|国债|government bond|政府債|政府债/.test(t)) return { cls: 'bond', basis: '產品類別', govt: true };
-    if (/\bfcn\b|\beln\b|\bbcn\b|\bdcn\b|accumulator|累計|累计|autocall|snowball|雪球|fixed coupon|structured|結構|结构|票據|票据|\bnote\b/.test(t)) return { cls: 'structured', basis: '產品類別' };
+    
+
+    const fundName = /\betf\b|exchange.traded|\bfunds?\b|基金/.test(name), bondType = /bond|債券|债券|fixed income|定息/.test(typeT);
+    if (/\bfcn\b|\beln\b|\bbcn\b|\bdcn\b|accumulator|累計|累计|autocall|snowball|雪球|fixed coupon|structured|結構|结构|股票掛鈎|股票挂钩|equity.linked/.test(t) ||
+      (/票據|票据|\bnote\b/.test(t) && !bondType && !fundName)) return { cls: 'structured', basis: '產品類別' };
     if (/bond|債券|债券|fixed income|定息/.test(str(row.product_type_name).toLowerCase() + ' ' + str(row.asset_category).toLowerCase())) return { cls: 'bond', basis: '產品類別' };
     const fundLike = /\betf\b|exchange.traded|交易所買賣基金|交易所买卖基金|上市基金|fund|基金|unit trust|單位信託|单位信托/.test(t);
     if (fundLike) {
@@ -807,7 +819,14 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (/fixed income|bond/.test(fc)) return { cls: 'bond_fund', basis: 'Bloomberg基金類別' };
       if (/mixed|balanced|multi|allocation/.test(fc)) return { cls: 'mixed_fund', basis: 'Bloomberg基金類別' };
       if (/equity/.test(fc)) return { cls: isEtf ? 'equity' : 'equity_fund', basis: 'Bloomberg基金類別' };
-      if (/bond|treasury|債|债|income|收益|credit|信貸|信贷|aggregate|fixed/.test(name)) return { cls: 'bond_fund', basis: '按名稱推斷', inferred: true };
+      
+
+      const eqWord = /equity|equities|\bstocks?\b|股票|股息|dividend/.test(name), bondWord = /bond|treasury|債|债|credit|信貸|信贷|aggregate|fixed income|定息/.test(name);
+      if (/income (and|&) growth|收益及增長|收益及增长|收益增長|收益增长|multi.?asset|多元資產|多元资产/.test(name)) return { cls: 'mixed_fund', basis: '按名稱推斷', inferred: true };
+      if (eqWord && !bondWord) return isEtf ? { cls: 'equity', basis: '產品類別（ETF）' } : { cls: 'equity_fund', basis: '按名稱推斷', inferred: true };
+      
+
+      if (/bond|treasury|債|债|income|收益|credit|信貸|信贷|aggregate|fixed|floating.rate|\bfrn\b|浮息|浮動利率|浮动利率|\bnotes?\b|票據|票据/.test(name)) return { cls: 'bond_fund', basis: '按名稱推斷', inferred: true };
       if (/balanced|mixed|multi.asset|allocation|平衡|混合|多元資產|多元资产/.test(name)) return { cls: 'mixed_fund', basis: '按名稱推斷', inferred: true };
       if (isEtf) return { cls: 'equity', basis: '產品類別（ETF）' };
       
@@ -815,7 +834,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       
 
       if (hkEtfCode(row.bloomberg_code, row.stock_code)) return { cls: 'equity', basis: '香港上市ETF（按交易所代碼）' };
-      if (/equity|stock|growth|tech|股票|科技|增長|增长|dividend|股息|index|指數|指数/.test(name)) return { cls: 'equity_fund', basis: '按名稱推斷', inferred: true };
+      
+
+      if (/equity|stock|growth|tech|股票|科技|增長|增长|dividend|股息|index|指數|指数|gold|黃金|黄金|mining|礦|矿/.test(name)) return { cls: 'equity_fund', basis: '按名稱推斷', inferred: true };
       return { cls: 'mixed_fund', basis: '基金類型不明，按平衡基金假設', inferred: true };
     }
     if (/stock|equity|股票|港股|美股|a股|內地股|内地股|證券|证券|reit|房地產信託|房地产信托/.test(t)) return { cls: 'equity', basis: '產品類別' };
@@ -878,23 +899,32 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const prev = back(k), next = dates[0], accrued = coupon / freq * 100 * (S - prev) / (next - prev), dirty = price + accrued;
     const flows = dates.map((d, i) => [(d - S) / 864e5 / 365.25, coupon / freq * 100 + (i === dates.length - 1 ? 100 : 0)]);
     const pv = y => flows.reduce((s, [t, cf]) => s + cf / Math.pow(1 + y / freq, t * freq), 0);
-    let lo = -0.05, hi = 3; if (pv(lo) < dirty || pv(hi) > dirty) return null;
-    for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (pv(mid) > dirty) lo = mid; else hi = mid; }
-    const y = (lo + hi) / 2, mac = flows.reduce((s, [t, cf]) => s + t * cf / Math.pow(1 + y / freq, t * freq), 0) / dirty;
-    return { ytm: y, modDur: mac / (1 + y / freq), years: (M - S) / 864e5 / 365.25 };
+    let lo = -0.05, hi = 3; if (pv(lo) < dirty) return null;
+    
+
+    
+
+    const capped = pv(hi) > dirty;
+    if (!capped) for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (pv(mid) > dirty) lo = mid; else hi = mid; }
+    const y = capped ? hi : (lo + hi) / 2, mac = flows.reduce((s, [t, cf]) => s + t * cf / Math.pow(1 + y / freq, t * freq), 0) / dirty;
+    return { ytm: y, modDur: mac / (1 + y / freq), years: (M - S) / 864e5 / 365.25, capped: capped || undefined };
   }
    
   function bondPricePct(v) { const n = num(v); return n == null || !(n > 0) ? null : n <= 3 ? n * 100 : n; }
   function estimateBond(row, bbg) {
     const price = bondPricePct(row.last_price), settle = date(row.snapshot_date) || date(row.business_date); if (!settle) return null;
     const t = bondTerms(row, bbg);
-    if (t.maturity && !t.yearOnly && !t.perpetual && t.maturity < settle) return { ytm: 1, modDur: 0, pastDue: true, basis: '已過到期日 ' + t.maturity + ' 仍在持倉：視為違約／重組中的困境債' };
+    
+
+    if (t.maturity && !t.perpetual && (t.yearOnly ? t.maturity.slice(0, 4) < settle.slice(0, 4) : t.maturity < settle)) return { ytm: 1, modDur: 0, pastDue: true, basis: '已過到期日 ' + (t.yearOnly ? t.maturity.slice(0, 4) + ' 年' : t.maturity) + ' 仍在持倉：視為違約／重組中的困境債' };
     if (!(price > 0.5 && price < 300) || t.coupon == null) return null;
     const cands = [];
     if (t.maturity && t.maturity > settle) { const r = bondYieldDuration(price, t.coupon, settle, t.maturity); if (r) cands.push(Object.assign(r, { to: '到期 ' + t.maturity })); }
     if (t.call && t.call > settle && (!t.maturity || t.call < t.maturity)) { const r = bondYieldDuration(price, t.coupon, settle, t.call); if (r) cands.push(Object.assign(r, { to: '贖回日 ' + t.call })); }
-    let best = cands.sort((p, q) => p.ytm - q.ytm)[0];
-    if (!best && t.perpetual && price > 0) { const y = t.coupon * 100 / price; if (y > 0) best = { ytm: y, modDur: Math.min(20, 1 / y), to: '永續債（當期收益率）' }; }
+    
+
+    if (t.perpetual && price > 0) { const y = t.coupon * 100 / price; if (y > 0) cands.push({ ytm: y, modDur: Math.min(20, 1 / y), to: '永續債（當期收益率）' }); }
+    const best = cands.sort((p, q) => p.ytm - q.ytm)[0];
     if (!best) return null;
     return { ytm: best.ytm, modDur: best.modDur, basis: '收益率及久期由CRM價格 ' + round(price, 2) + '、票息 ' + round(t.coupon * 100, 3) + '%、' + best.to + ' 計算（假設每半年付息' + (t.basis.length ? '；' + t.basis.join('；') : '') + '）' };
   }
@@ -933,11 +963,18 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     return pack && pack.industryModel && typeof pack.industryModel === 'object' ? pack.industryModel : IM.CALIBRATION;
   }
    
-  const GOLD_ETF_NAME = /(gold|黃金|黄金).*(\betf\b|trust|shares|基金)|(\betf\b|trust).*(gold|黃金|黄金)|黃金etf|黄金etf/i;
+  
+
+  const GOLD_ETF_NAME = /(gold|黃金|黄金).*(\betf\b|trust|shares)|(\betf\b|trust).*(gold|黃金|黄金)|黃金etf|黄金etf/i;
+  const GOLD_EQUITY = /min(e|ing|er)|礦|矿|jewel|珠寶|珠宝|world gold|世界黃金|世界黄金|gold equit|黃金股|黄金股|precious metals equit/i;
   function isPhysicalGold(row, bbg) {
     const n = str(row.stock_name) + ' ' + str(bbg && bbg.nameZh), fc = str(bbg && bbg.fundClass);
-    if (/min(e|ing|er)|礦|矿|jewel|珠寶|珠宝/i.test(n)) return false;
-    return (/commodit/i.test(fc) && /gold|黃金|黄金/i.test(n)) || GOLD_ETF_NAME.test(n);
+    if (GOLD_EQUITY.test(n) || /equity/i.test(fc)) return false;
+    const listed = /\betf\b|交易所買賣|交易所买卖|上市基金/i.test(n + ' ' + str(row.product_type_name)) || hkEtfCode(row.bloomberg_code, row.stock_code);
+    
+
+    const gearedGold = /\bgold\b|黃金|黄金/i.test(n) && /proshares|direxion|graniteshares|microsectors|leverage shares|\bultra|\b[23]x\b|槓桿|杠杆|反向|做多|做空|[兩两二三]倍|\bbull\b|\bbear\b|inverse/i.test(n);
+    return (/commodit/i.test(fc) && /gold|黃金|黄金/i.test(n)) || GOLD_ETF_NAME.test(n) || (listed && /gold|黃金|黄金/i.test(n) && /基金|fund|trust/i.test(n)) || gearedGold;
   }
   function attachIndustry(m, im, industry) {
     if (!im || !(m.cls === 'equity' || m.cls === 'equity_fund' || m.cls === 'structured') || /^CMD_/.test(m.factor || '')) return m;
@@ -1023,6 +1060,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     if ((c.cls === 'equity' || c.cls === 'equity_fund') && im && isPhysicalGold(row, bbg)) {
       m.cls = 'equity_fund'; m.factor = 'CMD_GOLD'; m.beta = 1; m.betaBasis = '實物黃金ETF'; m.sector = null; m.goldEtf = true; m.marketBasis = '實物黃金ETF：按金價計算';
       m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol.equity_fund; m.bucket = 'E'; m.adv = bbg && bbg.adv > 0 ? bbg.adv : null; m.px = bbg && bbg.px > 0 ? bbg.px : null;
+      
+
+      const lv = leverageOf(row, bbg && bbg.nameZh ? { nameZh: bbg.nameZh } : null);
+      if (lv && lv.lev) { m.lev = lv.lev; m.beta = lv.lev; m.betaBasis = lv.basis; if (!(bbg && bbg.vol != null)) m.vol *= Math.abs(lv.lev); flags.push(lv.basis + '：按金價乘以槓桿倍數作線性估算，未計每日重設的複利損耗，持有一季的實際表現可明顯偏離'); }
       return m;
     }
     if (c.cls === 'equity') {
@@ -1047,6 +1088,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     } else if (c.cls === 'equity_fund') {
       m.factor = fundMarket(row); m.beta = bbg && bbg.beta != null ? clamp(bbg.beta, 0, 2) : a.fundEquityBeta; m.betaBasis = bbg && bbg.beta != null ? 'Bloomberg β' : '預設基金β';
       if (bbg && (bbg.sector || bbg.industry)) { m.sector = bbg.sector || null; attachIndustry(m, im, bbg.industry); }
+      
+
+      if (!m.ind && im && /gold|黃金|黄金/i.test(str(row.stock_name) + ' ' + str(bbg && bbg.nameZh))) { attachIndustry(m, im, 'Gold'); if (m.ind) flags.push('按名稱視作黃金礦業股基金（隨金價及股市）'); }
       m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol.equity_fund; m.bucket = 'E';
     } else if (c.cls === 'mixed_fund') {
       m.factor = fundMarket(row); m.beta = a.fundEquityBeta; m.eqWeight = a.mixedFundEquityWeight; m.dur = a.bondFundModDuration; m.spreadDur = a.bondFundModDuration; m.ytm = a.bondFundYield; m.bucket2 = 'IG';
@@ -1055,8 +1099,12 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const isFund = c.cls === 'bond_fund';
       if (!isFund && !(bbg && bbg.modDur != null && bbg.ytm != null)) { const est = estimateBond(row, bbg); if (est) { bbg = Object.assign({ rating: [] }, bbg || {}, { modDur: bbg && bbg.modDur != null ? bbg.modDur : est.modDur, ytm: bbg && bbg.ytm != null ? bbg.ytm : est.ytm }); m.estimate = est.basis; flags.push(est.basis); } }
       m.dur = bbg && bbg.modDur != null ? bbg.modDur : isFund ? a.bondFundModDuration : a.bondModDurationDefault;
-      if (!(bbg && bbg.modDur != null)) flags.push('未有久期，用預設 ' + m.dur);
-      m.spreadDur = bbg && bbg.spreadDur != null ? bbg.spreadDur : m.dur;
+      
+
+      const frn = !(bbg && bbg.modDur != null) && /floating.rate|\bfrn\b|\bfloater\b|浮息|浮動利率|浮动利率/i.test(str(row.stock_name));
+      if (frn) { m.spreadDur = m.dur; m.dur = 0.25; flags.push('按名稱識別為浮息債／浮息債基金：利率久期按 0.25 年，信用利差久期按預設 ' + m.spreadDur + ' 年'); }
+      else if (!(bbg && bbg.modDur != null)) flags.push('未有久期，用預設 ' + m.dur);
+      if (!frn) m.spreadDur = bbg && bbg.spreadDur != null ? bbg.spreadDur : m.dur;
       m.convexity = bbg && bbg.convexity != null ? bbg.convexity : null;
       m.ytm = bbg && bbg.ytm != null ? bbg.ytm : isFund ? a.bondFundYield : a.bondYieldDefault;
       if (!(bbg && bbg.ytm != null)) flags.push('未有收益率，用預設 ' + round(m.ytm * 100, 2) + '%');
@@ -1072,6 +1120,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       
 
       if (!isFund && !c.govt && isGovtName(row)) { m.govt = true; flags.push('按名稱識別為美國國債（不計信用利差）'); } else if (c.govt) m.govt = true;
+      
+
+      const lvB = leverageOf(row, bbg && bbg.nameZh ? { nameZh: bbg.nameZh } : null);
+      if (lvB && lvB.lev) {
+        m.lev = lvB.lev; m.cashYield = a.mmfYield && (a.mmfYield[ccy] != null ? a.mmfYield[ccy] : a.mmfYield.default) || 0;
+        flags.push(lvB.basis + '：按債券的利率及息差回報乘以槓桿倍數作線性估算（實際久期約 ' + round(m.dur * m.lev, 1) + ' 年），未計每日重設的複利損耗，持有一季的實際表現可明顯偏離');
+      }
       if (!isFund) {
         const tm = bondTerms(row, bbg), settle = date(row.snapshot_date) || date(row.business_date);
         if (tm.maturity && !tm.perpetual && settle) { m.maturity = tm.maturity; m.yearsLeft = Math.max(0, (Date.parse(tm.maturity) - Date.parse(settle)) / 864e5 / 365.25); }
@@ -1080,9 +1135,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
         m.shortDated = m.yearsLeft != null && m.yearsLeft <= 1 + 1e-9;
       }
       let sb = spreadBucket(bbg, m.govt ? { govt: true } : c, a);
-      if (isFund && sb.defaulted && /high yield|高收益|hy\b/.test(str(row.stock_name).toLowerCase())) sb = { bucket: /asia|亞洲|亚洲/.test(str(row.stock_name).toLowerCase()) ? 'ASIA_HY' : 'HY', basis: '按名稱推斷高收益' };
+      if (isFund && sb.defaulted && /high yield|高收益|\bhy\b/.test(str(row.stock_name).toLowerCase())) sb = { bucket: /asia|亞洲|亚洲/.test(str(row.stock_name).toLowerCase()) ? 'ASIA_HY' : 'HY', basis: '按名稱推斷高收益' };
       m.bucket2 = sb.bucket; m.bucketBasis = sb.basis; if (sb.defaulted || sb.inferredHy) flags.push(sb.basis);
       m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol['bond_' + (m.bucket2 === 'ASIA_HY' ? 'HY' : m.bucket2)] || a.annualVol.bond_IG; m.bucket = 'B';
+      if (m.lev && !(bbg && bbg.vol != null)) m.vol *= Math.abs(m.lev); 
+
     } else if (c.cls === 'mmf') {
       m.ytm = a.mmfYield[ccy] != null ? a.mmfYield[ccy] : a.mmfYield.default; m.vol = a.annualVol.mmf; m.bucket = 'C';
     } else if (c.cls === 'structured') {
@@ -1102,7 +1159,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
       const hvMin = typeof a.highVolUnderlying === 'number' ? a.highVolUnderlying : 0.6, u1 = codes.length === 1 && bbgMap ? bbgMap.get(codes[0]) : null;
       if (u1 && u1.nameZh) m.uName = u1.nameZh;
-      if (u1 && u1.vol != null && u1.vol >= hvMin) { m.hiVolU = u1.vol; flags.push('掛鈎資產 ' + m.underlying + ' 波幅高（年化約 ' + round(u1.vol * 100, 0) + '%），或屬困境發行人：按全數承受股價跌幅估算'); }
+      
+
+      const uv = bbgMap ? codes.map(c => bbgMap.get(c)).filter(x => x && x.vol != null).sort((x, y) => y.vol - x.vol)[0] : null;
+      if (uv) m.uVol = uv.vol;
+      if (uv && uv.vol >= hvMin) { m.hiVolU = uv.vol; flags.push('掛鈎資產 ' + (codes.length === 1 ? m.underlying : (uv.nameZh || codes.find(c => bbgMap.get(c) === uv))) + ' 波幅高（年化約 ' + round(uv.vol * 100, 0) + '%），或屬困境發行人：按全數承受股價跌幅估算'); }
       m.strike = bbg && bbg.strike != null ? bbg.strike : a.structuredStrike; m.knockIn = bbg && bbg.knockIn != null ? bbg.knockIn : a.structuredKnockIn; m.coupon = bbg && bbg.coupon != null ? bbg.coupon : a.structuredCouponPa;
       m.termsKnown = !!(bbg && bbg.strike != null && bbg.knockIn != null && bbg.coupon != null && has);
       if (!m.termsKnown) flags.push('未有完整條款（掛鈎資產、行使價、敲入價、票息），用預設近似');
@@ -1117,7 +1178,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   function positionReturn(m, s, months) {
     const sh = s.shocks; const parts = { equity: 0, sector: 0, rates: 0, credit: 0, carry: 0, fx: 0 };
     if (m.cls === 'derivative' || m.cls === 'unknown') return null;
-    if (m.cls === 'equity_fund' && m.scenarioFactor && typeof sh[m.scenarioFactor] === 'number') parts.equity = sh[m.scenarioFactor];
+    if ((m.cls === 'equity_fund' || (m.cls === 'equity' && m.packProduct)) && m.scenarioFactor && typeof sh[m.scenarioFactor] === 'number') parts.equity = sh[m.scenarioFactor];
     else if (m.cls === 'equity' || m.cls === 'equity_fund') { const e = stockMove(m.beta, m.factor, m.ind, m.sector, s); parts.equity = e.equity; parts.sector = m.lev ? e.sector * m.lev : e.sector; }
     else if (m.cls === 'mixed_fund') {
       const e = equityReturn(m.beta, m.factor, null, s), b = bondReturn({ dur: m.dur, spreadDur: m.spreadDur, convexity: null, ytm: m.ytm, bucket: m.bucket2, ccy: m.ccy }, sh, months);
@@ -1125,7 +1186,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     } else if (m.distressed) { parts.equity = m.beta * sh[m.factor];
     } else if (m.cls === 'bond' || m.cls === 'bond_fund') {
       const b = bondReturn({ dur: m.dur, spreadDur: m.spreadDur, convexity: m.convexity, ytm: m.ytm, bucket: m.bucket2, ccy: m.ccy }, sh, months);
-      parts.rates = b.rates; parts.credit = b.credit; parts.carry = b.carry;
+      const L = m.lev || 1; 
+
+      parts.rates = L * b.rates; parts.credit = L * b.credit; parts.carry = m.lev ? (L * m.ytm - (L - 1) * (m.cashYield || 0)) * months / 12 : b.carry;
     } else if (m.cls === 'mmf') parts.carry = m.ytm * months / 12;
     else if (m.cls === 'structured') {
       const mv0 = stockMove(m.uBeta, m.factor, m.ind, m.sector, s);
@@ -1230,8 +1293,14 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (!obs.length && note.valueDate) { for (let k = 1; k < 120; k++) { const d = tms(addMonths(note.valueDate, k)); if (d > fixT) break; obs.push(d); } }
     }
     const obsAll = obs.filter(T => T > T0 && T <= fixT).sort((x, y) => x - y);
-    obs = obs.filter(T => T > T0 && T <= TE && T <= fixT).sort((x, y) => x - y);
-    const toHkd = (v, ccy) => ccy === 'USD' ? v * fx : v;
+    
+
+    obs = obs.filter(T => T > T0 && T <= TE && T < fixT).sort((x, y) => x - y);
+    
+
+    const rateOf = c => (c = str(c).toUpperCase(), c === 'HKD' || !c ? 1 : c === 'USD' ? fx : (ctx.fxRates && ctx.fxRates[c] > 0 ? ctx.fxRates[c] : null));
+    const noteRate = rateOf(note.ccy), toHkd = v => v * (noteRate || 1);
+    const fxR = note.ccy && !/^(HKD|USD)$/.test(str(note.ccy).toUpperCase()) ? fxReturn(note.ccy, s.shocks || {}).r : 0;
     const out = { outcome: null, date: null, worst: null, worstLevel: null, shares: null, deliveryAmount: null, deliveryCcy: null, coupon: 0, valueNote: 0, alive: false };
     for (const T of obs) { const wt = worstAt(T); if (wt.w >= note.koPct) { out.outcome = 'ko'; out.date = isoOf(T); out.worstLevel = wt.w; out.coupon = accrue(T); out.valueNote = note.notional + out.coupon; break; } }
     if (!out.outcome) {
@@ -1243,7 +1312,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const rebound = s.id === 'best' && fa.bestCaseRebound !== false ? (typeof fa.reboundSigma === 'number' ? fa.reboundSigma : 1) * u.vol * Math.sqrt(0.25) : 0;
       let endLevel = atFix && below ? perf(u, TE) * disp(fixT) : wt.w;
       if (below) {
-        const conv = note.ccy === u.ccy ? 1 : note.ccy === 'USD' && u.ccy === 'HKD' ? fx : note.ccy === 'HKD' && u.ccy === 'USD' ? 1 / fx : 1;
+        const ru = rateOf(u.ccy || note.ccy), conv = note.ccy === u.ccy ? 1 : noteRate && ru ? noteRate / ru : 1;
         if (u.strikePrice > 0) { out.shares = Math.floor(note.notional * conv / u.strikePrice); out.deliveryAmount = out.shares * u.strikePrice; out.deliveryCcy = u.ccy; }
         out.deliveryPrice = u.initial * wt.w; out.strikePrice = u.strikePrice;
         out.costPerShare = u.deliveryCost > 0 ? u.deliveryCost : u.strikePrice; out.costBasis = u.deliveryCost > 0 ? '接貨每股成本（記錄檔）' : '行使價';
@@ -1255,7 +1324,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
           out.sensitivity = moves.map(m => ({ move: m, price: out.deliveryPrice * (1 + m), pnl: out.shares * (out.deliveryPrice * (1 + m) - out.costPerShare) }));
         }
       }
-      out.valueNote = note.notional * (below ? endLevel / note.strikePct : 1) + out.coupon;
+      
+
+      out.valueNote = note.notional * (below ? (atFix ? endLevel / note.strikePct : Math.min(1, endLevel / note.strikePct)) : 1) + out.coupon;
       out.outcome = atFix ? (below ? 'deliver' : 'redeem') : (below ? 'alive_below' : 'alive_above');
       out.date = isoOf(atFix ? fixT : TE); out.alive = !atFix;
     }
@@ -1263,8 +1334,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     const volEff = us.reduce((t, u) => t + u.vol, 0) / n;
     const pNow = worstPut(worstAt(T0).w, note.strikePct, Math.max(0, fixT - T0) / DAY / 365, volEff);
-    out.modelNowHkd = toHkd(note.notional * (1 - pNow.put / note.strikePct), note.ccy);
-    out.worstNow = worstAt(T0).w; out.worstNowName = us[worstAt(T0).j].name; out.notionalHkd = toHkd(note.notional, note.ccy);
+    out.modelNowHkd = toHkd(note.notional * (1 - pNow.put / note.strikePct));
+    out.worstNow = worstAt(T0).w; out.worstNowName = us[worstAt(T0).j].name; out.notionalHkd = toHkd(note.notional); if (!noteRate) out.fxMissing = true;
     if (out.alive && out.rebound) out.pDeliver = 1; 
 
     else if (out.alive) {
@@ -1275,13 +1346,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     { const w0t = worstAt(T0), yrs = Math.max(0, fixT - T0) / DAY / 365, k = note.strikePct, w0 = w0t.w, uj = us[w0t.j];
       let dPut; if (yrs > 0 && volEff > 0) { const sd = volEff * Math.sqrt(yrs); dPut = normCdf(-((Math.log(w0 / k) + sd * sd / 2) / sd)); } else dPut = w0 < k ? 1 : 0;
-      out.deltaHkd = toHkd(note.notional * w0 * dPut / k, note.ccy); out.deltaFactor = uj.factor; out.deltaBeta = uj.beta * (uj.ind ? uj.ind.scale : 1); out.deltaVol = uj.vol; }
+      out.deltaHkd = toHkd(note.notional * w0 * dPut / k); out.deltaFactor = uj.factor; out.deltaCode = uj.code || null; out.deltaBeta = uj.beta * (uj.ind ? uj.ind.scale : 1); out.deltaVol = uj.vol; }
     out.pDeliverAnalytic = out.pDeliver;
     if (!ctx.noMc && fa.monteCarlo !== false) {
       const mc = fcnMonteCarlo(note, s, ctx, us, T0, TE, fixT, obsAll);
       if (mc) { out.mc = mc; out.pDeliver = mc.pDeliver; out.pKo = mc.pKo; }
     }
-    out.valueHkd = toHkd(out.valueNote, note.ccy); out.couponHkd = toHkd(out.coupon, note.ccy); out.volEff = volEff;
+    out.valueHkd = toHkd(out.valueNote) * (1 + fxR); out.couponHkd = toHkd(out.coupon) * (1 + fxR); out.fxHkd = toHkd(out.valueNote) * fxR; out.volEff = volEff;
     out.underlyings = us.map(u => ({ name: u.name, code: u.code, r: u.r, beta: u.beta, betaKnown: u.betaKnown, endPerf: perf(u, TE) }));
     return out;
   }
@@ -1453,6 +1524,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     return parts.join('、');
   }
   const FCN_OUTCOME_LABEL = { ko: '提前敲出', redeem: '到期不接貨', deliver: '預計到期接貨', alive_above: '季末未到期（現價高於行使價）', alive_below: '季末未到期（現價低於行使價，預計接貨）' };
+  
+
+  function crmFxRates(rows) {
+    const by = {}; for (const r of rows || []) { const c = str(r.currency_code).toUpperCase(), h = num(r.market_value_hkd), l = num(r.market_value_currency); if (!c || c === 'HKD' || !(h > 0) || !(l > 0)) continue; (by[c] = by[c] || []).push(h / l); }
+    const out = {}; for (const [c, v] of Object.entries(by)) { v.sort((x, y) => x - y); out[c] = v[Math.floor(v.length / 2)]; } return out;
+  }
+  const fcnNoRate = (note, ctx) => { const c = str(note.ccy).toUpperCase(); return !!c && c !== 'HKD' && c !== 'USD' && !(ctx.fxRates && ctx.fxRates[c] > 0); };
   function fcnHoldingResult(note, mv, scenarios, ctx, known) {
     const results = {}, outcomes = {};
     for (const s of scenarios) {
@@ -1460,7 +1538,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       
 
       const end = o.alive ? mv + (o.valueHkd - o.modelNowHkd) : o.valueHkd;
-      const pnl = end - mv; const parts = { equity: pnl - o.couponHkd, sector: 0, rates: 0, credit: 0, carry: o.couponHkd, fx: 0 };
+      const pnl = end - mv, fxp = o.fxHkd || 0; const parts = { equity: pnl - o.couponHkd - fxp, sector: 0, rates: 0, credit: 0, carry: o.couponHkd, fx: fxp };
       results[s.id] = { r: mv ? pnl / mv : 0, pnl, parts }; outcomes[s.id] = o;
     }
     return { results, outcomes };
@@ -1504,6 +1582,41 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     if (p.kind === 'fund') { const m = { cls: 'equity_fund', factor: p.factor, beta: typeof p.beta === 'number' ? p.beta : 1, sector: p.sector || null, scenarioFactor: p.scenarioFactor || null, ccy }; return p.sector || p.industry ? attachIndustry(m, im, p.industry) : m; } 
 
     return null;
+  }
+  
+
+  const packProdCache = new WeakMap();
+  function packProducts(pack) {
+    if (!pack || typeof pack !== 'object') return new Map(); if (packProdCache.has(pack)) return packProdCache.get(pack);
+    const map = new Map(), put = p => { const k = p && ltKey(p.ticker); if (k && !map.has(k)) map.set(k, p); };
+    for (const p of pack.products || []) put(p);
+    const reg = pack.cies && pack.cies.regimes && pack.cies.regimes.new && pack.cies.regimes.new.products;
+    if (reg && typeof reg === 'object') for (const [base, e] of Object.entries(reg)) {
+      const p0 = (pack.products || []).find(p => p && p.id === base); if (!p0 || !e || typeof e !== 'object' || !e.ticker) continue;
+      const q = Object.assign({}, p0, e); for (const k of Object.keys(q)) if (q[k] === null) delete q[k]; put(q);
+    }
+    packProdCache.set(pack, map); return map;
+  }
+  function applyPackProduct(m, row, pack) {
+    if (!m || m.lev || !['equity', 'equity_fund', 'bond', 'bond_fund'].includes(m.cls)) return m;
+    const k = ltKey(row.bloomberg_code) || (/^\d{1,5}$/.test(str(row.stock_code)) ? String(Number(row.stock_code)) + ' HK' : null), p = k && packProducts(pack).get(k);
+    if (!p || (p.kind !== 'fund' && p.kind !== 'bond_etf')) return m;
+    const pm = productModel(p, pack); if (!pm) return m;
+    const drop = /未有久期|未有收益率|未有評級|預設β|β，用預設|未有行業分類|基金類型不明|按名稱推斷|收益率及久期由CRM價格/;
+    m.flags = (m.flags || []).filter(f => !drop.test(f));
+    if (pm.cls === 'bond') {
+      if (m.cls !== 'bond') m.cls = 'bond_fund';
+      Object.assign(m, { dur: pm.dur, spreadDur: pm.spreadDur, convexity: null, ytm: pm.ytm, bucket2: pm.bucket2, bucketBasis: '情景包產品', bucket: 'B' });
+      if (pm.bucket2 === 'GOVT') m.govt = true; delete m.factor; delete m.beta; delete m.ind; delete m.estimate; delete m.distressed;
+    } else {
+      if (m.cls === 'bond' || m.cls === 'bond_fund') return m;
+      m.factor = pm.factor; m.beta = pm.beta; m.scenarioFactor = pm.scenarioFactor || null; m.sector = pm.sector || null;
+      if (pm.ind) { m.ind = pm.ind; m.industry = pm.industry || null; } else delete m.ind;
+      if (pm.factor === 'CMD_GOLD') m.goldEtf = true;
+      m.betaBasis = '情景包產品參數'; m.marketBasis = '情景包產品（' + p.ticker + '）';
+    }
+    m.packProduct = p.id; m.flags.push('按情景包產品參數（' + p.ticker + '）估算，與調整方案一致');
+    return m;
   }
   
 
@@ -1735,7 +1848,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
           hit = { fact: '持有 ' + hs.length + ' 隻困境債券（' + names(hs) + '），市值 ' + H(sumMv(hs)) + '。', amount: null, improvement: null, weight: -sumWorst(hs), vars: { count: hs.length, names: names(hs) } }; break;
         }
         case 'duration': {
-          const hs = covered.filter(h => (h.model.cls === 'bond' || h.model.cls === 'bond_fund') && !h.model.distressed && h.model.dur >= (rule.minDuration || 7));
+          const hs = covered.filter(h => (h.model.cls === 'bond' || h.model.cls === 'bond_fund') && !h.model.distressed && !(h.model.lev < 0) && h.model.dur >= (rule.minDuration || 7)); 
+
           const share = mvTot ? sumMv(hs) / mvTot : 0; if (!hs.length || share < (th ?? 0)) break; const trim = rule.trim || 0.5; const rates = hs.reduce((t, h) => t + worstOf(h).parts.rates, 0);
           if (rates >= 0) break;
           hit = { fact: '久期 ' + (rule.minDuration || 7) + ' 年以上的債券佔持倉市值 ' + P(share) + '，最差情景下利率損失 ' + S(rates) + '。', amount: trim * sumMv(hs), improvement: -trim * rates * 0.6, weight: -rates, vars: { pct: P(share) },
@@ -1867,31 +1981,47 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const w10 = clamp((dur - 2) / 8, 0, 1); return { RATE_USD_2Y: 1 - w10, RATE_USD_10Y: w10 };
   }
    
+  
+
   function holdingExposure(h, a, rm) {
     const exp = {}, m = h.model, mv = h.mv; let idio = 0;
     const add = (f, v) => { if (f && Number.isFinite(v) && v) exp[f] = (exp[f] || 0) + v; };
     const fv = f => rm.vols && rm.vols[f] || 0;
-    const resid = (amt, beta, f, vol) => amt * amt * Math.max(0, vol * vol - Math.pow(beta * fv(f), 2));
+    const ix = rm.__ix || (rm.__ix = Object.fromEntries((rm.factors || []).map((f, i) => [f, i])));
+    const sysVar = e => { let v = 0; const fs = Object.keys(e).filter(f => ix[f] != null && fv(f)); for (const f of fs) for (const g of fs) v += e[f] * e[g] * fv(f) * fv(g) * (f === g ? 1 : (rm.corr[ix[f]] && rm.corr[ix[f]][ix[g]]) || 0); return v; };
+    const local = {}, addL = (f, v) => { if (f && Number.isFinite(v) && v) local[f] = (local[f] || 0) + v; };
+    const resid = (amt, vol) => Math.max(0, amt * amt * vol * vol - sysVar(local));
     const bond = (amount, dur, spreadDur, bucket, ccy) => {
       for (const [f, w] of Object.entries(rateWeights(ccy, dur))) add(f, -amount * w * dur / 10000);
       if (bucket && bucket !== 'GOVT') add('SPREAD_' + bucket, -amount * spreadDur / 10000);
     };
-    if (h.fcn) { const o = h.fcn.outcomes.base; if (o && o.deltaHkd != null) { add(o.deltaFactor, o.deltaHkd * o.deltaBeta); idio += resid(o.deltaHkd, o.deltaBeta, o.deltaFactor, o.deltaVol); } }
+    let key = null;
+    if (h.fcn) { const o = h.fcn.outcomes.base; if (o && o.deltaHkd != null) { addL(o.deltaFactor, o.deltaHkd * o.deltaBeta); idio += resid(o.deltaHkd, o.deltaVol); key = o.deltaCode ? ltKey(o.deltaCode) : null; } }
     else if (m.cls === 'equity' || m.cls === 'equity_fund' || m.distressed) {
-      const b = m.beta * (m.ind ? m.ind.scale : 1); add(m.factor, mv * b); idio += resid(mv, b, m.factor, m.vol || 0);
+      const b = m.beta * (m.ind ? m.ind.scale : 1), L = m.lev || 1; addL(m.factor, mv * b);
       
 
-      if (m.ind) for (const f of ['CMD_BRENT', 'CMD_GOLD', 'RATE_USD_10Y']) if (m.ind.load[f]) add(f, mv * m.ind.load[f]);
+      if (m.ind) for (const f of ['CMD_BRENT', 'CMD_GOLD', 'RATE_USD_10Y']) if (m.ind.load[f]) addL(f, mv * L * m.ind.load[f]);
+      idio += resid(mv, m.vol || 0); key = holdingKey(h);
     }
     else if (m.cls === 'mixed_fund') { add(m.factor, mv * m.eqWeight * m.beta); bond(mv * (1 - m.eqWeight), m.dur, m.spreadDur, m.bucket2, m.ccy); }
-    else if (m.cls === 'bond' || m.cls === 'bond_fund') bond(mv, m.dur, m.spreadDur, m.bucket2, m.ccy);
-    else if (m.cls === 'structured') { const d = typeof a.structuredDownsideDelta === 'number' ? a.structuredDownsideDelta : 0.6; add(m.factor, mv * d * m.uBeta); idio += resid(mv * d, m.uBeta, m.factor, a.annualVol.equity); }
+    else if (m.cls === 'bond' || m.cls === 'bond_fund') bond(mv * (m.lev || 1), m.dur, m.spreadDur, m.bucket2, m.ccy); 
+
+    else if (m.cls === 'structured') {
+      const d = m.hiVolU ? 1 : typeof a.structuredDownsideDelta === 'number' ? a.structuredDownsideDelta : 0.6;
+      addL(m.factor, mv * d * m.uBeta * (m.ind ? m.ind.scale : 1)); if (m.ind) for (const f of ['CMD_BRENT', 'CMD_GOLD', 'RATE_USD_10Y']) if (m.ind.load[f]) addL(f, mv * d * m.ind.load[f]);
+      idio += resid(mv * d, m.hiVolU || m.uVol || a.annualVol.equity); key = structKey(h);
+    }
+    for (const [f, v] of Object.entries(local)) add(f, v);
     if (m.ccy && m.ccy !== 'HKD' && m.ccy !== 'USD' && FX_FACTOR[m.ccy]) add(FX_FACTOR[m.ccy], mv);
-    return { exp, idio };
+    return { exp, idio, key, idioSd: idio > 0 ? Math.sqrt(idio) : 0 };
   }
   function factorRisk(covered, a, rm, months, base) {
     const fs = rm.factors, ix = Object.fromEntries(fs.map((f, i) => [f, i])); const sv = new Array(fs.length).fill(0); let idio = 0; const unmapped = new Set();
-    for (const h of covered) { const e = holdingExposure(h, a, rm); idio += e.idio; for (const [f, v] of Object.entries(e.exp)) { if (ix[f] == null) { unmapped.add(f); continue; } sv[ix[f]] += v; } }
+    const byKey = new Map(); 
+
+    for (const h of covered) { const e = holdingExposure(h, a, rm); if (e.key && e.idio > 0) byKey.set(e.key, (byKey.get(e.key) || 0) + e.idioSd); else idio += e.idio; for (const [f, v] of Object.entries(e.exp)) { if (ix[f] == null) { unmapped.add(f); continue; } sv[ix[f]] += v; } }
+    for (const v of byKey.values()) idio += v * v;
     const vol = fs.map(f => rm.vols[f]); const sig = new Array(fs.length).fill(0); let sys = 0;
     for (let i = 0; i < fs.length; i++) { let t = 0; for (let j = 0; j < fs.length; j++) t += rm.corr[i][j] * vol[i] * vol[j] * sv[j]; sig[i] = t; sys += sv[i] * t; }
     const total = Math.max(0, sys) + idio, k = months / 12; const sdQ = Math.sqrt(total * k);
@@ -1923,9 +2053,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const all = fs.concat(Object.keys(tick).filter(f => !series[f] && tick[f] && tick[f].proxy && series[tick[f].proxy.factor]));
     const vols = {}, corrOf = (f, g) => { let c = 0; for (let i = 0; i < T; i++) c += (ret[f][i] - mu[f]) * (ret[g][i] - mu[g]); return sd[f] && sd[g] ? c / (T - 1) / sd[f] / sd[g] : 0; };
     for (const f of fs) vols[f] = sd[f] * Math.sqrt(ppy);
-    const base = f => series[f] ? f : tick[f].proxy.factor; const scale = f => series[f] ? 1 : (tick[f].proxy.corr || 0.85);
+    const base = f => series[f] ? f : tick[f].proxy.factor; const scale = f => series[f] ? 1 : (typeof tick[f].proxy.corr === 'number' ? tick[f].proxy.corr : 0.85);
     for (const f of all) if (!series[f]) vols[f] = vols[tick[f].proxy.factor] * (tick[f].proxy.volScale || 1.5);
-    let C = all.map((f, i) => all.map((g, j) => i === j ? 1 : base(f) === base(g) ? (scale(f) * scale(g) === 1 ? 1 : Math.min(scale(f), scale(g))) : clamp(corrOf(base(f), base(g)) * scale(f) * scale(g), -0.99, 0.99)));
+    
+
+    
+
+    let C = all.map((f, i) => all.map((g, j) => i === j ? 1 : base(f) === base(g) ? clamp(scale(f) * scale(g), -0.99, 0.99) : clamp(corrOf(base(f), base(g)) * scale(f) * scale(g), -0.99, 0.99)));
     let lambda = 1; while (!cholesky(C) && lambda > 0.5) { lambda -= 0.02; C = C.map((r, i) => r.map((v, j) => i === j ? 1 : v * (1 - 0.02 / (lambda + 0.02)))); }
     if (!cholesky(C)) throw new Error('相關矩陣未能修正為正定。');
     const r6 = v => Math.round(v * 1e4) / 1e4;
@@ -2022,18 +2156,20 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const a = pack.assumptions, months = pack.horizon.months;
     const scenarios = pack.scenarios.map(s => Object.assign({}, s, { __a: a }));
     const im = industryModelOf(pack);
-    const fIdx = fcnIndex(fcn), fCtx = { a, bbgMap, im, t0: fcn && fcn.fileDate || pack.asOf, tEnd: pack.horizon.end, fxUsdHkd: fcn && fcn.fxUsdHkd };
+    const fIdx = fcnIndex(fcn), fCtx = { a, bbgMap, im, t0: fcn && fcn.fileDate || pack.asOf, tEnd: pack.horizon.end, fxUsdHkd: fcn && fcn.fxUsdHkd, fxRates: crmFxRates(acc.positions) };
     const fcnRows = [], usedNotes = new Set();
     const holdings = []; let mvTotal = 0, mvCovered = 0, mvInvalid = 0, markTotal = 0;
     for (const r of acc.positions) {
       const mv = num(r.market_value_hkd);
       const base = { code: str(r.stock_code), name: str(r.stock_name), bloomberg_code: str(r.bloomberg_code), product: str(r.product_type_name || r.asset_category), ccy: str(r.currency_code).toUpperCase(), mv, marginValue: num(r.margin_value_hkd), qty: num(r.quantity) };
       if (mv == null) { mvInvalid++; holdings.push(Object.assign(base, { model: { cls: 'unknown', flags: ['市值缺失或無效，不作估算'] }, results: null })); continue; }
-      const m = modelPosition(r, bbgMap, a, im);
+      const m = applyPackProduct(modelPosition(r, bbgMap, a, im), r, pack);
       if (m.nameZh && m.nameZh !== base.name) { base.nameOrig = base.name; base.name = m.nameZh; } 
 
       const note = fIdx.byKey.size ? matchFcn(fIdx, acc.account, r) : null;
-      if (note && note.maturityDate > fCtx.t0) {
+      if (note && fcnNoRate(note, fCtx)) m.flags.push('FCN以 ' + note.ccy + ' 計價，CRM未有該貨幣的港元市值可推算匯率，按一般結構性產品近似'); 
+
+      if (note && note.maturityDate > fCtx.t0 && !fcnNoRate(note, fCtx)) {
         usedNotes.add(note);
         let fr = fcnHoldingResult(note, mv, scenarios, fCtx);
         
@@ -2057,7 +2193,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       holdings.push(Object.assign(base, { model: m, results: ok ? results : null }));
     }
     for (const note of (fcn && fcn.notes) || []) {
-      if (note.account !== acc.account || usedNotes.has(note) || note.invalid || !(note.maturityDate > fCtx.t0)) continue;
+      if (note.account !== acc.account || usedNotes.has(note) || note.invalid || !(note.maturityDate > fCtx.t0) || fcnNoRate(note, fCtx)) continue;
       const outcomes = {}; for (const s of scenarios) outcomes[s.id] = evaluateFcn(note, s, fCtx);
       fcnRows.push({ isin: note.isin, note, outcomes, inCrm: false });
     }
@@ -2065,7 +2201,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const rows = fcnRows.map(x => x.outcomes[s.id]); const fx = fCtx.fxUsdHkd || 7.8;
       const deliver = fcnRows.filter(x => /deliver|alive_below/.test(x.outcomes[s.id].outcome));
       return { id: s.id, ko: rows.filter(o => o.outcome === 'ko').length, redeem: rows.filter(o => o.outcome === 'redeem' || o.outcome === 'alive_above').length, deliver: deliver.length,
-        deliverNotionalHkd: deliver.reduce((t, x) => t + (x.note.ccy === 'USD' ? x.note.notional * fx : x.note.notional), 0), expectedDeliveries: rows.reduce((t, o) => t + (o.pDeliver || 0), 0) };
+        deliverNotionalHkd: deliver.reduce((t, x) => t + (x.outcomes[s.id].notionalHkd != null ? x.outcomes[s.id].notionalHkd : x.note.ccy === 'USD' ? x.note.notional * fx : x.note.notional), 0), expectedDeliveries: rows.reduce((t, o) => t + (o.pDeliver || 0), 0) };
     });
     for (const x of fcnRows) x.deliverProbability = scenarios.reduce((t, s) => t + s.probability * x.outcomes[s.id].pDeliver, 0);
     const sum = acc.summary, rt = acc.realtime;
@@ -2094,16 +2230,21 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const rtCollateral = rt ? num(rt.account_collateral_value_hkd) : null;
     if (loan > 0 || (rt && num(rt.margin_call_amount_hkd) > 0)) {
       const collat0 = collateral > 0 ? collateral : (rtCollateral || 0);
+      
+
+      const covMv = covered.reduce((t, h) => t + h.mv, 0), covRet = id => covMv > 0 ? covered.reduce((t, h) => t + h.results[id].pnl, 0) / covMv : 0;
       const after = {};
       for (const s of scenarios) {
         const dC = covered.reduce((t, h) => t + (h.marginValue != null && h.marginValue > 0 ? h.marginValue * h.results[s.id].r : 0), 0);
         const loanAfter = loan * (1 + a.marginLoanRate * months / 12);
-        const c1 = collat0 + (collateral > 0 ? dC : 0);
+        const c1 = Math.max(0, collat0 + (collateral > 0 ? dC : collat0 * covRet(s.id)));
         after[s.id] = { collateral: c1, loan: loanAfter, ltv: c1 > 0 ? loanAfter / c1 : null, shortfall: Math.max(0, loanAfter - c1) };
       }
       const dW = collat0 - (after.worst.collateral);
       let reverse = null;
-      if (collat0 > 0 && dW > 0) { const k = (collat0 - loan) / dW; reverse = { multipleOfWorst: k, equivalentHsiMove: k * pack.scenarios.find(s => s.id === 'worst').shocks.EQ_HK }; }
+      
+
+      if (collat0 > 0 && dW > 0) { const k = (collat0 - after.worst.loan) / dW; reverse = { multipleOfWorst: k, equivalentHsiMove: k * pack.scenarios.find(s => s.id === 'worst').shocks.EQ_HK }; }
       margin = { loan, collateral: collat0, collateralBasis: collateral > 0 ? 'Positions 逐項抵押值合計' : rtCollateral ? 'Realtime_Funds 賬戶抵押值' : '未有抵押值', ltv: collat0 > 0 ? loan / collat0 : null, after, reverse, realtimeMarginCall: rt ? num(rt.margin_call_amount_hkd) : null };
     }
     const vol = portfolioVol({ corr: a.correlation, list: covered.map(h => ({ w: equityBase > 0 ? h.mv / equityBase : 0, vol: h.model.vol || 0, bucket: h.model.bucket })) });
@@ -2116,13 +2257,17 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const sc = Object.assign({}, hs, { id: 'hist_' + hs.id, label: hs.title, __a: a }); const hm = hs.months || months; let pnl = 0; const parts = { equity: 0, sector: 0, rates: 0, credit: 0, carry: 0, fx: 0 }; const per = [];
       for (const h of covered) {
         let x;
-        if (h.fcn) { const o = evaluateFcn(h.fcn.note, sc, Object.assign({}, fCtx, { noMc: true })); const end = o.alive ? h.mv + (o.valueHkd - o.modelNowHkd) : o.valueHkd; x = { r: h.mv ? (end - h.mv) / h.mv : 0, pnl: end - h.mv, parts: { equity: end - h.mv - o.couponHkd, carry: o.couponHkd } }; }
+        
+
+        if (h.fcn) { const o = evaluateFcn(h.fcn.note, sc, Object.assign({}, fCtx, { noMc: true, tEnd: isoOf(tms(fCtx.t0) + Math.round(hm / 12 * 365.25) * DAY) })); const end = o.alive ? h.mv + (o.valueHkd - o.modelNowHkd) : o.valueHkd; x = { r: h.mv ? (end - h.mv) / h.mv : 0, pnl: end - h.mv, parts: { equity: end - h.mv - o.couponHkd, carry: o.couponHkd } }; }
         else { const pr = positionReturn(h.model, sc, hm); if (!pr) continue; x = { r: pr.total, pnl: h.mv * pr.total, parts: Object.fromEntries(Object.entries(pr.parts).map(([k, v]) => [k, v * h.mv])) }; }
         pnl += x.pnl; for (const k in x.parts) parts[k] = (parts[k] || 0) + x.parts[k]; per.push({ name: h.name, pnl: x.pnl, r: x.r, h });
       }
       const cashPnl = cashVal >= 0 ? cashVal * a.cashYieldHkd * hm / 12 : cashVal * a.marginLoanRate * hm / 12; pnl += cashPnl; parts.carry += cashPnl;
       let ltv = null, shortfall = null;
-      if (margin) { const c1 = margin.collateral + (collateral > 0 ? per.reduce((t, p) => t + (p.h.marginValue > 0 ? p.h.marginValue * p.r : 0), 0) : 0); const l1 = loan * (1 + a.marginLoanRate * hm / 12); ltv = c1 > 0 ? l1 / c1 : null; shortfall = Math.max(0, l1 - c1); }
+      if (margin) { const pm = per.reduce((t, p) => t + p.h.mv, 0), pr = pm > 0 ? per.reduce((t, p) => t + p.pnl, 0) / pm : 0; 
+
+        const c1 = Math.max(0, margin.collateral + (collateral > 0 ? per.reduce((t, p) => t + (p.h.marginValue > 0 ? p.h.marginValue * p.r : 0), 0) : margin.collateral * pr)); const l1 = loan * (1 + a.marginLoanRate * hm / 12); ltv = c1 > 0 ? l1 / c1 : null; shortfall = Math.max(0, l1 - c1); }
       return { id: hs.id, title: hs.title, window: hs.window || null, drawdownDates: hs.drawdownDates || null, stressDates: hs.stressDates || null, months: hm, summary: hs.summary || '', marketMoves: hs.marketMoves || null, pnl, ret: equityBase > 0 ? pnl / equityBase : null, parts, ltv, shortfall,
         drags: per.sort((p, q) => p.pnl - q.pnl).slice(0, 3).filter(p => p.pnl < 0).map(p => ({ name: p.name, pnl: p.pnl, r: p.r })) };
     });
@@ -2157,7 +2302,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const k = (m[2] === 'HK' && /^\d+$/.test(m[1]) ? String(Number(m[1])) : m[1]) + ' ' + m[2]; return LT_ALIAS[k] || k;
   }
   const isSingleStock = h => h && h.mv > 0 && h.model && h.model.cls === 'equity' && !h.model.lev && !isEtfLike(h);
-  function holdingKey(h) { return ltKey(h.bloomberg_code) || (/^\d{1,5}$/.test(str(h.code)) ? String(Number(h.code)) + ' HK' : null); }
+  
+
+  function holdingKey(h) { return ltKey(h.bloomberg_code) || (/^\d{1,5}$/.test(str(h.code)) && (!h.ccy || /^(HKD|CNY|CNH|RMB|USD)$/.test(str(h.ccy).toUpperCase())) ? String(Number(h.code)) + ' HK' : null); }
   
 
   const HK_ETF_RANGES = [[2800, 2849], [3000, 3199], [3400, 3599], [82800, 82849], [83000, 83199], [83400, 83599], [9000, 9199], [9400, 9499], [9800, 9849]];
@@ -2169,6 +2316,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   const ETF_WORDS = /\betfs?\b|etf|\betn\b|交易所買賣|交易所买卖|上市基金|\b(spdr|ishares|invesco|vanguard|wisdomtree|vaneck|global x|xtrackers|select sector|proshares|direxion)\b.*\b(trust|shares|series|index|fund|qqq)\b|\bqqq\b/i;
   const REIT_WORDS = /房產|房产|房地產|房地产|產業信託|产业信托|房託|房托|\breit\b|real estate investment/i;
+  
+
+  const NON_EQUITY_ETF = /bitcoin|比特幣|比特币|ether(eum)?\b|以太幣|以太币|crypto|加密|虛擬資產|虚拟资产|原油|crude|oil fund|oil futures|白銀|白银|silver|商品|commodit|期貨|期货|futures|yieldmax|option income|single.stock|單一股票|单一股票/i;
   const packFundKeys = new WeakMap();
   function packEtfKeys(pack) {
     if (!pack || typeof pack !== 'object') return new Set(); if (packFundKeys.has(pack)) return packFundKeys.get(pack);
@@ -2187,7 +2337,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   function indexEtfOf(h, pack) {
     if (!h || !h.model || (pack && pack.coreStocks && pack.coreStocks.etfs === false)) return null;
     const m = h.model, t = (h.name || '') + ' ' + (h.product || '');
-    if (m.cls !== 'equity' || m.lev || m.goldEtf || (m.beta != null && m.beta < 0) || !/^EQ_/.test(m.factor || '') || REIT_WORDS.test(t)) return null;
+    if (m.cls !== 'equity' || m.lev || m.goldEtf || (m.beta != null && m.beta < 0) || !/^EQ_/.test(m.factor || '') || REIT_WORDS.test(t) || NON_EQUITY_ETF.test(t)) return null;
     const n = hkNum(h.bloomberg_code, h.code), k = holdingKey(h);
     const ok = n != null ? inRanges(n, HK_ETF_RANGES) : ETF_WORDS.test(t) || !!(k && packEtfKeys(pack).has(k));
     return ok ? { key: k || 'N:' + h.name, text: '指數／行業ETF' } : null;
@@ -2266,7 +2416,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const cov = r && r.quality && r.quality.coveredMvPct != null ? r.quality.coveredMvPct : 1;
     items.push({ key: 'coverage', label: '可估算持倉市值', value: cov, level: cov < 0.9 ? 'red' : cov < 0.98 ? 'amber' : 'green' });
     add('beta', '股票用預設β', share(h => flag(h, /β，用預設|預設β/)), 0.1, 0.3, count(h => flag(h, /β，用預設|預設β/)));
-    add('sector', '股票未有行業分類', share(h => flag(h, /未有行業分類/)), 0.2, 0.5, count(h => flag(h, /未有行業分類/)));
+    
+
+    const noInd = h => flag(h, /未有行業分類/) && !isEtfLike(h);
+    add('sector', '股票未有行業分類', share(noInd), 0.2, 0.5, count(noInd));
     add('bond', '債券用預設久期／收益率／評級', share(h => flag(h, /未有久期|未有收益率|未有評級/)), 0.1, 0.3, count(h => flag(h, /未有久期|未有收益率|未有評級/)));
     { const n = count(h => flag(h, /已過到期日/)), v = share(h => flag(h, /已過到期日/)); items.push({ key: 'matured', label: '已過到期日仍在持倉', value: v, n, level: n ? (v >= 0.05 ? 'red' : 'amber') : 'green' }); }
     { const n = count(h => h.model && (h.model.cls === 'derivative' || h.model.cls === 'unknown')), v = share(h => h.model && (h.model.cls === 'derivative' || h.model.cls === 'unknown')); items.push({ key: 'unmodelled', label: '衍生工具或未能分類（不作估算）', value: v, n, level: n ? (v >= 0.05 ? 'red' : 'amber') : 'green' }); }
@@ -2408,12 +2561,14 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   const LOSS_LIMIT_REF = Object.freeze({ 1: 0.03, 2: 0.06, 3: 0.10, 4: 0.14, 5: 0.18 });
   function lossCheck(rep, plans) {
-    const n = Number(rep && rep.riskPreference), w = rep && (rep.scenarios || []).find(x => x.id === 'worst');
-    if (rep == null || rep.riskPreference == null || !Number.isFinite(n) || !w || !w.ret) return null;
-    const pref = Math.max(1, Math.min(5, Math.round(n))), limit = LOSS_LIMIT_REF[pref], den = w.pnl / w.ret;
+    
+
+    const raw = rep && rep.riskPreference, n = raw == null || (typeof raw === 'string' && !raw.trim()) ? NaN : Number(raw), w = rep && (rep.scenarios || []).find(x => x.id === 'worst');
+    if (rep == null || !Number.isFinite(n) || n < 1 || n > 5 || !w || !Number.isFinite(w.ret)) return null;
+    const pref = Math.round(n), limit = LOSS_LIMIT_REF[pref], den = rep.equityBase > 0 ? rep.equityBase : w.ret ? w.pnl / w.ret : 0;
     if (!(den > 0)) return null;
-    const ok = ret => -ret <= limit + 1e-9;
-    const rows = (plans || []).map(x => ({ id: x.id, label: x.label, ref: !!x.ref, worst: x.worst, ret: x.worst / den, ok: ok(x.worst / den) }));
+    const ok = ret => Number.isFinite(ret) && -ret <= limit + 1e-9;
+    const rows = (plans || []).map(x => { const ret = Number.isFinite(x.worst) ? x.worst / den : null; return { id: x.id, label: x.label, ref: !!x.ref, worst: x.worst, ret, ok: ok(ret) }; });
     const within = ok(w.ret), fix = within ? null : rows.find(x => !x.ref && x.ok) || null;
     return { pref, limit, den, ret: w.ret, pnl: w.pnl, limitHkd: limit * den, within, plans: rows, fix };
   }
@@ -2578,7 +2733,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   function build(input, pack, opts) {
     const p = buildAt(input, pack, null, opts), wc = p.checks.find(k => k.title === '最差情景損失');
     if (wc && !wc.ok && p.passLevel && p.passLevel < p.level) {
-      const q = buildAt(input, pack, p.passLevel, opts);
+      
+
+      
+
+      const q = buildAt(input, pack, p.passLevel, Object.assign({}, opts, { limit: p.limit, limitSource: p.limitSource }));
       q.levelAdjusted = { from: p.level, to: q.level, worstFrom: p.result.byId.worst.ret, limit: p.limit };
       const rc = q.checks.find(k => k.title === '風險等級');
       if (rc) rc.text = '問卷及承受能力為 ' + p.level + '級（' + LEVELS[p.level].name + '），但該級最差情景一季 ' + pctText(p.result.byId.worst.ret) + '，超出可承受上限 ' + pctText(-p.limit, 0) + '（' + p.limitSource + '）；方案因此按 ' + q.level + '級（' + LEVELS[q.level].name + '）。' + rc.text;
@@ -2619,7 +2778,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     if (pack.riskModel) { const covered = holdings.map(h => ({ mv: h.amountHkd, model: core.productModel(product(pack, h.id, extra), pack) })); risk = core.factorRisk(covered, a, pack.riskModel, pack.horizon.months, c.amount); }
     
 
-    const limit = c.lossLimit != null ? c.lossLimit / 100 : LOSS_LIMIT[level], limitSource = c.lossLimit != null ? '客戶填寫' : LEVELS[level].name + '預設';
+    const limit = typeof opts.limit === 'number' ? opts.limit : c.lossLimit != null ? c.lossLimit / 100 : LOSS_LIMIT[level], limitSource = opts.limitSource || (c.lossLimit != null ? '客戶填寫' : LEVELS[level].name + '預設');
     const worst = result.byId.worst.ret, checks = [];
     checks.push({ ok: true, title: '風險等級', text: '方案按 ' + level + '級（' + LEVELS[level].name + '）：' + prof.notes.join('；') + '。' + (c.cashPct != null ? '現金類按客戶要求保留 ' + round(c.cashPct, 1) + '%（模型為 ' + round(modelCash * 100, 1) + '%），其餘ETF按比例' + (c.cashPct / 100 > modelCash ? '減少' : '增加') + '。' : '') });
     checks.push({ ok: c.horizonYears >= HORIZON_MIN[level], title: '投資期', text: '投資期 ' + c.horizonYears + ' 年，' + level + '級最少需 ' + HORIZON_MIN[level] + ' 年。' });
@@ -2724,6 +2883,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const r = Math.round(x * 100); return (r < 0 ? MINUS : signed && r > 0 ? '+' : '') + Math.abs(r) + '%';
   }
   const hk = v => 'HK$' + wan(v);
+  const yr = t => (Number.isInteger(t) ? String(t) : String(Math.round(t * 10) / 10)); 
+
 
    
   const SHARE_CODES = ['le25', '25to50', 'gt50'], INCOME_CODES = ['stable', 'variable', 'retired'];
@@ -2776,10 +2937,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   const Z90 = 1.2816;
   function annualVol(p) { const q = p.risk && p.risk.quarterVol, m = (p.horizon && p.horizon.months) || 3; return q != null ? q * Math.sqrt(12 / m) : null; }
-  function projection(amount, r, vol, years) {
-    const out = [], n = Math.max(1, Math.round(years));
-    for (let t = 0; t <= n; t++) { const med = amount * Math.pow(1 + r, t), s = vol * Math.sqrt(t); out.push({ t, med, lo: med * Math.exp(-Z90 * s), hi: med * Math.exp(Z90 * s) }); }
-    return out;
+  
+
+  function projection(amount, r, vol, years, varSaved = 0) {
+    const ts = []; for (let t = 0; t <= Math.floor(years + 1e-9); t++) ts.push(t); if (years - ts[ts.length - 1] > 1e-9) ts.push(years);
+    return ts.map(t => { const med = amount * Math.pow(1 + r, t), s = vol * Math.sqrt(Math.max(0, t - (t ? varSaved : 0))); return { t, med, lo: med * Math.exp(-Z90 * s), hi: med * Math.exp(Z90 * s) }; });
   }
 
    
@@ -2788,6 +2950,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   
 
   const PHASES = [0.4, 0.3, 0.3], EXPOSURE = PHASES.reduce((t, w, i) => t + w * (PHASES.length - i) / PHASES.length, 0);
+  
+
+  const VAR_SHARE = PHASES.reduce((t, _, i) => { const c = PHASES.slice(0, i + 1).reduce((x, y) => x + y, 0); return t + c * c; }, 0) / PHASES.length;
   const billCache = new WeakMap();
   function billReturns(pack) {
     if (!billCache.has(pack)) { let r = null; try { r = P.evaluate({ TBILL_ETF: 1 }, pack, []).byId; } catch (e) { r = null; } billCache.set(pack, r); }
@@ -2806,10 +2971,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }).filter(g => g.items.length);
     const etfs = p.holdings.filter(h => !h.stock && h.weight > 0).length, stocks = p.stocks ? p.stocks.names.length : 0;
     const vol = annualVol(p), lr = p.longRun, years = p.input.horizonYears;
-    let proj = lr && vol != null ? projection(amt, lr.r, vol, years) : null;
+    const q = ((p.horizon && p.horizon.months) || 3) / 12;
+    let proj = lr && vol != null ? projection(amt, lr.r, vol, years, phased ? (1 - VAR_SHARE) * q : 0) : null;
     if (proj && phased) { 
 
-      const rq = Math.pow(1 + lr.r, 0.25) - 1, bq = (bills.base && bills.base.ret) || 0, f = 1 + (1 - EXPOSURE) * (bq - rq);
+      const rq = Math.pow(1 + lr.r, q) - 1, bq = (bills.base && bills.base.ret) || 0, f = 1 + (1 - EXPOSURE) * (bq - rq) / (1 + rq);
       proj = proj.map(x => (x.t ? { t: x.t, med: x.med * f, lo: x.lo * f, hi: x.hi * f } : x));
     }
     const worst = by('worst'), limit = p.limit;
@@ -2818,7 +2984,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       { k: '风险等级', t: S(p.profile.why) },
       { k: '分散配置', t: groups.map(g => g.label + ' ' + pct(g.weight)).join('、') + '，分散于 ' + etfs + ' 只高流通ETF' + (stocks ? '及 ' + stocks + ' 只大型' + (p.stocks.markets.every(m => m === 'EQ_US') ? '美股' : '股票') : '') },
       tilts.length ? { k: '本季微调', t: '因应本季事件作 ' + tilts.length + ' 项调整：' + tilts.join('；') } : null,
-      p.risk ? { k: '风险范围', t: '一般市况下，一季损失有 5% 机会超过 ' + hk(p.risk.var95Hkd * (phased ? EXPOSURE : 1)) } : null
+      p.risk ? { k: '风险范围', t: '一般市况下，一季损失有 5% 机会超过 ' + hk(p.risk.var95Hkd * (phased ? Math.sqrt(VAR_SHARE) : 1)) } : null
     ].filter(Boolean);
     return {
       level: p.level, levelName: S(p.levelName), levelAim: S(p.levelAim), amount: amt, years, age: p.input.age,
@@ -2992,9 +3158,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
         lab(ys[0], wan(pr[n].hi), 'hi') + lab(ys[1], wan(pr[n].med), 'mid') + lab(ys[2], wan(pr[n].lo), 'lo') +
         '<line x1="' + X(k) + '" x2="' + X(k) + '" y1="' + t + '" y2="' + (H - b) + '" class="cur"/>' +
         '<circle cx="' + X(k) + '" cy="' + Y(at.med).toFixed(1) + '" r="10" class="halo"/><circle cx="' + X(k) + '" cy="' + Y(at.med).toFixed(1) + '" r="4.5" class="dotm"/>' +
-        '<text x="' + l + '" y="' + (H - 8) + '" class="ax">今天</text><text x="' + X(n) + '" y="' + (H - 8) + '" class="ax" text-anchor="end">第 ' + n + ' 年</text>';
-      $('gTitle').textContent = '按机构长期假设，' + n + ' 年后中位约 ' + hk(pr[n].med);
-      $('gYear').textContent = k === 0 ? '今天' : '第 ' + k + ' 年';
+        '<text x="' + l + '" y="' + (H - 8) + '" class="ax">今天</text><text x="' + X(n) + '" y="' + (H - 8) + '" class="ax" text-anchor="end">第 ' + yr(pr[n].t) + ' 年</text>';
+      $('gTitle').textContent = '按机构长期假设，' + yr(pr[n].t) + ' 年后中位约 ' + hk(pr[n].med);
+      $('gYear').textContent = k === 0 ? '今天' : '第 ' + yr(pr[k].t) + ' 年';
       $('gLo').textContent = wan(at.lo); $('gMed').textContent = wan(at.med); $('gHi').textContent = wan(at.hi);
     }
     async function share() {
