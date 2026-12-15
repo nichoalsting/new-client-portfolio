@@ -76,6 +76,10 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;ba
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.lv-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.lv-r button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--title);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px}
+.lv-r button b{font-size:18px;line-height:1.2}.lv-r button span{font-size:13px;color:var(--muted)}
+.lv-r button[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1a20)}.lv-r button[aria-checked="true"] span{color:inherit}
 .lnote{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--panel);border-left:4px solid var(--acc)}
 .lnote b{display:block;color:var(--title)}.lnote span{font-size:14px;color:var(--muted)}
 .err{color:var(--red);font-size:14px}
@@ -161,10 +165,12 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
   <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div><div id="wAge" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cCash">保留现金类比例</label><output id="oCash" for="cCash"></output></div>
   <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="wCash" class="ctl-w"></div></div>
+ <div class="ctl" id="lvCtl"><div class="ctl-h"><label id="lLevel">风险问卷等级</label><output id="oLevel"></output></div>
+  <div id="cLevel" class="lv-r" role="radiogroup" aria-labelledby="lLevel"></div><div id="wLevel" class="ctl-w"></div></div>
  <div id="levelNote" class="lnote" hidden></div>
  <p id="calcErr" class="err" hidden></p>
  <p id="adjNote" class="adj" hidden><b>以上为试算</b>结果按您调整的条件计算，未经客户经理审阅，实际方案以客户经理确认的版本为准。</p>
- <p class="lead">风险问卷等级、收入及可投资资产按客户经理记录，不在此更改。</p>
+ <p class="lead">风险问卷等级可在原等级上下一级之内试算；收入及占可投资资产比例按客户经理记录，不在此更改。</p>
  <button id="reset" type="button" class="ghost">恢复客户经理的原方案</button>
 </section>
 <section id="growth">
@@ -2709,7 +2715,7 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     if (meta.salutation) o.n = String(meta.salutation).slice(0, 12);
     if (meta.packId) o.q = meta.packId;
     if (meta.date) o.d = meta.date;
-    if (meta.from) o.f = { a: meta.from.age, m: meta.from.amount, h: meta.from.horizonYears, c: meta.from.cashPct == null ? null : meta.from.cashPct };
+    if (meta.from) o.f = { a: meta.from.age, m: meta.from.amount, h: meta.from.horizonYears, w: meta.from.willingness, c: meta.from.cashPct == null ? null : meta.from.cashPct };
     const j = JSON.stringify(o); return 'p=' + b64e(j) + '.' + check(j);
   }
   function decode(hash) {
@@ -2718,7 +2724,7 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     if (check(j) !== m[2]) throw new Error('链接不完整，请向客户经理索取新的链接。');
     const o = JSON.parse(j); if (o.v !== 1) throw new Error('链接版本不支持，请向客户经理索取新的链接。');
     const input = { age: o.a, amount: o.m, horizonYears: o.h, willingness: o.w, share: SHARE_CODES[o.s] || 'le25', income: INCOME_CODES[o.i] || 'stable', lossLimit: o.l == null ? null : o.l, cashPct: o.c == null ? null : o.c };
-    const from = o.f ? { age: o.f.a, amount: o.f.m, horizonYears: o.f.h, cashPct: o.f.c } : null;
+    const from = o.f ? { age: o.f.a, amount: o.f.m, horizonYears: o.f.h, willingness: o.f.w == null ? null : o.f.w, cashPct: o.f.c } : null;
     return { input, meta: { stocks: o.k !== 0, salutation: o.n || '', packId: o.q || '', date: o.d || '', from } };
   }
 
@@ -2777,7 +2783,8 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
    
   function amountSteps(extra) {
     const s = new Set(); const add = (a, b, st) => { for (let v = a; v <= b + 1e-9; v += st) s.add(Math.round(v)); };
-    add(1, 20, 1); add(25, 100, 5); add(110, 500, 10); add(550, 2000, 50); add(2100, 5000, 100); add(5500, 20000, 500);
+    add(10, 100, 5); add(110, 500, 10); add(550, 2000, 50); add(2100, 5000, 100); add(5500, 10000, 500); 
+
     for (const x of extra) if (x > 0) s.add(Math.round(x)); return [...s].sort((a, b) => a - b); 
 
   }
@@ -2795,7 +2802,12 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     let p0; try { p0 = build(link.input); } catch (e) { $('app').innerHTML = '<section class="empty"><h1>未能打开方案</h1><p>' + esc(S(e.message)) + '</p></section>'; return; }
     const o = p0.input; 
 
-    const st = { age: o.age, amount: o.amount, years: o.horizonYears, cash: o.cashPct, cashTouched: o.cashPct != null };
+    const st = { age: o.age, amount: o.amount, years: o.horizonYears, w: o.willingness, cash: o.cashPct, cashTouched: o.cashPct != null };
+    
+
+    const wBase = meta.from && meta.from.willingness ? meta.from.willingness : o.willingness;
+    const levels = [wBase - 1, wBase, wBase + 1].filter(k => k >= 1 && k <= 5);
+    if (!levels.includes(o.willingness)) { levels.push(o.willingness); levels.sort((x, y) => x - y); }
     const steps = amountSteps([o.amount / 1e4]);
     const v0 = view(p0, pack);
     let cur = p0, v = v0, scrubT = null;
@@ -2821,8 +2833,12 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       c.el.addEventListener('input', () => { c.fromSlider(Number(c.el.value)); recompute(); });
       for (const b of doc.querySelectorAll('[data-step="' + k + '"]')) b.addEventListener('click', () => { const nv = Math.max(c.min, Math.min(c.max, Number(c.el.value) + Number(b.dataset.d))); c.el.value = nv; c.fromSlider(nv); recompute(); });
     }
+    $('cLevel').innerHTML = levels.map(k => '<button type="button" role="radio" data-lv="' + k + '"><b>' + k + '级</b><span>' + esc(S(P.LEVELS[k].name)) + '</span></button>').join('');
+    for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.addEventListener('click', () => { st.w = Number(b.dataset.lv); recompute(); });
+    const lvChanged = () => st.w !== o.willingness, anyChanged = () => lvChanged() || Object.values(ctl).some(c => c.changed());
     $('reset').addEventListener('click', reset);
-    function reset() { st.age = o.age; st.amount = o.amount; st.years = o.horizonYears; st.cash = o.cashPct; st.cashTouched = o.cashPct != null; recompute(); }
+    function reset() { st.age = o.age; st.amount = o.amount; st.years = o.horizonYears; st.w = o.willingness; st.cash = o.cashPct; st.cashTouched = o.cashPct != null; recompute(); }
+    const inputNow = () => ({ age: st.age, amount: st.amount, horizonYears: st.years, willingness: st.w, share: o.share, income: o.income, lossLimit: o.lossLimit, cashPct: st.cashTouched ? st.cash : null });
     for (const b of doc.querySelectorAll('[data-go]')) b.addEventListener('click', () => { const t = $(b.dataset.go); if (t) t.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); });
     $('share').addEventListener('click', share);
 
@@ -2840,13 +2856,15 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
 
     function recompute() {
       try {
-        cur = build({ age: st.age, amount: st.amount, horizonYears: st.years, willingness: o.willingness, share: o.share, income: o.income, lossLimit: o.lossLimit, cashPct: st.cashTouched ? st.cash : null });
+        cur = build(inputNow());
       } catch (e) { $('calcErr').textContent = S(e.message); $('calcErr').hidden = false; return; }
       $('calcErr').hidden = true; v = view(cur, pack); scrubT = null; render();
     }
     function render() {
       for (const c of Object.values(ctl)) { c.el.value = c.toSlider(); c.out.textContent = c.text(); const ch = c.changed(); c.was.textContent = ch ? '原方案 ' + c.orig() : ''; c.el.closest('.ctl').classList.toggle('changed', ch); }
-      const changed = Object.values(ctl).some(c => c.changed());
+      for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.setAttribute('aria-checked', String(Number(b.dataset.lv) === st.w));
+      $('oLevel').textContent = st.w + ' 级'; $('wLevel').textContent = lvChanged() ? '原方案 ' + o.willingness + ' 级' : ''; $('lvCtl').classList.toggle('changed', lvChanged());
+      const changed = anyChanged();
       doc.body.classList.toggle('adjusted', changed);
       $('adjNote').hidden = !changed; $('adjChip').hidden = !changed;
       renderHero(); renderLevelNote(); renderQuarter(); renderHoldings(); renderWhy(); drawFan(); renderSum();
@@ -2867,11 +2885,17 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
         end ? { k: v.years + '年后 中位', n: wan(end.med), s: '长期假设推算', was: end0 ? delta(wan(end.med) + v.years, wan(end0.med) + v0.years, () => wan(end0.med)) : delta(1, 1), cls: '' } : null
       ].filter(Boolean).map(t => '<div class="tile ' + t.cls + '"><span>' + t.k + '</span><b>' + t.n + '</b><em>' + t.s + '</em>' + t.was + '</div>').join('');
     }
+    
+
     function renderLevelNote() {
-      const box = $('levelNote');
-      if (cur.level === p0.level) { box.hidden = true; return; }
+      const box = $('levelNote'), moved = cur.level !== p0.level;
+      if (!moved && !lvChanged()) { box.hidden = true; return; }
+      const capped = cur.level < st.w;
+      let why = capped ? S(cur.profile.why) : !moved && p0.level < o.willingness ? '原方案' + S(p0.profile.why) : S(cur.profile.why);
+      const binding = cur.profile.caps.filter(x => x.cap < st.w);
+      if (capped && binding.length === 1 && binding[0].key === 'horizon') why += '；投资期' + P.HORIZON_MIN[st.w] + '年或以上可按' + st.w + '级';
       box.hidden = false;
-      box.innerHTML = '<b>风险等级由' + esc(v0.levelName) + '调整为' + esc(v.levelName) + '</b><span>' + esc(S(cur.profile.why)) + '</span>';
+      box.innerHTML = '<b>' + (moved ? '风险等级由' + esc(v0.levelName) + '调整为' + esc(v.levelName) : '方案仍为' + esc(v.levelName) + '（' + v.level + '级）') + '</b><span>' + esc(why) + '</span>';
     }
     function renderSum() {
       const b = v.scen.find(s => s.id === 'base'), end = v.proj ? v.proj[v.proj.length - 1] : null;
@@ -2922,11 +2946,10 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       $('gLo').textContent = wan(at.lo); $('gMed').textContent = wan(at.med); $('gHi').textContent = wan(at.hi);
     }
     async function share() {
-      const inputNow = { age: st.age, amount: st.amount, horizonYears: st.years, willingness: o.willingness, share: o.share, income: o.income, lossLimit: o.lossLimit, cashPct: st.cashTouched ? st.cash : null };
-      const changed = Object.values(ctl).some(c => c.changed());
-      const frag = encode(inputNow, Object.assign({}, meta, { from: changed ? { age: o.age, amount: o.amount, horizonYears: o.horizonYears, cashPct: o.cashPct } : null }));
+      const changed = anyChanged();
+      const frag = encode(inputNow(), Object.assign({}, meta, { from: changed ? { age: o.age, amount: o.amount, horizonYears: o.horizonYears, willingness: o.willingness, cashPct: o.cashPct } : null }));
       const loc = win.location, url = loc.origin + loc.pathname + '#' + frag;
-      const text = changed ? '我按以下条件试算了投资方案：' + hk(st.amount) + '，投资期' + st.years + '年。' : '我的投资方案';
+      const text = changed ? '我按以下条件试算了投资方案：' + hk(st.amount) + '，投资期' + st.years + '年' + (lvChanged() ? '，风险问卷' + st.w + '级' : '') + '。' : '我的投资方案';
       if (link.sample) { toast('样本页：正式版会打开手机的分享选项，把这份试算发给客户经理。'); return; }
       try { if (win.navigator.share) { await win.navigator.share({ title: '投资方案试算', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       try { await win.navigator.clipboard.writeText(url); toast('已复制链接，可发给您的客户经理。'); } catch (e) { toast('未能复制，请截图发给您的客户经理。'); }
