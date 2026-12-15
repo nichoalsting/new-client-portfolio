@@ -17,9 +17,10 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DengXian","等线","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DengXian","等线","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.step:active,.dock button:active,.lv-r button:active,.ghost:active{transform:scale(.98)}
 main,.in{max-width:560px;margin:0 auto}
 section{padding:28px 20px 8px}
 section+section{border-top:1px solid var(--line)}
@@ -46,18 +47,18 @@ h2{font-size:23px;font-weight:700;margin-bottom:14px}
 .dk{fill:#bcd6d8;font-size:13px;text-anchor:middle}.dv{fill:#fff;font-size:24px;font-weight:700;text-anchor:middle}
 .legend{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:15px}
-.legend b{color:#fff;font-weight:700}.legend em{font-style:normal;color:#9fc3c6;min-width:4.2em;text-align:right}
+.legend b{color:#fff;font-weight:700;min-width:2.8em;text-align:right}.legend em{font-style:normal;color:#9fc3c6;min-width:4.2em;text-align:right}
 .hero .dot.equity{background:#4fb8a8}.hero .dot.bond{background:#7fa6cf}.hero .dot.gold{background:#d6b45c}.hero .dot.cash{background:#b9c9cd}
 .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
 .dot.equity{background:var(--eq)}.dot.bond{background:var(--bd)}.dot.gold{background:var(--gd)}.dot.cash{background:var(--ca)}
 .tiles{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin-top:18px}
-.tile{background:#0d4352;border-radius:12px;padding:10px 10px 9px;display:flex;flex-direction:column}
+.tile{background:#0d4352;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px 12px 11px;display:flex;flex-direction:column}
 .tile span{font-size:13px;color:#9fc3c6;line-height:1.3}
 .tile b{font-size:24px;color:#fff;line-height:1.25;margin-top:4px}
-.tile.up b{color:#9de3ce}.tile.dn b{color:#ffb4a8}.tile.main{background:#0f5161}.tile.main b{font-size:28px}
+.tile.up b{color:#9de3ce}.tile.dn b{color:#ffb4a8}.tile.main{background:#0f5161;border-color:rgba(157,227,206,.32)}.tile.main b{font-size:28px}
 .tile em{font-style:normal;font-size:13px;color:#cfe5e7}
 .pnote{margin:12px 0 0;font-size:13px;color:#bcd6d8}
-.was{font-size:13px;color:#9fc3c6;margin-top:2px;min-height:1.4em}.was s{text-decoration:line-through}
+.was{font-size:13px;color:#9fc3c6;margin-top:4px}.was:empty{display:none}.was s{text-decoration:line-through}
 /* adjusted note */
 .chip{margin-left:8px;padding:1px 8px;border-radius:6px;background:#e9c46a;color:#3a2a00;font-size:13px;font-weight:700}
 /* controls */
@@ -66,12 +67,16 @@ h2{font-size:23px;font-weight:700;margin-bottom:14px}
 .ctl-h label{font-size:16px;font-weight:600;color:var(--title)}
 .ctl-h output{font-size:21px;font-weight:700;color:var(--title)}
 .ctl.changed .ctl-h output{color:var(--acc)}
+.ctl.changed{box-shadow:inset 3px 0 0 var(--acc);padding-left:10px}
+.ctl-h output small{font-size:13px;font-weight:400;color:var(--muted);margin-left:2px}
 .ctl-r{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:4px}
 .step{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1;color:var(--title)}
-.ctl-w{min-height:18px;font-size:13px;color:var(--muted);text-align:right}
+.ctl-s{display:flex;justify-content:space-between;margin:-4px 52px 0;font-size:12px;color:var(--muted);line-height:1.3}
+.ctl-w{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}.ctl-w:empty{display:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) var(--p,0%),var(--line) var(--p,0%))}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
 .lv-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -79,16 +84,18 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .lv-r button b{font-size:18px;line-height:1.2}.lv-r button span{font-size:13px;color:var(--muted)}
 .lv-r button[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1a20)}.lv-r button[aria-checked="true"] span{color:inherit}
 .err{color:var(--red);font-size:14px}
-.ghost{width:100%;min-height:46px;margin:14px 0 10px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:16px;color:var(--acc);font-weight:600}
+body:not(.adjusted) #reset{display:none}
+.ghost{width:100%;min-height:46px;margin:14px 0 0;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:16px;color:var(--acc);font-weight:600}
 /* long-run range */
 .fan{width:100%;height:230px;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .fan .band{fill:var(--acc);opacity:.16}.fan .med{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
 .fan .base{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
-.fan .cur{stroke:var(--title);stroke-width:1;opacity:.35}.fan .dotm{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.fan .cur{stroke:var(--title);stroke-width:1;opacity:.35}.fan .halo{fill:var(--acc);opacity:.18}.fan .dotm{fill:var(--acc);stroke:var(--bg);stroke-width:2}
 .fan text{font-size:13px;fill:var(--muted)}.fan .mid{fill:var(--title);font-weight:700;font-size:14px}.fan .cap{font-size:12px}
-.gnums{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-top:6px}
-.gnums p{margin:0;font-size:14px;color:var(--muted);align-self:center;min-width:3.6em}
-.gnums div{background:var(--panel);border-radius:10px;padding:8px 10px}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:6px 0 8px}
+.ghead p{margin:0;font-size:14px;font-weight:600;color:var(--title)}.ghint{font-size:12px;color:var(--muted)}
+.gnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gnums div{background:var(--panel);border-radius:10px;padding:9px 10px}
 .gnums span{display:block;font-size:13px;color:var(--muted)}.gnums b{font-size:19px;color:var(--title)}
 .gnums .m{background:light-dark(#d9ecea,#173c40)}
 /* quarter */
@@ -96,12 +103,16 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .pbar .worst,.dot.worst{background:var(--red)}.pbar .base,.dot.base{background:light-dark(#8fb3ba,#4d7a83)}.pbar .best,.dot.best{background:var(--up)}
 .pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pgrid li{display:flex;flex-direction:column;min-width:0}.pgrid li:nth-child(2){text-align:center}.pgrid li:nth-child(3){text-align:right}
-.pgrid span{font-size:13px;color:var(--muted);white-space:nowrap}.pgrid .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.pgrid b{font-size:22px;color:var(--title);line-height:1.3}.pgrid .worst b{color:var(--red)}.pgrid .best b{color:var(--up)}
+.pgrid span{font-size:13px;color:var(--title);font-weight:600;white-space:nowrap}.pgrid .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.pgrid .prob{font-size:12px;color:var(--muted);line-height:1.3;margin-top:2px}
+.pgrid b{font-size:22px;color:var(--title);line-height:1.25;margin-top:4px}.pgrid .worst b{color:var(--red)}.pgrid .best b{color:var(--up)}
 .pgrid em{font-style:normal;font-size:13px;color:var(--muted)}
-.ok{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px;line-height:1.5}
-.ok b{color:var(--acc);font-size:16px}.ok.no b{color:var(--red)}
-.qnames{margin:12px 0 0;font-size:14px}.qnames summary{color:var(--acc);font-weight:600;cursor:pointer}.qnames ul{list-style:none;margin:8px 0 0;padding:0}.qnames li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;padding:4px 0;color:var(--muted)}.qnames li b{color:var(--title)}
+.ok{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel);border-left:3px solid var(--acc);font-size:14px;line-height:1.5}
+.ok b{color:var(--acc);font-size:16px}.ok.no{border-left-color:var(--red);background:light-dark(#fdf2f1,#2d1818)}.ok.no b{color:var(--red)}
+.qnames{margin:8px 0 0;font-size:14px}.qnames summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--acc);font-weight:600;cursor:pointer}
+.qnames summary::-webkit-details-marker{display:none}
+.qnames summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(45deg);margin-top:-3px}.qnames[open] summary::after{transform:rotate(225deg);margin-top:3px}
+.qnames ul{list-style:none;margin:4px 0 0;padding:0}.qnames li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;padding:4px 0;color:var(--muted)}.qnames li b{color:var(--title)}
 .scen{list-style:none;margin:0;padding:0}
 .sc{padding:12px 0;border-bottom:1px solid var(--line)}
 .sc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline}
@@ -120,9 +131,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .hold summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);justify-self:center;margin-top:-4px}
 .hold details[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .hold summary span{font-weight:700;color:var(--title)}.hold summary small{color:var(--muted);font-size:13px;margin-left:8px;font-weight:400}
-.hold summary b,.hold li b{color:var(--title)}.hold summary em,.hold li em{font-style:normal;color:var(--muted);min-width:4.2em;text-align:right}
-.hold ul{list-style:none;margin:0 0 10px;padding:0 0 0 22px}
-.hold li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px dashed var(--line);font-size:16px}
+.hold summary b,.hold li b{color:var(--title);min-width:2.8em;text-align:right}.hold summary em,.hold li em{font-style:normal;color:var(--muted);min-width:4.2em;text-align:right}
+.hold ul{list-style:none;margin:0 0 10px;padding:0 24px 0 22px}
+.hold li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid light-dark(#dde7e8,#1e353d);font-size:16px}
 .hold li small{display:block;font-size:13px;color:var(--muted)}
 /* why */
 .why{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -130,12 +141,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .why b{color:var(--acc);font-size:15px}
 .next p{margin:0 0 10px}
 /* sticky summary and dock */
-.sum{position:fixed;left:0;right:0;top:0;z-index:5;transform:translateY(-110%);transition:transform .2s;background:var(--cover);color:#e6f1f2;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;justify-content:center}
+.sum{position:fixed;left:0;right:0;top:0;z-index:5;transform:translateY(-110%);transition:transform .2s;background:var(--cover);color:#e6f1f2;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;justify-content:center;box-shadow:0 2px 10px rgba(7,51,64,.18)}
 .sum.on{transform:none}
-.sum>div{max-width:528px;width:100%;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:14px}
-.sum b{font-size:16px;color:#fff}
-body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;border-radius:4px;background:#e9c46a;color:#3a2a00}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.96),rgba(12,26,32,.96));border-top:1px solid var(--line);max-width:100%}
+.sum>div{max-width:528px;width:100%;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:8px;align-items:center;font-size:13.5px}
+.sum b{font-size:15px;color:#fff}
+body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;font-weight:700;line-height:1.5;padding:1px 6px;border-radius:4px;background:#e9c46a;color:#3a2a00}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:10px max(16px,calc((100% - 528px)/2)) calc(10px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.9),rgba(12,26,32,.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(7,51,64,.06);max-width:100%}
 .dock button{min-height:48px;border-radius:12px;font-size:16px;font-weight:700}
 .dock .b1{border:1px solid var(--acc);background:transparent;color:var(--acc)}
 .dock .b2{border:0;background:var(--acc);color:light-dark(#fff,#062a2e)}
@@ -164,13 +175,13 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
  <p class="kick">试算</p>
  <h2>调整条件，方案即时更新</h2>
  <div class="ctl"><div class="ctl-h"><label for="cAmount">投资金额</label><output id="oAmount" for="cAmount"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="amount" data-d="-1" aria-label="减少金额">−</button><input id="cAmount" type="range" aria-label="投资金额"><button type="button" class="step" data-step="amount" data-d="1" aria-label="增加金额">+</button></div><div id="wAmount" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="amount" data-d="-1" aria-label="减少金额">−</button><input id="cAmount" type="range" aria-label="投资金额"><button type="button" class="step" data-step="amount" data-d="1" aria-label="增加金额">+</button></div><div id="sAmount" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wAmount" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cYears">投资期</label><output id="oYears" for="cYears"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="years" data-d="-1" aria-label="缩短投资期">−</button><input id="cYears" type="range" aria-label="投资期"><button type="button" class="step" data-step="years" data-d="1" aria-label="延长投资期">+</button></div><div id="wYears" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="years" data-d="-1" aria-label="缩短投资期">−</button><input id="cYears" type="range" aria-label="投资期"><button type="button" class="step" data-step="years" data-d="1" aria-label="延长投资期">+</button></div><div id="sYears" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wYears" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cAge">年龄</label><output id="oAge" for="cAge"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div><div id="wAge" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div><div id="sAge" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wAge" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cCash">保留现金类比例</label><output id="oCash" for="cCash"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="wCash" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="sCash" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wCash" class="ctl-w"></div></div>
  <div class="ctl" id="lvCtl"><div class="ctl-h"><label id="lLevel">风险问卷等级</label><output id="oLevel"></output></div>
   <div id="cLevel" class="lv-r" role="radiogroup" aria-labelledby="lLevel"></div><div id="wLevel" class="ctl-w"></div></div>
  <div class="ctl" id="phCtl"><div class="ctl-h"><label id="lPhase">投入方式</label><output id="oPhase"></output></div>
@@ -182,8 +193,9 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
  <p class="kick">长线参考</p>
  <h2 id="gTitle"></h2>
  <svg id="fan" class="fan" role="img" aria-label="长线参考范围图"></svg>
- <div class="gnums"><p id="gYear"></p><div><span>较差情况</span><b id="gLo"></b></div><div class="m"><span>中位</span><b id="gMed"></b></div><div><span>较好情况</span><b id="gHi"></b></div></div>
- <p class="fine">按机构对未来10至15年的长期资本市场假设推算。阴影为约八成机会落入的范围，较差及较好情况各约有一成机会更差或更好。只供参考，并非预测或保证。在图上左右拖动可查看每一年。</p>
+ <div class="ghead"><p id="gYear"></p><span class="ghint">左右拖动图表查看各年</span></div>
+ <div class="gnums"><div><span>较差情况</span><b id="gLo"></b></div><div class="m"><span>中位</span><b id="gMed"></b></div><div><span>较好情况</span><b id="gHi"></b></div></div>
+ <p class="fine">按机构对未来10至15年的长期资本市场假设推算。阴影为约八成机会落入的范围，较差及较好情况各约有一成机会更差或更好。只供参考，并非预测或保证。</p>
 </section>
 <section id="quarter">
  <p class="kick">短期波动测试 · 未来一季</p>
@@ -493,7 +505,7 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.67';
+  const ENGINE_VERSION = '1.12.69';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -2392,7 +2404,20 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     const S = (r.scenarios || []).find(x => x.id === 'worst');
     return { index: mk ? INDEX_ZH[mk[0]] : null, factor: mk ? mk[0] : null, move: mk ? w.shocks[mk[0]] : null, ret: S ? S.ret : null, cashShare: base ? cash / base : null, cash, fcnMark: r.fcn && r.fcn.mark ? r.fcn.mark : 0 };
   }
-  return { ENGINE_VERSION, CIES_PREFIXES, ciesRegime, ciesView, ciesStockOk, packFor, industryModelOf, isPhysicalGold, stockMove, IM, YI, yiText, EVENT_BRIEF_MAX, eventBrief, EVENT_WHEN_MAX, eventWhen, probabilityCheck, singleNameStress, singleExposures, ltKey, holdingKey, CORE_MAX_SHARE, coreStocks, coreStockOf, coreHoldings, isEtfLike, indexEtfOf, indexEtfHoldings, HK_ETF_RANGES, HK_LI_RANGES, structKey, leverageOf, isGovtName, singleNameText, dataQuality, footNote, nameScenarios, holdingImpact, impactColor, impactWidths, impactHtml, worstContext, clientKeyPoints, holdingReason, SECTOR_ZH, PRODUCT_TRIGGERS, productModel, proForma, bondPricePct, bondTerms, bondYieldDuration, estimateBond, cholesky, factorRisk, holdingExposure, riskModelFromHistory, histDate, RISK_GROUP_LABEL, LIQ_TIERS, holdingLiquidity, seededRandom, fcnMonteCarlo, adjustmentIdeas, IDEA_TRIGGERS, marketRequestCsv, evaluateFcn, FCN_OUTCOME_LABEL, fcnCell, fcnProbText, FCN_BANDS, scenarioName, scenarioTag, gicsSector, SCENARIO_IDS, CLASS_LABEL, parseCsv, toCsv, num, date, round, validatePack, parseSecurityData, normCode, classify, equityMarket, modelPosition, positionReturn, bondReturn, readPortfolio, analyzeAccount, analyze, summaryRows, SUMMARY_COLUMNS, bloombergRequestRows, bloombergRequestCsv, missingSecurityRows, missingSecurityCsv, mergeSecurityData };
+  
+
+  const LOSS_LIMIT_REF = Object.freeze({ 1: 0.03, 2: 0.06, 3: 0.10, 4: 0.14, 5: 0.18 });
+  function lossCheck(rep, plans) {
+    const n = Number(rep && rep.riskPreference), w = rep && (rep.scenarios || []).find(x => x.id === 'worst');
+    if (rep == null || rep.riskPreference == null || !Number.isFinite(n) || !w || !w.ret) return null;
+    const pref = Math.max(1, Math.min(5, Math.round(n))), limit = LOSS_LIMIT_REF[pref], den = w.pnl / w.ret;
+    if (!(den > 0)) return null;
+    const ok = ret => -ret <= limit + 1e-9;
+    const rows = (plans || []).map(x => ({ id: x.id, label: x.label, ref: !!x.ref, worst: x.worst, ret: x.worst / den, ok: ok(x.worst / den) }));
+    const within = ok(w.ret), fix = within ? null : rows.find(x => !x.ref && x.ok) || null;
+    return { pref, limit, den, ret: w.ret, pnl: w.pnl, limitHkd: limit * den, within, plans: rows, fix };
+  }
+  return { ENGINE_VERSION, LOSS_LIMIT_REF, lossCheck, CIES_PREFIXES, ciesRegime, ciesView, ciesStockOk, packFor, industryModelOf, isPhysicalGold, stockMove, IM, YI, yiText, EVENT_BRIEF_MAX, eventBrief, EVENT_WHEN_MAX, eventWhen, probabilityCheck, singleNameStress, singleExposures, ltKey, holdingKey, CORE_MAX_SHARE, coreStocks, coreStockOf, coreHoldings, isEtfLike, indexEtfOf, indexEtfHoldings, HK_ETF_RANGES, HK_LI_RANGES, structKey, leverageOf, isGovtName, singleNameText, dataQuality, footNote, nameScenarios, holdingImpact, impactColor, impactWidths, impactHtml, worstContext, clientKeyPoints, holdingReason, SECTOR_ZH, PRODUCT_TRIGGERS, productModel, proForma, bondPricePct, bondTerms, bondYieldDuration, estimateBond, cholesky, factorRisk, holdingExposure, riskModelFromHistory, histDate, RISK_GROUP_LABEL, LIQ_TIERS, holdingLiquidity, seededRandom, fcnMonteCarlo, adjustmentIdeas, IDEA_TRIGGERS, marketRequestCsv, evaluateFcn, FCN_OUTCOME_LABEL, fcnCell, fcnProbText, FCN_BANDS, scenarioName, scenarioTag, gicsSector, SCENARIO_IDS, CLASS_LABEL, parseCsv, toCsv, num, date, round, validatePack, parseSecurityData, normCode, classify, equityMarket, modelPosition, positionReturn, bondReturn, readPortfolio, analyzeAccount, analyze, summaryRows, SUMMARY_COLUMNS, bloombergRequestRows, bloombergRequestCsv, missingSecurityRows, missingSecurityCsv, mergeSecurityData };
 });
 
 ;
@@ -2856,8 +2881,11 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       age: { el: $('cAge'), out: $('oAge'), was: $('wAge'), min: 18, max: 90, toSlider: () => st.age, fromSlider: i => { st.age = i; }, text: () => st.age + ' 岁', orig: () => o.age + ' 岁', changed: () => st.age !== o.age },
       cash: { el: $('cCash'), out: $('oCash'), was: $('wCash'), min: 0, max: 80, toSlider: () => Math.round(st.cashTouched ? st.cash : (cur.modelCash || 0) * 100), fromSlider: i => { st.cash = i; st.cashTouched = true; }, text: () => st.cashTouched ? st.cash + '%' : Math.round((cur.modelCash || 0) * 100) + '%（按模型）', orig: () => o.cashPct != null ? o.cashPct + '%' : '按模型', changed: () => st.cashTouched !== (o.cashPct != null) || (st.cashTouched && st.cash !== o.cashPct) }
     };
+     
+    const ends = { amount: [wan(steps[0] * 1e4), wan(steps[steps.length - 1] * 1e4)], years: ['1年', '30年'], age: ['18岁', '90岁'], cash: ['0%', '80%'] };
     for (const [k, c] of Object.entries(ctl)) {
       c.el.min = c.min; c.el.max = c.max; c.el.step = 1;
+      const se = $('s' + k[0].toUpperCase() + k.slice(1)); if (se) [...se.children].forEach((x, i) => { x.textContent = ends[k][i]; });
       c.el.addEventListener('input', () => { c.fromSlider(Number(c.el.value)); recompute(); });
       for (const b of doc.querySelectorAll('[data-step="' + k + '"]')) b.addEventListener('click', () => { const nv = Math.max(c.min, Math.min(c.max, Number(c.el.value) + Number(b.dataset.d))); c.el.value = nv; c.fromSlider(nv); recompute(); });
     }
@@ -2890,7 +2918,9 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       $('calcErr').hidden = true; v = view(cur, pack, { phased: st.ph }); scrubT = null; render();
     }
     function render() {
-      for (const c of Object.values(ctl)) { c.el.value = c.toSlider(); c.out.textContent = c.text(); const ch = c.changed(); c.was.textContent = ch ? '原方案 ' + c.orig() : ''; c.el.closest('.ctl').classList.toggle('changed', ch); }
+      for (const c of Object.values(ctl)) {
+        c.el.value = c.toSlider(); c.el.style.setProperty('--p', ((Number(c.el.value) - c.min) / ((c.max - c.min) || 1) * 100).toFixed(1) + '%');
+        c.out.innerHTML = esc(c.text()).replace('（按模型）', '<small>（按模型）</small>'); const ch = c.changed(); c.was.textContent = ch ? '原方案 ' + c.orig() : ''; c.el.closest('.ctl').classList.toggle('changed', ch); }
       for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.setAttribute('aria-checked', String(Number(b.dataset.lv) === st.w));
       $('oLevel').textContent = st.w + ' 级'; $('wLevel').textContent = lvChanged() ? '原方案 ' + o.willingness + ' 级' : ''; $('lvCtl').classList.toggle('changed', lvChanged());
       for (const b of doc.querySelectorAll('#cPhase [data-ph]')) b.setAttribute('aria-checked', String((b.dataset.ph === '1') === st.ph));
@@ -2908,26 +2938,30 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       $('meter').innerHTML = [1, 2, 3, 4, 5].map(k => '<i class="' + (k <= v.level ? 'f' : '') + (k === v.level ? ' cur' : '') + '"></i>').join('') + '<b>' + v.level + '/5 级</b>';
       $('donut').innerHTML = donut(v.groups);
       $('legend').innerHTML = v.groups.map(g => '<li><i class="dot ' + g.cls + '"></i><span>' + g.label + '</span><b>' + pct(g.weight) + '</b><em>' + wan(g.amount) + '</em></li>').join('');
-      const b = v.scen.find(s => s.id === 'base'), end = v.proj ? v.proj[v.proj.length - 1] : null;
-      const b0 = v0.scen.find(s => s.id === 'base'), end0 = v0.proj ? v0.proj[v0.proj.length - 1] : null;
+      const b = likely(v.scen), end = v.proj ? v.proj[v.proj.length - 1] : null;
+      const b0 = likely(v0.scen), end0 = v0.proj ? v0.proj[v0.proj.length - 1] : null;
       $('tiles').innerHTML = [
         end ? { k: v.years + '年后 中位', n: wan(end.med), s: '八成机会 ' + range(end.lo, end.hi), was: end0 ? delta(wan(end.med) + v.years, wan(end0.med) + v0.years, () => wan(end0.med)) : delta(1, 1), cls: 'main' } : null,
-        { k: '未来一季 较可能', n: pct(b.ret, true), s: '机会 ' + pct(b.prob) + ' · ' + wan(b.pnl, true), was: delta(pct(b.ret, true), pct(b0.ret, true), x => x), cls: b.ret >= 0 ? 'up' : 'dn' }
+        { k: '未来一季 较可能', n: pct(b.ret, true), s: (b.id === 'base' ? '' : (b.id === 'best' ? '最佳' : '最差') + ' · ') + '机会 ' + pct(b.prob) + ' · ' + wan(b.pnl, true), was: delta(pct(b.ret, true), pct(b0.ret, true), x => x), cls: b.ret >= 0 ? 'up' : 'dn' }
       ].filter(Boolean).map(t => '<div class="tile ' + t.cls + '"><span>' + t.k + '</span><b>' + t.n + '</b><em>' + t.s + '</em>' + t.was + '</div>').join('');
     }
+    
+
+    function likely(scen) { const base = scen.find(s => s.id === 'base'); return scen.reduce((a, s) => (s.prob || 0) > (a.prob || 0) + 1e-9 ? s : a, base); }
     function range(lo, hi) { const a = wan(lo), b = wan(hi); return (a.endsWith('万') && b.endsWith('万') ? a.slice(0, -1) : a) + '–' + b; }
     function renderSum() {
-      const b = v.scen.find(s => s.id === 'base'), end = v.proj ? v.proj[v.proj.length - 1] : null;
+      const b = likely(v.scen), end = v.proj ? v.proj[v.proj.length - 1] : null;
       $('sumLine').innerHTML = '<b>' + esc(v.levelName) + '</b>' + (end ? '<span>' + v.years + '年中位 ' + wan(end.med) + '</span>' : '') + '<span>一季较可能 ' + pct(b.ret, true) + '</span>';
     }
     
 
     function renderQuarter() {
       const w = v.worst, order = ['worst', 'base', 'best'].map(id => v.scen.find(s => s.id === id)), short = { worst: '最差', base: '基本', best: '最佳' };
-      $('qTitle').textContent = '较可能 ' + pct(v.scen[1].ret, true) + (v.withinLimit == null ? '' : v.withinLimit ? '，最差情况在可承受范围之内' : '，最差情况超出可承受范围');
+      const lk = likely(v.scen);
+      $('qTitle').textContent = (lk.id === 'base' ? '较可能 ' : '较可能（' + short[lk.id] + '情况）') + pct(lk.ret, true) + (v.withinLimit == null ? '' : v.withinLimit ? '，最差情况在可承受范围之内' : '，最差情况超出可承受范围');
       $('qBar').innerHTML = order.map(s => '<i class="' + s.id + '" style="flex:' + Math.max(0.04, s.prob || 0).toFixed(3) + '"></i>').join('');
       $('qBar').setAttribute('aria-label', order.map(s => short[s.id] + '情景机会 ' + pct(s.prob)).join('，'));
-      $('qRows').innerHTML = order.map(s => '<li class="' + s.id + '"><span><i class="dot ' + s.id + '"></i>' + short[s.id] + ' · 机会 ' + pct(s.prob) + '</span><b>' + pct(s.ret, true) + '</b><em>' + wan(s.pnl, true) + '</em></li>').join('');
+      $('qRows').innerHTML = order.map(s => '<li class="' + s.id + '"><span><i class="dot ' + s.id + '"></i>' + short[s.id] + '</span><small class="prob">机会 ' + pct(s.prob) + '</small><b>' + pct(s.ret, true) + '</b><em>' + wan(s.pnl, true) + '</em></li>').join('');
       $('qNames').innerHTML = order.map(s => '<li><b>' + short[s.id] + '</b><span>' + esc(s.name) + '</span></li>').join('');
       const lim = $('qLimit'); lim.hidden = v.limit == null; lim.classList.toggle('no', v.withinLimit === false);
       lim.innerHTML = v.limit == null ? '' : '<b>' + (v.withinLimit ? '✓' : '!') + '</b><span>最差情况一季约 ' + pct(w.ret, true) + '（' + wan(w.pnl, true) + '），' + (v.withinLimit ? '在' : '超出') + v.levelName + '可承受的一季跌幅 ' + pct(-v.limit, true) + (v.withinLimit ? ' 之内' : '') + '</span>';
@@ -2943,7 +2977,7 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
 
     function drawFan() {
       const svg = $('fan'); if (!v.proj) { $('growth').hidden = true; return; } $('growth').hidden = false;
-      const W = svg.clientWidth || 340, H = 230, l = 8, r = 74, t = 14, b = 30, pr = v.proj, n = pr.length - 1;
+      const W = svg.clientWidth || 340, H = 230, l = 8, r = 88, t = 14, b = 30, pr = v.proj, n = pr.length - 1;
       const top = Math.max(...pr.map(x => x.hi)) * 1.04, bot = Math.min(v.amount, ...pr.map(x => x.lo)) * 0.92;
       const X = i => l + (W - l - r) * (n ? i / n : 0), Y = y => t + (H - t - b) * (1 - (y - bot) / (top - bot));
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.__geo = { l, dx: (W - l - r) / (n || 1), n };
@@ -2960,7 +2994,7 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
         '<text x="' + (l + 2) + '" y="' + (Y(v.amount) + 16).toFixed(1) + '" class="cap">投入 ' + wan(v.amount) + '</text>' +
         lab(ys[0], wan(pr[n].hi), 'hi') + lab(ys[1], wan(pr[n].med), 'mid') + lab(ys[2], wan(pr[n].lo), 'lo') +
         '<line x1="' + X(k) + '" x2="' + X(k) + '" y1="' + t + '" y2="' + (H - b) + '" class="cur"/>' +
-        '<circle cx="' + X(k) + '" cy="' + Y(at.med).toFixed(1) + '" r="4.5" class="dotm"/>' +
+        '<circle cx="' + X(k) + '" cy="' + Y(at.med).toFixed(1) + '" r="10" class="halo"/><circle cx="' + X(k) + '" cy="' + Y(at.med).toFixed(1) + '" r="4.5" class="dotm"/>' +
         '<text x="' + l + '" y="' + (H - 8) + '" class="ax">今天</text><text x="' + X(n) + '" y="' + (H - 8) + '" class="ax" text-anchor="end">第 ' + n + ' 年</text>';
       $('gTitle').textContent = '按机构长期假设，' + n + ' 年后中位约 ' + hk(pr[n].med);
       $('gYear').textContent = k === 0 ? '今天' : '第 ' + k + ' 年';
