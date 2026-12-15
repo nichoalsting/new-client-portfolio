@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>投资方案试算</title>
-<meta name="claude:search" content="A phone-first interactive investment plan for one client of a relationship manager. The client sees the recommended risk level, asset allocation, next-quarter scenarios and a long-run range, and can drag sliders for amount, horizon, age and cash share to see the plan recomputed. Similar to a robo-adviser plan preview or a private-bank proposal app screen.">
+<meta name="claude:search" content="A phone-first interactive investment plan for one client of a relationship manager. The client sees the recommended risk level, asset allocation, next-quarter scenarios and a long-run range, and can change amount, horizon, age, cash share, questionnaire level and phased entry to see the plan recomputed. Similar to a robo-adviser plan preview or a private-bank proposal app screen.">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1a20);--panel:light-dark(#eff5f5,#132830);--ink:light-dark(#233e48,#dbe7ea);--title:light-dark(#112f3d,#f1f7f8);--muted:light-dark(#4c6670,#9db3ba);--line:light-dark(#c6d5d6,#2a434c);
@@ -50,11 +50,11 @@ h2{font-size:23px;font-weight:700;margin-bottom:14px}
 .hero .dot.equity{background:#4fb8a8}.hero .dot.bond{background:#7fa6cf}.hero .dot.gold{background:#d6b45c}.hero .dot.cash{background:#b9c9cd}
 .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
 .dot.equity{background:var(--eq)}.dot.bond{background:var(--bd)}.dot.gold{background:var(--gd)}.dot.cash{background:var(--ca)}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.tiles{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin-top:18px}
 .tile{background:#0d4352;border-radius:12px;padding:10px 10px 9px;display:flex;flex-direction:column}
 .tile span{font-size:13px;color:#9fc3c6;line-height:1.3}
 .tile b{font-size:24px;color:#fff;line-height:1.25;margin-top:4px}
-.tile.up b{color:#9de3ce}.tile.dn b{color:#ffb4a8}
+.tile.up b{color:#9de3ce}.tile.dn b{color:#ffb4a8}.tile.main{background:#0f5161}.tile.main b{font-size:28px}
 .tile em{font-style:normal;font-size:13px;color:#cfe5e7}
 .pnote{margin:12px 0 0;font-size:13px;color:#bcd6d8}
 .was{font-size:13px;color:#9fc3c6;margin-top:2px;min-height:1.4em}.was s{text-decoration:line-through}
@@ -92,6 +92,16 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .gnums span{display:block;font-size:13px;color:var(--muted)}.gnums b{font-size:19px;color:var(--title)}
 .gnums .m{background:light-dark(#d9ecea,#173c40)}
 /* quarter */
+.pbar{display:flex;gap:3px;height:14px;margin:16px 0 12px}.pbar i{display:block;border-radius:4px;min-width:10px}
+.pbar .worst,.dot.worst{background:var(--red)}.pbar .base,.dot.base{background:light-dark(#8fb3ba,#4d7a83)}.pbar .best,.dot.best{background:var(--up)}
+.pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pgrid li{display:flex;flex-direction:column;min-width:0}.pgrid li:nth-child(2){text-align:center}.pgrid li:nth-child(3){text-align:right}
+.pgrid span{font-size:13px;color:var(--muted);white-space:nowrap}.pgrid .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.pgrid b{font-size:22px;color:var(--title);line-height:1.3}.pgrid .worst b{color:var(--red)}.pgrid .best b{color:var(--up)}
+.pgrid em{font-style:normal;font-size:13px;color:var(--muted)}
+.ok{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px;line-height:1.5}
+.ok b{color:var(--acc);font-size:16px}.ok.no b{color:var(--red)}
+.qnames{margin:12px 0 0;font-size:14px}.qnames summary{color:var(--acc);font-weight:600;cursor:pointer}.qnames ul{list-style:none;margin:8px 0 0;padding:0}.qnames li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;padding:4px 0;color:var(--muted)}.qnames li b{color:var(--title)}
 .scen{list-style:none;margin:0;padding:0}
 .sc{padding:12px 0;border-bottom:1px solid var(--line)}
 .sc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline}
@@ -163,6 +173,8 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
   <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="wCash" class="ctl-w"></div></div>
  <div class="ctl" id="lvCtl"><div class="ctl-h"><label id="lLevel">风险问卷等级</label><output id="oLevel"></output></div>
   <div id="cLevel" class="lv-r" role="radiogroup" aria-labelledby="lLevel"></div><div id="wLevel" class="ctl-w"></div></div>
+ <div class="ctl" id="phCtl"><div class="ctl-h"><label id="lPhase">投入方式</label><output id="oPhase"></output></div>
+  <div id="cPhase" class="lv-r" role="radiogroup" aria-labelledby="lPhase"><button type="button" role="radio" data-ph="0"><b>一次投入</b><span>即时按方案买入</span></button><button type="button" role="radio" data-ph="1"><b>分3个月</b><span>每月四成、三成、三成</span></button></div><div id="wPhase" class="ctl-w"></div></div>
  <p id="calcErr" class="err" hidden></p>
  <button id="reset" type="button" class="ghost">恢复客户经理的原方案</button>
 </section>
@@ -174,10 +186,13 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
  <p class="fine">按机构对未来10至15年的长期资本市场假设推算。阴影为约八成机会落入的范围，较差及较好情况各约有一成机会更差或更好。只供参考，并非预测或保证。在图上左右拖动可查看每一年。</p>
 </section>
 <section id="quarter">
- <p class="kick">未来一季</p>
+ <p class="kick">短期波动测试 · 未来一季</p>
  <h2 id="qTitle"></h2>
- <ul id="qRows" class="scen"></ul>
- <p id="qLimit" class="fine"></p>
+ <div id="qBar" class="pbar" role="img"></div>
+ <ul id="qRows" class="pgrid"></ul>
+ <p id="qLimit" class="ok"></p>
+ <details class="qnames"><summary>三个情景是什么</summary><ul id="qNames"></ul></details>
+ <p id="qPhase" class="fine" hidden>已按分3个月投入计算：未投入的部分先放短期美国国库券ETF；假设市场变动在一季内平均发生。</p>
 </section>
 <section id="hold">
  <p class="kick">配置</p>
@@ -478,7 +493,7 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.66';
+  const ENGINE_VERSION = '1.12.67';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -2708,7 +2723,8 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     if (meta.salutation) o.n = String(meta.salutation).slice(0, 12);
     if (meta.packId) o.q = meta.packId;
     if (meta.date) o.d = meta.date;
-    if (meta.from) o.f = { a: meta.from.age, m: meta.from.amount, h: meta.from.horizonYears, w: meta.from.willingness, c: meta.from.cashPct == null ? null : meta.from.cashPct };
+    if (meta.phased) o.e = 1;
+    if (meta.from) o.f = { a: meta.from.age, m: meta.from.amount, h: meta.from.horizonYears, w: meta.from.willingness, c: meta.from.cashPct == null ? null : meta.from.cashPct, e: meta.from.phased ? 1 : 0 };
     const j = JSON.stringify(o); return 'p=' + b64e(j) + '.' + check(j);
   }
   function decode(hash) {
@@ -2717,8 +2733,8 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     if (check(j) !== m[2]) throw new Error('链接不完整，请向客户经理索取新的链接。');
     const o = JSON.parse(j); if (o.v !== 1) throw new Error('链接版本不支持，请向客户经理索取新的链接。');
     const input = { age: o.a, amount: o.m, horizonYears: o.h, willingness: o.w, share: SHARE_CODES[o.s] || 'le25', income: INCOME_CODES[o.i] || 'stable', lossLimit: o.l == null ? null : o.l, cashPct: o.c == null ? null : o.c };
-    const from = o.f ? { age: o.f.a, amount: o.f.m, horizonYears: o.f.h, willingness: o.f.w == null ? null : o.f.w, cashPct: o.f.c } : null;
-    return { input, meta: { stocks: o.k !== 0, salutation: o.n || '', packId: o.q || '', date: o.d || '', from } };
+    const from = o.f ? { age: o.f.a, amount: o.f.m, horizonYears: o.f.h, willingness: o.f.w == null ? null : o.f.w, cashPct: o.f.c, phased: o.f.e === 1 } : null;
+    return { input, meta: { stocks: o.k !== 0, salutation: o.n || '', packId: o.q || '', date: o.d || '', phased: o.e === 1, from } };
   }
 
   
@@ -2744,9 +2760,19 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
    
   const CLASS_ORDER = ['equity', 'bond', 'gold', 'cash'];
   const CLASS_ZH = { equity: '股票', bond: '债券', gold: '黄金', cash: '现金类' };
-  function view(p, pack) {
+  
+
+  const PHASES = [0.4, 0.3, 0.3], EXPOSURE = PHASES.reduce((t, w, i) => t + w * (PHASES.length - i) / PHASES.length, 0);
+  const billCache = new WeakMap();
+  function billReturns(pack) {
+    if (!billCache.has(pack)) { let r = null; try { r = P.evaluate({ TBILL_ETF: 1 }, pack, []).byId; } catch (e) { r = null; } billCache.set(pack, r); }
+    return billCache.get(pack);
+  }
+  function view(p, pack, opt = {}) {
     const amt = p.input.amount, names = Object.fromEntries((pack.scenarios || []).map(s => [s.id, s.name]));
-    const scen = ['best', 'base', 'worst'].map(id => { const s = p.result.scenarios.find(x => x.id === id) || {}; return { id, label: S(s.label || ''), name: S(names[id] || s.title || ''), prob: s.probability, ret: s.ret, pnl: (s.ret || 0) * amt }; });
+    const bills = opt.phased ? billReturns(pack) : null, phased = !!bills;
+    const mix = (id, ret) => (phased ? EXPOSURE * ret + (1 - EXPOSURE) * ((bills[id] && bills[id].ret) || 0) : ret);
+    const scen = ['best', 'base', 'worst'].map(id => { const s = p.result.scenarios.find(x => x.id === id) || {}, ret = mix(id, s.ret || 0); return { id, label: S(s.label || ''), name: S(names[id] || s.title || ''), prob: s.probability, ret, pnl: ret * amt }; });
     const by = id => scen.find(s => s.id === id);
     const groups = CLASS_ORDER.map(cls => {
       const items = p.holdings.filter(h => h.cls === cls && h.weight > 0).sort((a, b) => b.weight - a.weight)
@@ -2755,19 +2781,24 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     }).filter(g => g.items.length);
     const etfs = p.holdings.filter(h => !h.stock && h.weight > 0).length, stocks = p.stocks ? p.stocks.names.length : 0;
     const vol = annualVol(p), lr = p.longRun, years = p.input.horizonYears;
-    const proj = lr && vol != null ? projection(amt, lr.r, vol, years) : null;
+    let proj = lr && vol != null ? projection(amt, lr.r, vol, years) : null;
+    if (proj && phased) { 
+
+      const rq = Math.pow(1 + lr.r, 0.25) - 1, bq = (bills.base && bills.base.ret) || 0, f = 1 + (1 - EXPOSURE) * (bq - rq);
+      proj = proj.map(x => (x.t ? { t: x.t, med: x.med * f, lo: x.lo * f, hi: x.hi * f } : x));
+    }
     const worst = by('worst'), limit = p.limit;
     const tilts = (p.tilts && p.tilts.applied || []).map(x => S(x.tilt.title));
     const why = [
       { k: '风险等级', t: S(p.profile.why) },
       { k: '分散配置', t: groups.map(g => g.label + ' ' + pct(g.weight)).join('、') + '，分散于 ' + etfs + ' 只高流通ETF' + (stocks ? '及 ' + stocks + ' 只大型' + (p.stocks.markets.every(m => m === 'EQ_US') ? '美股' : '股票') : '') },
       tilts.length ? { k: '本季微调', t: '因应本季事件作 ' + tilts.length + ' 项调整：' + tilts.join('；') } : null,
-      p.risk ? { k: '风险范围', t: '一般市况下，一季损失有 5% 机会超过 ' + hk(p.risk.var95Hkd) } : null
+      p.risk ? { k: '风险范围', t: '一般市况下，一季损失有 5% 机会超过 ' + hk(p.risk.var95Hkd * (phased ? EXPOSURE : 1)) } : null
     ].filter(Boolean);
     return {
       level: p.level, levelName: S(p.levelName), levelAim: S(p.levelAim), amount: amt, years, age: p.input.age,
       cash: p.cashPct != null ? p.cashPct / 100 : p.modelCash, cashFromModel: p.cashPct == null,
-      scen, groups, etfs, stocks, proj, longRun: lr ? { r: lr.r } : null,
+      scen, groups, etfs, stocks, proj, longRun: lr ? { r: lr.r } : null, phased,
       worst, limit, withinLimit: worst && limit != null ? -worst.ret <= limit + 1e-9 : null, why,
       quarter: S(p.horizon && p.horizon.label || ''), asOf: p.asOf || ''
     };
@@ -2799,12 +2830,14 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
 
     const a = from ? link.input : o; 
 
-    const st = { age: a.age, amount: a.amount, years: a.horizonYears, w: a.willingness, cash: a.cashPct == null ? null : a.cashPct, cashTouched: a.cashPct != null };
+    const ph0 = from ? !!from.phased : !!meta.phased; 
+
+    const st = { age: a.age, amount: a.amount, years: a.horizonYears, w: a.willingness, cash: a.cashPct == null ? null : a.cashPct, cashTouched: a.cashPct != null, ph: !!meta.phased };
      
     const levels = [o.willingness - 1, o.willingness, o.willingness + 1].filter(k => k >= 1 && k <= 5);
     if (!levels.includes(st.w)) { levels.push(st.w); levels.sort((x, y) => x - y); }
     const steps = amountSteps([o.amount / 1e4]);
-    const v0 = view(p0, pack);
+    const v0 = view(p0, pack, { phased: ph0 });
     let cur = p0, v = v0, scrubT = null;
 
     
@@ -2830,9 +2863,10 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     }
     $('cLevel').innerHTML = levels.map(k => '<button type="button" role="radio" data-lv="' + k + '"><b>' + k + '级</b><span>' + esc(S(P.LEVELS[k].name)) + '</span></button>').join('');
     for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.addEventListener('click', () => { st.w = Number(b.dataset.lv); recompute(); });
-    const lvChanged = () => st.w !== o.willingness, anyChanged = () => lvChanged() || Object.values(ctl).some(c => c.changed());
+    for (const b of doc.querySelectorAll('#cPhase [data-ph]')) b.addEventListener('click', () => { st.ph = b.dataset.ph === '1'; recompute(); });
+    const lvChanged = () => st.w !== o.willingness, phChanged = () => st.ph !== ph0, anyChanged = () => lvChanged() || phChanged() || Object.values(ctl).some(c => c.changed());
     $('reset').addEventListener('click', reset);
-    function reset() { st.age = o.age; st.amount = o.amount; st.years = o.horizonYears; st.w = o.willingness; st.cash = o.cashPct; st.cashTouched = o.cashPct != null; recompute(); }
+    function reset() { st.age = o.age; st.amount = o.amount; st.years = o.horizonYears; st.w = o.willingness; st.cash = o.cashPct; st.cashTouched = o.cashPct != null; st.ph = ph0; recompute(); }
     const inputNow = () => ({ age: st.age, amount: st.amount, horizonYears: st.years, willingness: st.w, share: o.share, income: o.income, lossLimit: o.lossLimit, cashPct: st.cashTouched ? st.cash : null });
     for (const b of doc.querySelectorAll('[data-go]')) b.addEventListener('click', () => { const t = $(b.dataset.go); if (t) t.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); });
     $('share').addEventListener('click', share);
@@ -2853,12 +2887,14 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       try {
         cur = build(inputNow());
       } catch (e) { $('calcErr').textContent = S(e.message); $('calcErr').hidden = false; return; }
-      $('calcErr').hidden = true; v = view(cur, pack); scrubT = null; render();
+      $('calcErr').hidden = true; v = view(cur, pack, { phased: st.ph }); scrubT = null; render();
     }
     function render() {
       for (const c of Object.values(ctl)) { c.el.value = c.toSlider(); c.out.textContent = c.text(); const ch = c.changed(); c.was.textContent = ch ? '原方案 ' + c.orig() : ''; c.el.closest('.ctl').classList.toggle('changed', ch); }
       for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.setAttribute('aria-checked', String(Number(b.dataset.lv) === st.w));
       $('oLevel').textContent = st.w + ' 级'; $('wLevel').textContent = lvChanged() ? '原方案 ' + o.willingness + ' 级' : ''; $('lvCtl').classList.toggle('changed', lvChanged());
+      for (const b of doc.querySelectorAll('#cPhase [data-ph]')) b.setAttribute('aria-checked', String((b.dataset.ph === '1') === st.ph));
+      $('oPhase').textContent = st.ph ? '分3个月' : '一次投入'; $('wPhase').textContent = phChanged() ? '原方案 ' + (ph0 ? '分3个月' : '一次投入') : ''; $('phCtl').classList.toggle('changed', phChanged());
       const changed = anyChanged();
       doc.body.classList.toggle('adjusted', changed);
       $('adjChip').hidden = !changed;
@@ -2872,28 +2908,30 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
       $('meter').innerHTML = [1, 2, 3, 4, 5].map(k => '<i class="' + (k <= v.level ? 'f' : '') + (k === v.level ? ' cur' : '') + '"></i>').join('') + '<b>' + v.level + '/5 级</b>';
       $('donut').innerHTML = donut(v.groups);
       $('legend').innerHTML = v.groups.map(g => '<li><i class="dot ' + g.cls + '"></i><span>' + g.label + '</span><b>' + pct(g.weight) + '</b><em>' + wan(g.amount) + '</em></li>').join('');
-      const b = v.scen.find(s => s.id === 'base'), w = v.worst, end = v.proj ? v.proj[v.proj.length - 1] : null;
-      const b0 = v0.scen.find(s => s.id === 'base'), w0 = v0.worst, end0 = v0.proj ? v0.proj[v0.proj.length - 1] : null;
+      const b = v.scen.find(s => s.id === 'base'), end = v.proj ? v.proj[v.proj.length - 1] : null;
+      const b0 = v0.scen.find(s => s.id === 'base'), end0 = v0.proj ? v0.proj[v0.proj.length - 1] : null;
       $('tiles').innerHTML = [
-        { k: '一季 中性情景', n: pct(b.ret, true), s: wan(b.pnl, true), was: delta(pct(b.ret, true), pct(b0.ret, true), x => x), cls: b.ret >= 0 ? 'up' : 'dn' },
-        { k: '一季 最差情景', n: pct(w.ret, true), s: wan(w.pnl, true), was: delta(pct(w.ret, true), pct(w0.ret, true), x => x), cls: 'dn' },
-        end ? { k: v.years + '年后 中位', n: wan(end.med), s: '长期假设推算', was: end0 ? delta(wan(end.med) + v.years, wan(end0.med) + v0.years, () => wan(end0.med)) : delta(1, 1), cls: '' } : null
+        end ? { k: v.years + '年后 中位', n: wan(end.med), s: '八成机会 ' + range(end.lo, end.hi), was: end0 ? delta(wan(end.med) + v.years, wan(end0.med) + v0.years, () => wan(end0.med)) : delta(1, 1), cls: 'main' } : null,
+        { k: '未来一季 较可能', n: pct(b.ret, true), s: '机会 ' + pct(b.prob) + ' · ' + wan(b.pnl, true), was: delta(pct(b.ret, true), pct(b0.ret, true), x => x), cls: b.ret >= 0 ? 'up' : 'dn' }
       ].filter(Boolean).map(t => '<div class="tile ' + t.cls + '"><span>' + t.k + '</span><b>' + t.n + '</b><em>' + t.s + '</em>' + t.was + '</div>').join('');
     }
+    function range(lo, hi) { const a = wan(lo), b = wan(hi); return (a.endsWith('万') && b.endsWith('万') ? a.slice(0, -1) : a) + '–' + b; }
     function renderSum() {
       const b = v.scen.find(s => s.id === 'base'), end = v.proj ? v.proj[v.proj.length - 1] : null;
-      $('sumLine').innerHTML = '<b>' + esc(v.levelName) + '</b><span>中性 ' + pct(b.ret, true) + '</span><span>最差 ' + pct(v.worst.ret, true) + '</span>' + (end ? '<span>' + v.years + '年中位 ' + wan(end.med) + '</span>' : '');
+      $('sumLine').innerHTML = '<b>' + esc(v.levelName) + '</b>' + (end ? '<span>' + v.years + '年中位 ' + wan(end.med) + '</span>' : '') + '<span>一季较可能 ' + pct(b.ret, true) + '</span>';
     }
+    
+
     function renderQuarter() {
-      const w = v.worst; const max = Math.max(...v.scen.map(s => Math.abs(s.ret)), 0.01);
-      $('qTitle').textContent = '中性 ' + pct(v.scen[1].ret, true) + '，最差 ' + pct(w.ret, true) + (v.withinLimit == null ? '' : v.withinLimit ? '，在可承受范围之内' : '，超出可承受范围');
-      $('qRows').innerHTML = v.scen.map(s => {
-        const width = Math.abs(s.ret) / max * 50;
-        return '<li class="sc ' + s.id + '"><div class="sc-h"><span class="sc-l">' + esc(s.label.replace(/（.*?）/, '')) + '</span><span class="sc-n">' + esc(s.name) + '</span><span class="sc-p">概率 ' + pct(s.prob) + '</span></div>' +
-          '<div class="bar"><i class="' + (s.ret < 0 ? 'neg' : 'pos') + '" style="width:' + width.toFixed(1) + '%"></i></div>' +
-          '<div class="sc-v"><b>' + pct(s.ret, true) + '</b><em>' + wan(s.pnl, true) + '</em></div></li>';
-      }).join('');
-      $('qLimit').textContent = v.limit != null ? '最差情景一季约 ' + pct(w.ret, true) + '（' + wan(w.pnl, true) + '），' + (v.withinLimit ? '在' : '超出') + v.levelName + '可承受的一季最大跌幅 ' + pct(-v.limit, true) + (v.withinLimit ? ' 之内。' : '。') : '';
+      const w = v.worst, order = ['worst', 'base', 'best'].map(id => v.scen.find(s => s.id === id)), short = { worst: '最差', base: '基本', best: '最佳' };
+      $('qTitle').textContent = '较可能 ' + pct(v.scen[1].ret, true) + (v.withinLimit == null ? '' : v.withinLimit ? '，最差情况在可承受范围之内' : '，最差情况超出可承受范围');
+      $('qBar').innerHTML = order.map(s => '<i class="' + s.id + '" style="flex:' + Math.max(0.04, s.prob || 0).toFixed(3) + '"></i>').join('');
+      $('qBar').setAttribute('aria-label', order.map(s => short[s.id] + '情景机会 ' + pct(s.prob)).join('，'));
+      $('qRows').innerHTML = order.map(s => '<li class="' + s.id + '"><span><i class="dot ' + s.id + '"></i>' + short[s.id] + ' · 机会 ' + pct(s.prob) + '</span><b>' + pct(s.ret, true) + '</b><em>' + wan(s.pnl, true) + '</em></li>').join('');
+      $('qNames').innerHTML = order.map(s => '<li><b>' + short[s.id] + '</b><span>' + esc(s.name) + '</span></li>').join('');
+      const lim = $('qLimit'); lim.hidden = v.limit == null; lim.classList.toggle('no', v.withinLimit === false);
+      lim.innerHTML = v.limit == null ? '' : '<b>' + (v.withinLimit ? '✓' : '!') + '</b><span>最差情况一季约 ' + pct(w.ret, true) + '（' + wan(w.pnl, true) + '），' + (v.withinLimit ? '在' : '超出') + v.levelName + '可承受的一季跌幅 ' + pct(-v.limit, true) + (v.withinLimit ? ' 之内' : '') + '</span>';
+      $('qPhase').hidden = !v.phased;
     }
     function renderHoldings() {
       $('hTitle').textContent = '分散于 ' + v.etfs + ' 只ETF' + (v.stocks ? '及 ' + v.stocks + ' 只大型股' : '');
@@ -2930,10 +2968,10 @@ body.adjusted .sum>div::before{content:"试算";font-size:12px;padding:0 6px;bor
     }
     async function share() {
       const changed = anyChanged();
-      const frag = encode(inputNow(), Object.assign({}, meta, { from: changed ? { age: o.age, amount: o.amount, horizonYears: o.horizonYears, willingness: o.willingness, cashPct: o.cashPct } : null }));
+      const frag = encode(inputNow(), Object.assign({}, meta, { phased: st.ph, from: changed ? { age: o.age, amount: o.amount, horizonYears: o.horizonYears, willingness: o.willingness, cashPct: o.cashPct, phased: ph0 } : null }));
       const loc = win.location, url = loc.origin + loc.pathname + '#' + frag;
        
-      const text = changed ? '我按以下条件试算了投资方案：' + hk(st.amount) + '，投资期' + st.years + '年' + (lvChanged() ? '，风险问卷' + st.w + '级' : '') + '。' : '我的投资方案';
+      const text = changed ? '我按以下条件试算了投资方案：' + hk(st.amount) + '，投资期' + st.years + '年' + (lvChanged() ? '，风险问卷' + st.w + '级' : '') + (st.ph ? '，分3个月投入' : '') + '。' : '我的投资方案';
       if (link.sample) { toast('样本页：正式版会打开手机的分享选项，把这份试算发给客户经理。'); return; }
       try { if (win.navigator.share) { await win.navigator.share({ title: '投资方案试算', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       try { await win.navigator.clipboard.writeText(url); toast('已复制链接，可发给您的客户经理。'); } catch (e) { toast('未能复制，请截图发给您的客户经理。'); }
