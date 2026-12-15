@@ -71,7 +71,6 @@ h2{font-size:23px;font-weight:700;margin-bottom:14px}
 .ctl-h output small{font-size:13px;font-weight:400;color:var(--muted);margin-left:2px}
 .ctl-r{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:4px}
 .step{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1;color:var(--title)}
-.ctl-s{display:flex;justify-content:space-between;margin:-4px 52px 0;font-size:12px;color:var(--muted);line-height:1.3}
 .ctl-w{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}.ctl-w:empty{display:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) var(--p,0%),var(--line) var(--p,0%))}
@@ -175,13 +174,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
  <p class="kick">试算</p>
  <h2>调整条件，方案即时更新</h2>
  <div class="ctl"><div class="ctl-h"><label for="cAmount">投资金额</label><output id="oAmount" for="cAmount"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="amount" data-d="-1" aria-label="减少金额">−</button><input id="cAmount" type="range" aria-label="投资金额"><button type="button" class="step" data-step="amount" data-d="1" aria-label="增加金额">+</button></div><div id="sAmount" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wAmount" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="amount" data-d="-1" aria-label="减少金额">−</button><input id="cAmount" type="range" aria-label="投资金额"><button type="button" class="step" data-step="amount" data-d="1" aria-label="增加金额">+</button></div><div id="wAmount" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cYears">投资期</label><output id="oYears" for="cYears"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="years" data-d="-1" aria-label="缩短投资期">−</button><input id="cYears" type="range" aria-label="投资期"><button type="button" class="step" data-step="years" data-d="1" aria-label="延长投资期">+</button></div><div id="sYears" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wYears" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="years" data-d="-1" aria-label="缩短投资期">−</button><input id="cYears" type="range" aria-label="投资期"><button type="button" class="step" data-step="years" data-d="1" aria-label="延长投资期">+</button></div><div id="wYears" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cAge">年龄</label><output id="oAge" for="cAge"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div><div id="sAge" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wAge" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div><div id="wAge" class="ctl-w"></div></div>
  <div class="ctl"><div class="ctl-h"><label for="cCash">保留现金类比例</label><output id="oCash" for="cCash"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="sCash" class="ctl-s" aria-hidden="true"><span></span><span></span></div><div id="wCash" class="ctl-w"></div></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="wCash" class="ctl-w"></div></div>
  <div class="ctl" id="lvCtl"><div class="ctl-h"><label id="lLevel">风险问卷等级</label><output id="oLevel"></output></div>
   <div id="cLevel" class="lv-r" role="radiogroup" aria-labelledby="lLevel"></div><div id="wLevel" class="ctl-w"></div></div>
  <div class="ctl" id="phCtl"><div class="ctl-h"><label id="lPhase">投入方式</label><output id="oPhase"></output></div>
@@ -505,7 +504,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.69';
+  const ENGINE_VERSION = '1.12.70';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -2881,11 +2880,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       age: { el: $('cAge'), out: $('oAge'), was: $('wAge'), min: 18, max: 90, toSlider: () => st.age, fromSlider: i => { st.age = i; }, text: () => st.age + ' 岁', orig: () => o.age + ' 岁', changed: () => st.age !== o.age },
       cash: { el: $('cCash'), out: $('oCash'), was: $('wCash'), min: 0, max: 80, toSlider: () => Math.round(st.cashTouched ? st.cash : (cur.modelCash || 0) * 100), fromSlider: i => { st.cash = i; st.cashTouched = true; }, text: () => st.cashTouched ? st.cash + '%' : Math.round((cur.modelCash || 0) * 100) + '%（按模型）', orig: () => o.cashPct != null ? o.cashPct + '%' : '按模型', changed: () => st.cashTouched !== (o.cashPct != null) || (st.cashTouched && st.cash !== o.cashPct) }
     };
-     
-    const ends = { amount: [wan(steps[0] * 1e4), wan(steps[steps.length - 1] * 1e4)], years: ['1年', '30年'], age: ['18岁', '90岁'], cash: ['0%', '80%'] };
     for (const [k, c] of Object.entries(ctl)) {
       c.el.min = c.min; c.el.max = c.max; c.el.step = 1;
-      const se = $('s' + k[0].toUpperCase() + k.slice(1)); if (se) [...se.children].forEach((x, i) => { x.textContent = ends[k][i]; });
       c.el.addEventListener('input', () => { c.fromSlider(Number(c.el.value)); recompute(); });
       for (const b of doc.querySelectorAll('[data-step="' + k + '"]')) b.addEventListener('click', () => { const nv = Math.max(c.min, Math.min(c.max, Number(c.el.value) + Number(b.dataset.d))); c.el.value = nv; c.fromSlider(nv); recompute(); });
     }
