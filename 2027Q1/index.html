@@ -319,14 +319,19 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const scen = {};
     for (const id of IDS) {
       const s = sc[id] || { shocks: {} }; const out = [];
-      if (pr.kind === 'shock') {
+      
+
+      if (now == null && pr.kind !== 'monthly_growth') fwdYms.forEach(() => out.push(null));
+      else if (pr.kind === 'shock') {
         const shock = (s.shocks || {})[pr.factor] || 0; const end = pr.mode === 'pct' ? now * (1 + shock) : now + shock * (pr.per == null ? 1 : pr.per);
         fwdYms.forEach((ym, k) => out.push(now + (end - now) * (k + 1) / fwdYms.length));
       } else if (pr.kind === 'values') {
         const end = pr.values[id]; fwdYms.forEach((ym, k) => out.push(now + (end - now) * (k + 1) / fwdYms.length));
       } else if (pr.kind === 'steps') {
         let v = now; const steps = (pr.steps[id] || []).slice().sort((a, b) => a[0] < b[0] ? -1 : 1);
-        fwdYms.forEach(ym => { v = now + steps.filter(st => st[0] <= ym).reduce((t, st) => t + st[1], 0); out.push(v); });
+        
+
+        fwdYms.forEach(ym => { v = now + steps.filter(st => st[0] > lastYm && st[0] <= ym).reduce((t, st) => t + st[1], 0); out.push(v); });
       } else if (pr.kind === 'monthly_growth') {
         const lv = new Map(level); let cur = lv.get(lastYm);
         fwdYms.forEach(ym => { cur = cur * (1 + pr.rates[id]); lv.set(ym, cur); const b = lv.get(addMonths(ym, -12)); out.push(b ? (cur / b - 1) * 100 : null); });
@@ -508,7 +513,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.72';
+  const ENGINE_VERSION = '1.12.73';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -1017,7 +1022,12 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const xShort = /(?:^|[\s(])[23]\s*x\s+short\b(?![\s-]*(term|duration|maturity|dated)\b)/i.test(n);
     const inverse = (hk && hk[2] === 'I') || shortWord || xShort || /反向|做空|inverse|\bbear\b|ultrashort|\(\s*[-−]\s*[123]\s*x\s*\)|\s[-−][123]\s*x\b/i.test(n);
     const lev = (hk && hk[2] === 'L') || /leverage|槓桿|杠杆|做多|\bbull\b/i.test(t) || (mult != null && mult >= 2);
-    if (!(hk || word)) return null;
+    
+
+    
+
+    const fundWord = /\b(fund|trust|shares)\b/i.test(n) && (mult != null || /\binverse\b/i.test(n));
+    if (!(hk || word || fundWord)) return null;
     
 
     
@@ -1086,12 +1096,19 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol.equity; if (m.lev) m.vol = Math.max(m.vol, Math.abs(m.lev) * a.annualVol.equity); m.bucket = 'E';
       m.adv = bbg && bbg.adv > 0 ? bbg.adv : null; m.px = bbg && bbg.px > 0 ? bbg.px : null;
     } else if (c.cls === 'equity_fund') {
-      m.factor = fundMarket(row); m.beta = bbg && bbg.beta != null ? clamp(bbg.beta, 0, 2) : a.fundEquityBeta; m.betaBasis = bbg && bbg.beta != null ? 'Bloomberg β' : '預設基金β';
+      
+
+      m.factor = fundMarket(row); m.beta = bbg && bbg.beta != null ? clamp(bbg.beta, Math.min(-1, a.equityBetaMin), 2) : a.fundEquityBeta; m.betaBasis = bbg && bbg.beta != null ? 'Bloomberg β' : '預設基金β';
+      { 
+
+        const lv = leverageOf(row, bbg); if (lv && lv.conflict) flags.push(lv.conflict);
+        if (lv && lv.lev) { const L = Math.abs(lv.lev), b0 = bbg && bbg.beta != null ? bbg.beta : null; m.lev = lv.lev; m.beta = Math.sign(lv.lev) * Math.min(L * (a.equityBetaMax || 3.5), Math.max(L, b0 != null ? Math.abs(b0) : 0)); m.betaBasis = lv.basis; flags.push(lv.basis + '：按掛鈎資產β至少1、乘以槓桿倍數作線性估算（β ' + round(m.beta, 2) + '），未計每日重設的複利損耗'); }
+      }
       if (bbg && (bbg.sector || bbg.industry)) { m.sector = bbg.sector || null; attachIndustry(m, im, bbg.industry); }
       
 
       if (!m.ind && im && /gold|黃金|黄金/i.test(str(row.stock_name) + ' ' + str(bbg && bbg.nameZh))) { attachIndustry(m, im, 'Gold'); if (m.ind) flags.push('按名稱視作黃金礦業股基金（隨金價及股市）'); }
-      m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol.equity_fund; m.bucket = 'E';
+      m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol.equity_fund; if (m.lev) m.vol = Math.max(m.vol, Math.abs(m.lev) * a.annualVol.equity); m.bucket = 'E';
     } else if (c.cls === 'mixed_fund') {
       m.factor = fundMarket(row); m.beta = a.fundEquityBeta; m.eqWeight = a.mixedFundEquityWeight; m.dur = a.bondFundModDuration; m.spreadDur = a.bondFundModDuration; m.ytm = a.bondFundYield; m.bucket2 = 'IG';
       m.vol = bbg && bbg.vol != null ? bbg.vol : a.annualVol.mixed_fund; m.bucket = 'E';
@@ -1112,7 +1129,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (!isFund && bbg && bbg.ytm != null && bbg.ytm >= distressY) {
         m.distressed = true; m.factor = bbg.country && COUNTRY_MARKET[bbg.country] || (ccy === 'USD' ? 'EQ_HK' : CCY_MARKET[ccy] || 'EQ_GLOBAL'); m.beta = typeof a.distressedBondEquityBeta === 'number' ? a.distressedBondEquityBeta : 0.5;
         flags.push('困境債券（收益率 ' + round(bbg.ytm * 100, 0) + '%）：不計票息，價格按回收預期估算，以發行人市場股市 β ' + m.beta + ' 代替息差模型');
-        m.vol = a.annualVol.distressed != null ? a.annualVol.distressed : 0.4; m.bucket = 'E'; m.dur = 0; m.ytm = 0;
+        m.vol = a.annualVol.distressed != null ? a.annualVol.distressed : 0.4; m.bucket = 'E'; m.dur = 0; m.ytm = 0; m.spreadDur = 0; 
+
+        if (ccy !== 'HKD' && ccy !== 'USD' && !FX_FACTOR[ccy]) flags.push('情景包未有 ' + ccy + ' 匯率假設，當作與港元不變'); 
+
         return m;
       }
       
@@ -1198,7 +1218,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (1 + ru <= m.knockIn) eq = Math.min(eq, (1 + ru) / m.strike - 1);
       parts.carry = coupon; parts.equity = eq;
     }
-    const local = parts.equity + parts.sector + parts.rates + parts.credit + parts.carry;
+    let local = parts.equity + parts.sector + parts.rates + parts.credit + parts.carry;
+    
+
+    if (local < -1) { const k = -1 / local; for (const key of ['equity', 'sector', 'rates', 'credit', 'carry']) parts[key] *= k; local = -1; }
     const fx = fxReturn(m.ccy, sh);
     parts.fx = (1 + local) * (1 + fx.r) - 1 - local;
     const total = Math.max(-1, local + parts.fx);
@@ -1228,7 +1251,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   }
   
 
-  function fcnMonteCarlo(note, s, ctx, us, T0, TE, fixT, schedule) {
+  
+
+  function fcnMonteCarlo(note, s, ctx, us, T0, TE, fixT, schedule, val) {
     const fa = ctx.a.fcn || {}; const N = Math.max(200, Math.min(20000, fa.mcPaths || 2000)); const rho = clamp(typeof fa.underlyingCorrelation === 'number' ? fa.underlyingCorrelation : 0.5, 0, 0.999);
     if (!(fixT > T0)) return null;
     const daily = note.observation === 'daily'; let grid = [];
@@ -1245,22 +1270,53 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     const frac = TE > T0 ? clamp((Math.min(TE, fixT) - T0) / (TE - T0), 0, 1) : 1;
     const mu = us.map(u => tauE > 0 ? Math.log(Math.max(0.05, 1 + u.r * frac)) / tauE : 0);
-    const R = seededRandom((note.account || '') + '|' + note.isin + '|' + s.id); const sr = Math.sqrt(rho), si = Math.sqrt(1 - rho);
+    const R = seededRandom((note.account || '') + '|' + note.isin); const sr = Math.sqrt(rho), si = Math.sqrt(1 - rho);
     const n = us.length, x0 = us.map(u => Math.log(u.price / u.initial)), x = new Array(n);
-    let nKo = 0, nKoQ = 0, nDel = 0, sumWorstDel = 0;
+    
+
+    const after = us.map(u => fixT < TE ? Math.max(0.05, 1 + u.r) / Math.max(0.05, 1 + u.r * frac) : 1);
+    const acc = val && val.accrue, matT = val ? val.matT : fixT, Nn = note.notional;
+    let nKo = 0, nKoQ = 0, nDel = 0, sumWorstDel = 0, sumP = 0, sumCq = 0, sumCa = 0;
     for (let p = 0; p < N; p++) {
       for (let i = 0; i < n; i++) x[i] = x0[i];
       let prev = T0, done = false;
       for (const T of grid) {
         const dt = yr(T) - yr(prev), inQ = T <= TE; prev = T; const z0 = R.gauss();
-        let w = Infinity;
-        for (let i = 0; i < n; i++) { const v = us[i].vol; x[i] += ((inQ ? mu[i] : 0) - 0.5 * v * v) * dt + v * Math.sqrt(dt) * (sr * z0 + si * R.gauss()); const lv = Math.exp(x[i]); if (lv < w) w = lv; }
-        if (T === fixT) { if (w < note.strikePct) { nDel++; sumWorstDel += w; } done = true; break; }
-        if (obsSet.has(T) && w >= ko) { nKo++; if (T <= TE) nKoQ++; done = true; break; }
+        let w = Infinity, j = 0;
+        for (let i = 0; i < n; i++) { const v = us[i].vol; x[i] += ((inQ ? mu[i] : 0) - 0.5 * v * v) * dt + v * Math.sqrt(dt) * (sr * z0 + si * R.gauss()); const lv = Math.exp(x[i]); if (lv < w) { w = lv; j = i; } }
+        if (T === fixT) {
+          const del = w < note.strikePct; if (del) { nDel++; sumWorstDel += w; }
+          if (acc) { sumP += del ? Nn * w / note.strikePct * after[j] : Nn; const cq = acc(Math.min(matT, TE)); sumCq += cq; sumCa += acc(matT) - cq; }
+          done = true; break;
+        }
+        if (obsSet.has(T) && w >= ko) { nKo++; if (T <= TE) nKoQ++; if (acc) { sumP += Nn; const cq = acc(Math.min(T, TE)); sumCq += cq; sumCa += acc(T) - cq; } done = true; break; }
       }
       if (!done) {   }
     }
-    return { paths: N, pKo: nKo / N, pKoInQuarter: nKoQ / N, pDeliver: nDel / N, pRedeem: 1 - (nKo + nDel) / N, worstIfDeliver: nDel ? sumWorstDel / nDel : null };
+    const out = { paths: N, pKo: nKo / N, pKoInQuarter: nKoQ / N, pDeliver: nDel / N, pRedeem: 1 - (nKo + nDel) / N, worstIfDeliver: nDel ? sumWorstDel / nDel : null };
+    if (acc) Object.assign(out, { principal: sumP / N, couponQ: sumCq / N, couponAfter: sumCa / N });
+    return out;
+  }
+  
+
+  const FCN_NOW = new WeakMap();
+  function fcnNowMc(note, ctx, us, T0, fixT, obsAll, val) {
+    let cache = FCN_NOW.get(ctx); if (!cache) { cache = new Map(); FCN_NOW.set(ctx, cache); }
+    const key = [note.account, note.isin, T0, fixT, note.notional, note.strikePct, note.koPct, note.couponPa, note.couponAbs, note.observation].concat(us.map(u => u.price + '/' + u.initial + '/' + u.vol)).join('|');
+    if (cache.has(key)) return cache.get(key);
+    const run = k => fcnMonteCarlo(note, { id: 'now' }, ctx, us.map(u => Object.assign({}, u, { r: 0, price: u.price * k })), T0, T0, fixT, obsAll, val);
+    const m0 = run(1), h = 0.05, up = m0 ? run(1 + h) : null, dn = m0 ? run(1 - h) : null, v = m => m.principal + m.couponAfter;
+    const r = m0 ? { principal: m0.principal, couponAfter: m0.couponAfter, delta: up && dn ? (v(up) - v(dn)) / (2 * h) : null } : null;
+    cache.set(key, r); return r;
+  }
+  
+
+  function fcnEnd(o, mv, marked) {
+    if (marked && o.dirtyNowHkd != null) {
+      const fut = o.futureCouponHkd || 0, end = mv + (o.valueHkd + fut - o.dirtyNowHkd);
+      return { end, carry: o.couponHkd + fut - o.couponNowHkd, fx: (o.fxHkd || 0) + (o.futureFxHkd || 0) };
+    }
+    return { end: o.settles ? o.valueHkd : mv + (o.valueHkd - o.modelNowHkd), carry: o.couponHkd, fx: o.fxHkd || 0 };
   }
   function fcnUnderlying(u, bbgMap, a, im) {
     const code = normCode(u.bbg); const d = code && bbgMap ? bbgMap.get(code) : null;
@@ -1348,10 +1404,26 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       let dPut; if (yrs > 0 && volEff > 0) { const sd = volEff * Math.sqrt(yrs); dPut = normCdf(-((Math.log(w0 / k) + sd * sd / 2) / sd)); } else dPut = w0 < k ? 1 : 0;
       out.deltaHkd = toHkd(note.notional * w0 * dPut / k); out.deltaFactor = uj.factor; out.deltaCode = uj.code || null; out.deltaBeta = uj.beta * (uj.ind ? uj.ind.scale : 1); out.deltaVol = uj.vol; }
     out.pDeliverAnalytic = out.pDeliver;
+    
+
+    out.settles = !out.alive;
+    let future = out.outcome === 'ko' ? 0 : Math.max(0, accrue(matT) - out.coupon), couponNow = accrue(matT);
     if (!ctx.noMc && fa.monteCarlo !== false) {
-      const mc = fcnMonteCarlo(note, s, ctx, us, T0, TE, fixT, obsAll);
-      if (mc) { out.mc = mc; out.pDeliver = mc.pDeliver; out.pKo = mc.pKo; }
+      const val = { accrue, matT };
+      const mc = fcnMonteCarlo(note, s, ctx, us, T0, TE, fixT, obsAll, val);
+      if (mc) { out.mc = mc; out.pDeliver = mc.pDeliver; out.pKo = mc.pKo; out.pKoInQuarter = mc.pKoInQuarter; }
+      const now = mc ? fcnNowMc(note, ctx, us, T0, fixT, obsAll, val) : null;
+      if (mc && now) {
+        out.path = { valueNote: out.valueNote, coupon: out.coupon, modelNowHkd: out.modelNowHkd, outcome: out.outcome };
+        out.mcValue = true; out.settles = fixT <= TE;
+        out.coupon = mc.couponQ; out.valueNote = mc.principal + mc.couponQ + (out.settles ? mc.couponAfter : 0);
+        future = out.settles ? 0 : mc.couponAfter; couponNow = now.couponAfter;
+        out.modelNowHkd = toHkd(now.principal);
+        if (Number.isFinite(now.delta)) { out.deltaHkd = toHkd(now.delta); out.deltaBasis = 'mc'; }
+      }
     }
+    out.couponNowHkd = toHkd(couponNow); out.dirtyNowHkd = out.modelNowHkd + out.couponNowHkd;
+    out.futureCouponHkd = toHkd(future) * (1 + fxR); out.futureFxHkd = toHkd(future) * fxR;
     out.valueHkd = toHkd(out.valueNote) * (1 + fxR); out.couponHkd = toHkd(out.coupon) * (1 + fxR); out.fxHkd = toHkd(out.valueNote) * fxR; out.volEff = volEff;
     out.underlyings = us.map(u => ({ name: u.name, code: u.code, r: u.r, beta: u.beta, betaKnown: u.betaKnown, endPerf: perf(u, TE) }));
     return out;
@@ -1513,10 +1585,18 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     if (p == null) key = o.outcome === 'alive_below' ? 'deliver' : o.outcome === 'alive_above' ? 'alive' : o.outcome || 'redeem';
     else if (p >= FCN_BANDS.likely) key = 'deliver';
     else if (p >= FCN_BANDS.maybe) key = 'maybe';
-    else key = o.outcome === 'ko' ? 'ko' : /^alive/.test(o.outcome || '') ? 'alive' : 'redeem';
+    else {
+      
+
+      const pk = o.pKoInQuarter != null && isFinite(o.pKoInQuarter) ? o.pKoInQuarter : null;
+      if (pk != null && pk >= 0.5) key = 'ko';
+      else if (pk != null && o.outcome === 'ko') key = o.settles ? 'redeem' : 'alive';
+      else key = o.outcome === 'ko' ? 'ko' : /^alive/.test(o.outcome || '') ? 'alive' : 'redeem';
+    }
     const label = { deliver: '預計接貨', maybe: '或需接貨', ko: '提前敲出', redeem: '取回本金', alive: '未到期' }[key];
     const risky = key === 'deliver' || key === 'maybe';
-    return { key, label, p, pct, risky, text: label + (risky && pct != null ? '（約' + pct + '%）' : '') };
+    const koPct = key === 'ko' && o.pKoInQuarter != null && isFinite(o.pKoInQuarter) ? Math.round(o.pKoInQuarter * 100) : null;
+    return { key, label, p, pct, risky, text: label + (risky && pct != null ? '（約' + pct + '%）' : koPct != null ? '（約' + koPct + '%）' : '') };
   }
   function fcnProbText(row, ids) {
     ids = ids || ['best', 'base', 'worst'];
@@ -1531,14 +1611,14 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const out = {}; for (const [c, v] of Object.entries(by)) { v.sort((x, y) => x - y); out[c] = v[Math.floor(v.length / 2)]; } return out;
   }
   const fcnNoRate = (note, ctx) => { const c = str(note.ccy).toUpperCase(); return !!c && c !== 'HKD' && c !== 'USD' && !(ctx.fxRates && ctx.fxRates[c] > 0); };
-  function fcnHoldingResult(note, mv, scenarios, ctx, known) {
+  function fcnHoldingResult(note, mv, scenarios, ctx, known, marked) {
     const results = {}, outcomes = {};
     for (const s of scenarios) {
       const o = known ? known[s.id] : evaluateFcn(note, s, ctx);
       
 
-      const end = o.alive ? mv + (o.valueHkd - o.modelNowHkd) : o.valueHkd;
-      const pnl = end - mv, fxp = o.fxHkd || 0; const parts = { equity: pnl - o.couponHkd - fxp, sector: 0, rates: 0, credit: 0, carry: o.couponHkd, fx: fxp };
+      const e = fcnEnd(o, mv, marked);
+      const pnl = e.end - mv; const parts = { equity: pnl - e.carry - e.fx, sector: 0, rates: 0, credit: 0, carry: e.carry, fx: e.fx };
       results[s.id] = { r: mv ? pnl / mv : 0, pnl, parts }; outcomes[s.id] = o;
     }
     return { results, outcomes };
@@ -1996,13 +2076,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (bucket && bucket !== 'GOVT') add('SPREAD_' + bucket, -amount * spreadDur / 10000);
     };
     let key = null;
-    if (h.fcn) { const o = h.fcn.outcomes.base; if (o && o.deltaHkd != null) { addL(o.deltaFactor, o.deltaHkd * o.deltaBeta); idio += resid(o.deltaHkd, o.deltaVol); key = o.deltaCode ? ltKey(o.deltaCode) : null; } }
+    if (h.fcn) { const o = h.fcn.outcomes.base; if (o && o.deltaHkd != null) { addL(o.deltaFactor, o.deltaHkd * o.deltaBeta); idio += resid(o.deltaHkd, o.deltaVol); key = o.deltaCode ? companyKey(ltKey(o.deltaCode)) : null; } }
     else if (m.cls === 'equity' || m.cls === 'equity_fund' || m.distressed) {
       const b = m.beta * (m.ind ? m.ind.scale : 1), L = m.lev || 1; addL(m.factor, mv * b);
       
 
       if (m.ind) for (const f of ['CMD_BRENT', 'CMD_GOLD', 'RATE_USD_10Y']) if (m.ind.load[f]) addL(f, mv * L * m.ind.load[f]);
-      idio += resid(mv, m.vol || 0); key = holdingKey(h);
+      idio += resid(mv, m.vol || 0); key = companyKey(holdingKey(h));
     }
     else if (m.cls === 'mixed_fund') { add(m.factor, mv * m.eqWeight * m.beta); bond(mv * (1 - m.eqWeight), m.dur, m.spreadDur, m.bucket2, m.ccy); }
     else if (m.cls === 'bond' || m.cls === 'bond_fund') bond(mv * (m.lev || 1), m.dur, m.spreadDur, m.bucket2, m.ccy); 
@@ -2047,8 +2127,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     if (missing.length) throw new Error('Bloomberg歷史數據不足：' + missing.join('、') + '。請確認BDH公式已更新並儲存為 .xlsx。');
     const fs = Object.keys(series); let dates = [...series[fs[0]].keys()].filter(d => fs.every(f => series[f].has(d))).sort();
     if (dates.length < 53) throw new Error('各因子共同的周數據只有 ' + dates.length + ' 個，至少需要53個。');
-    const ret = {}; for (const f of fs) { const t = tick[f], v = dates.map(d => series[f].get(d)); ret[f] = v.slice(1).map((x, i) => t.kind === 'price' ? Math.log(x / v[i]) : t.kind === 'invprice' ? -Math.log(x / v[i]) : t.kind === 'yield_pct' ? (x - v[i]) * 100 : x - v[i]); }
-    const T = dates.length - 1, mean = f => ret[f].reduce((p, q) => p + q, 0) / T;
+    
+
+    const dn = d => Date.parse(d + 'T00:00:00Z') / DAY, keep = []; for (let i = 1; i < dates.length; i++) if (dn(dates[i]) - dn(dates[i - 1]) <= 10) keep.push(i);
+    const ret = {}; for (const f of fs) { const t = tick[f], v = dates.map(d => series[f].get(d)); ret[f] = keep.map(i => { const x = v[i], y = v[i - 1]; return t.kind === 'price' ? Math.log(x / y) : t.kind === 'invprice' ? -Math.log(x / y) : t.kind === 'yield_pct' ? (x - y) * 100 : x - y; }); }
+    const T = keep.length, mean = f => ret[f].reduce((p, q) => p + q, 0) / T;
     const mu = Object.fromEntries(fs.map(f => [f, mean(f)])), sd = Object.fromEntries(fs.map(f => [f, Math.sqrt(ret[f].reduce((p, q) => p + (q - mu[f]) ** 2, 0) / (T - 1))]));
     const all = fs.concat(Object.keys(tick).filter(f => !series[f] && tick[f] && tick[f].proxy && series[tick[f].proxy.factor]));
     const vols = {}, corrOf = (f, g) => { let c = 0; for (let i = 0; i < T; i++) c += (ret[f][i] - mu[f]) * (ret[g][i] - mu[g]); return sd[f] && sd[g] ? c / (T - 1) / sd[f] / sd[g] : 0; };
@@ -2060,9 +2143,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     
 
     let C = all.map((f, i) => all.map((g, j) => i === j ? 1 : base(f) === base(g) ? clamp(scale(f) * scale(g), -0.99, 0.99) : clamp(corrOf(base(f), base(g)) * scale(f) * scale(g), -0.99, 0.99)));
-    let lambda = 1; while (!cholesky(C) && lambda > 0.5) { lambda -= 0.02; C = C.map((r, i) => r.map((v, j) => i === j ? 1 : v * (1 - 0.02 / (lambda + 0.02)))); }
+    
+
+    const r6 = v => Math.round(v * 1e4) / 1e4, C0 = C, shrinkTo = l => C0.map((r, i) => r.map((v, j) => i === j ? 1 : r6(v * l)));
+    let lambda = 1; C = shrinkTo(1); while (!cholesky(C) && lambda > 0.5 + 1e-9) { lambda = Math.round((lambda - 0.02) * 100) / 100; C = shrinkTo(lambda); }
     if (!cholesky(C)) throw new Error('相關矩陣未能修正為正定。');
-    const r6 = v => Math.round(v * 1e4) / 1e4;
     return { asOf: dates[dates.length - 1], source: 'bloomberg', frequency: 'weekly', window: { from: dates[0], to: dates[dates.length - 1], observations: T }, shrink: round(lambda, 2),
       note: '由每月底Bloomberg市場數據範本的周收市價計算（' + dates[0] + ' 至 ' + dates[dates.length - 1] + '，' + T + ' 周）。', factors: all, vols: Object.fromEntries(all.map(f => [f, r6(vols[f])])), corr: C.map(r => r.map(r6)), tickers: tick };
   }
@@ -2070,12 +2155,14 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
    
   const LIQ_DEFAULT = { participation: 0.2, bondDays: { GOVT: 1, IG: 2, HY: 5, ASIA_HY: 5 }, distressedDays: 20, fundDays: 3, mmfDays: 1 };
   const LIQ_TIERS = [['d1', '1日內', 1], ['w1', '1週內', 5], ['m1', '1個月內', 22], ['lt', '超過1個月／持有至到期', Infinity]];
-  function holdingLiquidity(h, a, fxUsd) {
+  function holdingLiquidity(h, a, fxUsd, fxRates) {
     const L = Object.assign({}, LIQ_DEFAULT, a.liquidity || {}), m = h.model; if (!(h.mv > 0) || !h.results) return null;
     const bd = Object.assign({}, LIQ_DEFAULT.bondDays, L.bondDays || {});
     if (h.fcn || m.cls === 'structured') return { days: null, tier: 'lt', basis: '結構性產品不可隨時沽出；提早贖回須發行人報價，成本或高', untilMaturity: h.fcn ? h.fcn.note.maturityDate : null };
     if (m.cls === 'equity') {
-      const fx = h.ccy === 'HKD' ? 1 : h.ccy === 'USD' ? fxUsd : null; const shares = h.qty > 0 ? h.qty : m.px > 0 && fx ? h.mv / (m.px * fx) : null;
+      
+
+      const fx = h.ccy === 'HKD' ? 1 : h.ccy === 'USD' ? fxUsd : fxRates && fxRates[h.ccy] > 0 ? fxRates[h.ccy] : null; const shares = h.qty > 0 ? h.qty : m.px > 0 && fx ? h.mv / (m.px * fx) : null;
       if (m.adv > 0 && shares) { const days = shares / (m.adv * L.participation); return { days, pctAdv: shares / m.adv, basis: '持股約為30日平均成交量的 ' + round(shares / m.adv * 100, 1) + '%；按每日最多佔成交量 ' + round(L.participation * 100, 0) + '% 沽出' }; }
       return { days: null, tier: 'na', basis: '未有成交量數據（VOLUME_AVG_30D／PX_LAST）' };
     }
@@ -2085,9 +2172,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     if (m.cls === 'equity_fund' || m.cls === 'mixed_fund' || m.cls === 'bond_fund') return { days: L.fundDays, basis: '基金每日交易、約T+' + L.fundDays + '交收' };
     return null;
   }
-  function liquidityProfile(covered, a, fxUsd) {
+  function liquidityProfile(covered, a, fxUsd, fxRates) {
     const tiers = Object.fromEntries(LIQ_TIERS.map(t => [t[0], 0]).concat([['na', 0]])); const items = []; let tot = 0;
-    for (const h of covered) { const l = holdingLiquidity(h, a, fxUsd); if (!l) continue; l.tier = l.tier || LIQ_TIERS.find(t => l.days <= t[2])[0]; tiers[l.tier] += h.mv; tot += h.mv; h.liquidity = l; items.push({ name: h.name, cls: h.model.cls, mv: h.mv, days: l.days, tier: l.tier, basis: l.basis, untilMaturity: l.untilMaturity || null }); }
+    for (const h of covered) { const l = holdingLiquidity(h, a, fxUsd, fxRates); if (!l) continue; l.tier = l.tier || LIQ_TIERS.find(t => l.days <= t[2])[0]; tiers[l.tier] += h.mv; tot += h.mv; h.liquidity = l; items.push({ name: h.name, cls: h.model.cls, mv: h.mv, days: l.days, tier: l.tier, basis: l.basis, untilMaturity: l.untilMaturity || null }); }
     const share = Object.fromEntries(Object.entries(tiers).map(([k, v]) => [k, tot > 0 ? v / tot : 0]));
     const slow = items.filter(i => i.tier === 'lt' || i.tier === 'm1' || i.tier === 'na' || (i.days != null && i.days > 5)).sort((p, q) => q.mv - p.mv);
     return { share, mv: tiers, total: tot, slow: slow.slice(0, 8), labels: Object.fromEntries(LIQ_TIERS.map(t => [t[0], t[1]]).concat([['na', '未有數據']])) };
@@ -2175,9 +2262,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
         
 
         const o0 = fr.outcomes.base, fa = a.fcn || {};
-        if (fa.markBelowStrike !== false && o0.worstNow < note.strikePct && o0.notionalHkd > 0 && Math.abs(mv - o0.notionalHkd) / o0.notionalHkd <= 0.02 && o0.modelNowHkd < mv - 1) {
-          base.crmMv = mv; base.fcnMark = o0.modelNowHkd - mv; markTotal += base.fcnMark; base.mv = o0.modelNowHkd;
-          fr = fcnHoldingResult(note, base.mv, scenarios, fCtx, fr.outcomes);
+        
+
+        if (fa.markBelowStrike !== false && o0.worstNow < note.strikePct && o0.notionalHkd > 0 && Math.abs(mv - o0.notionalHkd) / o0.notionalHkd <= 0.02 && o0.dirtyNowHkd < mv - 1) {
+          base.crmMv = mv; base.fcnMark = o0.dirtyNowHkd - mv; markTotal += base.fcnMark; base.mv = o0.dirtyNowHkd;
+          if (base.marginValue > 0) base.marginValue *= base.mv / mv; 
+
+          fr = fcnHoldingResult(note, base.mv, scenarios, fCtx, fr.outcomes, true);
         }
         m.cls = 'structured'; m.classBasis = 'FCN記錄檔'; m.fcn = true; m.termsKnown = true; m.flags = (note.flags || []).slice();
         m.underlying = note.underlyings.map(u => u.bbg || u.name).join(' + '); m.strike = note.strikePct; m.ko = note.koPct; m.coupon = note.couponPa;
@@ -2199,8 +2290,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }
     const fcnSummary = scenarios.map(s => {
       const rows = fcnRows.map(x => x.outcomes[s.id]); const fx = fCtx.fxUsdHkd || 7.8;
-      const deliver = fcnRows.filter(x => /deliver|alive_below/.test(x.outcomes[s.id].outcome));
-      return { id: s.id, ko: rows.filter(o => o.outcome === 'ko').length, redeem: rows.filter(o => o.outcome === 'redeem' || o.outcome === 'alive_above').length, deliver: deliver.length,
+      
+
+      const key = o => fcnCell(o).key;
+      const deliver = fcnRows.filter(x => key(x.outcomes[s.id]) === 'deliver');
+      return { id: s.id, ko: rows.filter(o => key(o) === 'ko').length, redeem: rows.filter(o => key(o) === 'redeem' || key(o) === 'alive').length, maybe: rows.filter(o => key(o) === 'maybe').length, deliver: deliver.length,
         deliverNotionalHkd: deliver.reduce((t, x) => t + (x.outcomes[s.id].notionalHkd != null ? x.outcomes[s.id].notionalHkd : x.note.ccy === 'USD' ? x.note.notional * fx : x.note.notional), 0), expectedDeliveries: rows.reduce((t, o) => t + (o.pDeliver || 0), 0) };
     });
     for (const x of fcnRows) x.deliverProbability = scenarios.reduce((t, s) => t + s.probability * x.outcomes[s.id].pDeliver, 0);
@@ -2226,7 +2320,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     
 
     let margin = null;
-    const collateral = covered.reduce((t, h) => t + (h.marginValue != null && h.marginValue > 0 ? h.marginValue : 0), 0);
+    
+
+    const collateral = holdings.reduce((t, h) => t + (h.marginValue != null && h.marginValue > 0 ? h.marginValue : 0), 0);
     const rtCollateral = rt ? num(rt.account_collateral_value_hkd) : null;
     if (loan > 0 || (rt && num(rt.margin_call_amount_hkd) > 0)) {
       const collat0 = collateral > 0 ? collateral : (rtCollateral || 0);
@@ -2250,7 +2346,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const vol = portfolioVol({ corr: a.correlation, list: covered.map(h => ({ w: equityBase > 0 ? h.mv / equityBase : 0, vol: h.model.vol || 0, bucket: h.model.bucket })) });
     const qVol = vol * Math.sqrt(months / 12);
     const stats = pack.riskModel ? factorRisk(covered, a, pack.riskModel, months, equityBase) : { method: 'simple', quarterVol: qVol, var95: 1.645 * qVol, var95Hkd: 1.645 * qVol * equityBase, es975: 2.338 * qVol, es975Hkd: 2.338 * qVol * equityBase };
-    const liquidity = liquidityProfile(covered, a, fCtx.fxUsdHkd || 7.8);
+    const liquidity = liquidityProfile(covered, a, fCtx.fxUsdHkd || a.fxUsdHkd || (fCtx.fxRates && fCtx.fxRates.USD) || 7.8, fCtx.fxRates);
     
 
     const historical = (pack.historicalStress || []).map(hs => {
@@ -2259,7 +2355,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
         let x;
         
 
-        if (h.fcn) { const o = evaluateFcn(h.fcn.note, sc, Object.assign({}, fCtx, { noMc: true, tEnd: isoOf(tms(fCtx.t0) + Math.round(hm / 12 * 365.25) * DAY) })); const end = o.alive ? h.mv + (o.valueHkd - o.modelNowHkd) : o.valueHkd; x = { r: h.mv ? (end - h.mv) / h.mv : 0, pnl: end - h.mv, parts: { equity: end - h.mv - o.couponHkd, carry: o.couponHkd } }; }
+        if (h.fcn) { const o = evaluateFcn(h.fcn.note, sc, Object.assign({}, fCtx, { noMc: true, tEnd: isoOf(tms(fCtx.t0) + Math.round(hm / 12 * 365.25) * DAY) })); const e = fcnEnd(o, h.mv, !!h.fcn.mark); const end = e.end; x = { r: h.mv ? (end - h.mv) / h.mv : 0, pnl: end - h.mv, parts: { equity: end - h.mv - e.carry, carry: e.carry } }; }
         else { const pr = positionReturn(h.model, sc, hm); if (!pr) continue; x = { r: pr.total, pnl: h.mv * pr.total, parts: Object.fromEntries(Object.entries(pr.parts).map(([k, v]) => [k, v * h.mv])) }; }
         pnl += x.pnl; for (const k in x.parts) parts[k] = (parts[k] || 0) + x.parts[k]; per.push({ name: h.name, pnl: x.pnl, r: x.r, h });
       }
@@ -2297,10 +2393,21 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   
 
   const LT_ALIAS = { 'GOOGL US': 'GOOG US', 'BRK/A US': 'BRK/B US', 'BRK.B US': 'BRK/B US' };
+  
+
   function ltKey(code) {
     const m = str(code).toUpperCase().replace(/\s+EQUITY$/, '').trim().match(/^(\S+)\s+([A-Z]{2})$/); if (!m) return null;
-    const k = (m[2] === 'HK' && /^\d+$/.test(m[1]) ? String(Number(m[1])) : m[1]) + ' ' + m[2]; return LT_ALIAS[k] || k;
+    let t = m[1];
+    if (m[2] === 'HK' && /^\d+$/.test(t)) t = /^8\d{4}$/.test(t) ? String(Number(t.slice(1))) : String(Number(t));
+    else if (m[2] === 'US') t = t.replace(/[.\-]/g, '/');
+    const k = t + ' ' + m[2]; return LT_ALIAS[k] || k;
   }
+  
+
+  const ADR_HK = { 'BABA US': '9988 HK', 'JD US': '9618 HK', 'BIDU US': '9888 HK', 'NTES US': '9999 HK', 'XPEV US': '9868 HK', 'LI US': '2015 HK', 'NIO US': '9866 HK',
+    'TCOM US': '9961 HK', 'BILI US': '9626 HK', 'ZTO US': '2057 HK', 'YUMC US': '9987 HK', 'BEKE US': '2423 HK', 'TME US': '1698 HK', 'HTHT US': '1179 HK',
+    'WB US': '9898 HK', 'BZ US': '2076 HK', 'HSBC US': '5 HK', 'TCEHY US': '700 HK', 'MPNGY US': '3690 HK', 'BYDDY US': '1211 HK', 'XIACY US': '1810 HK' };
+  const companyKey = k => (k && ADR_HK[k]) || k;
   const isSingleStock = h => h && h.mv > 0 && h.model && h.model.cls === 'equity' && !h.model.lev && !isEtfLike(h);
   
 
@@ -2382,22 +2489,28 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     o = o || {}; const sold = o.sold || [], extra = o.extra || [], list = ((pack && pack.products) || []).concat(extra), m = {};
     const prod = id => list.find(p => p && p.id === id), etfs = {}; for (const p of list) if (p && p.lookThrough && Array.isArray(p.lookThrough.top) && p.ticker) etfs[ltKey(p.ticker)] = p;
     const add = (key, name, v, ind, direct) => { if (!(v > 0)) return; const x = m[key] || (m[key] = { key, name, mv: 0, direct: 0, indirect: 0, via: [] }); x.mv += v; if (ind) { x.indirect += v; if (!x.via.includes(ind)) x.via.push(ind); } else x.direct += v; if (direct) x.name = name; };
-    const viaEtf = (p, v) => { for (const c of p.lookThrough.top) if (c && c.weight > 0) add(ltKey(c.ticker) || 'N:' + c.name, c.name, v * c.weight, str(p.ticker).split(' ')[0]); };
+    
+
+    const ck = c => companyKey(ltKey(c));
+    const viaEtf = (p, v) => { for (const c of p.lookThrough.top) if (c && c.weight > 0) add(ck(c.ticker) || 'N:' + c.name, c.name, v * c.weight, str(p.ticker).split(' ')[0]); };
     (r.holdings || []).forEach((h, i) => {
       const mv = (h.mv || 0) - (sold[i] || 0); if (!(mv > 0) || !h.model) return;
       const k = holdingKey(h), etf = k && etfs[k];
-      if (etf) viaEtf(etf, mv); else if (isSingleStock(h)) add(k || 'N:' + h.name, h.name, mv, null, true);
-      else { const sk = structKey(h); if (sk) add(sk, structName(h), mv, '結構性產品'); } 
+      if (etf) viaEtf(etf, mv); else if (isSingleStock(h)) add(companyKey(k) || 'N:' + h.name, h.name, mv, null, true);
+      else { const sk = structKey(h); if (sk) add(companyKey(sk), structName(h), mv, '結構性產品'); } 
 
     });
-    for (const b of o.buys || []) { const p = prod(b.id); if (!p || !(b.amount > 0)) continue; if (p.kind === 'stock') add(ltKey(p.ticker) || 'N:' + p.id, b.short || p.short || p.name, b.amount, null, !m[ltKey(p.ticker)] || !m[ltKey(p.ticker)].direct); else if (p.lookThrough) viaEtf(p, b.amount); }
+    for (const b of o.buys || []) { const p = prod(b.id); if (!p || !(b.amount > 0)) continue; if (p.kind === 'stock') add(ck(p.ticker) || 'N:' + p.id, b.short || p.short || p.name, b.amount, null, !m[ck(p.ticker)] || !m[ck(p.ticker)].direct); else if (p.lookThrough) viaEtf(p, b.amount); }
     return Object.values(m).sort((a, b) => b.mv - a.mv);
   }
   function singleNameStress(r, opts) {
     const o = Object.assign({ drop: 0.3, min: 0.1 }, opts || {}), tot = r && r.mvTotal > 0 ? r.mvTotal : 0, base = r && r.equityBase > 0 ? r.equityBase : tot; if (!tot) return { drop: o.drop, rows: [] };
     if (o.pack) return { drop: o.drop, min: o.min, lookThrough: true, rows: singleExposures(r, o.pack, { extra: o.extra }).filter(x => x.mv / tot >= o.min)
       .map(x => ({ name: x.name, share: x.mv / tot, mv: x.mv, indirect: x.indirect, via: x.via, loss: -x.mv * o.drop, lossPct: base > 0 ? -x.mv * o.drop / base : null })) };
-    const rows = (r.holdings || []).filter(h => isSingleStock(h) && h.mv / tot >= o.min)
+    
+
+    const by = new Map(); for (const h of r.holdings || []) { if (!isSingleStock(h)) continue; const k = companyKey(holdingKey(h)) || 'N:' + h.name; const x = by.get(k) || { name: h.name, mv: 0 }; x.mv += h.mv; by.set(k, x); }
+    const rows = [...by.values()].filter(x => x.mv / tot >= o.min)
       .sort((a, b) => b.mv - a.mv).map(h => ({ name: h.name, share: h.mv / tot, mv: h.mv, loss: -h.mv * o.drop, lossPct: base > 0 ? -h.mv * o.drop / base : null }));
     return { drop: o.drop, min: o.min, rows };
   }
@@ -2668,6 +2781,50 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   const STOCK_DEFAULTS = { levels: [3, 4, 5], maxEach: 0.2, maxVol: 0.4, maxNames: 5, minNames: 3, minLine: 1e4 };
   const STOCK_POOL = { US_EQ_ETF: 'EQ_US', HK_EQ_ETF: 'EQ_HK' };
   const POOL_OF = { EQ_US: 'US_EQ_ETF', EQ_HK: 'HK_EQ_ETF' };
+  
+
+  const LR_CLASSES = ['TBILL_ETF', 'UST_1_3Y_ETF', 'UST_7_10Y_ETF', 'IG_CORP_ETF', 'HY_CORP_ETF', 'US_EQ_ETF', 'EU_EQ_ETF', 'JP_EQ_ETF', 'HK_EQ_ETF', 'CN_EQ_ETF', 'GOLD_ETF'];
+  const LR_VOL = {
+    source: 'J.P. Morgan 2026 Long-Term Capital Market Assumptions（美元；年化波幅及相關系數，2026-12-15 可取得的最新一版）',
+    
+
+    
+
+    vols: { TBILL_ETF: 0.0067, UST_1_3Y_ETF: 0.0163, UST_7_10Y_ETF: 0.0348, IG_CORP_ETF: 0.0739, HY_CORP_ETF: 0.0874, US_EQ_ETF: 0.1647, EU_EQ_ETF: 0.2204, JP_EQ_ETF: 0.1577, HK_EQ_ETF: 0.2137, CN_EQ_ETF: 0.2870, GOLD_ETF: 0.1668 },
+    corr: [ 
+
+      [1],
+      [0.32, 1],
+      [0.20, 0.85, 1],
+      [0.02, 0.67, 0.55, 1],
+      [-0.03, 0.31, 0.03, 0.67, 1],
+      [0.01, 0.16, -0.01, 0.51, 0.75, 1],
+      [0.08, 0.26, 0.03, 0.52, 0.73, 0.84, 1],
+      [0.03, 0.27, 0.06, 0.55, 0.68, 0.74, 0.78, 1],
+      [-0.02, 0.21, -0.01, 0.50, 0.57, 0.56, 0.67, 0.58, 1],
+      [0.06, 0.13, -0.01, 0.31, 0.34, 0.34, 0.38, 0.34, 0.61, 1],
+      [0.13, 0.38, 0.36, 0.36, 0.14, 0.03, 0.12, 0.07, 0.22, 0.21, 1]
+    ]
+  };
+  const LR_CLASS_OF = { US_GROWTH_ETF: 'US_EQ_ETF', HK_GROWTH_ETF: 'HK_EQ_ETF' };
+  function longRunVol(covered, ids, stockIds, a, pack, base) {
+    const cma = pack.proposal && pack.proposal.cma, own = !!(cma && cma.vols), vols = Object.assign({}, LR_VOL.vols, (cma && cma.vols) || {}), corr = (cma && cma.corr) || LR_VOL.corr;
+    const months = pack.horizon.months, ann = Math.sqrt(12 / months), rho = (x, y) => { const i = LR_CLASSES.indexOf(x), j = LR_CLASSES.indexOf(y); return i < 0 || j < 0 ? 0 : i === j ? 1 : (corr[Math.max(i, j)] || [])[Math.min(i, j)] || 0; };
+    if (!(base > 0)) return null;
+    const items = []; let idio = 0;
+    for (let i = 0; i < covered.length; i++) {
+      const h = covered[i], k = LR_CLASS_OF[ids[i]] || ids[i], sc = vols[k]; if (!(h.mv > 0) || !h.model) continue;
+      if (!(sc > 0)) return null; 
+
+      const one = core.factorRisk([{ mv: 1, model: h.model }], a, pack.riskModel, months, 1), fv = one && one.quarterVol != null ? one.quarterVol * ann : 0, w = h.mv / base;
+      if (stockIds[i]) { items.push({ k, x: w * sc }); idio += w * w * Math.max(0, fv * fv - sc * sc); } 
+
+      else items.push({ k, x: w * Math.max(sc, fv) }); 
+
+    }
+    let v = idio; for (const p of items) for (const q of items) v += p.x * q.x * rho(p.k, q.k);
+    return { longRunVol: Math.sqrt(Math.max(0, v)), longRunVolSource: own ? (cma.volSource || cma.source || '') : LR_VOL.source };
+  }
   function stockSettings(pack) { return Object.assign({}, STOCK_DEFAULTS, (pack && pack.proposal && pack.proposal.stocks) || {}); }
   function rankStocks(list, s) {
     const rank = p => (p.stance === 'positive' ? 1 : 0);
@@ -2775,7 +2932,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     
 
     let risk = null;
-    if (pack.riskModel) { const covered = holdings.map(h => ({ mv: h.amountHkd, model: core.productModel(product(pack, h.id, extra), pack) })); risk = core.factorRisk(covered, a, pack.riskModel, pack.horizon.months, c.amount); }
+    if (pack.riskModel) {
+      const covered = holdings.map(h => ({ mv: h.amountHkd, model: core.productModel(product(pack, h.id, extra), pack) })); risk = core.factorRisk(covered, a, pack.riskModel, pack.horizon.months, c.amount);
+      const lv = longRunVol(covered, holdings.map(h => cmaId(h.id)), holdings.map(h => !!h.stock), a, pack, c.amount);
+      if (risk && lv) Object.assign(risk, lv);
+    }
     
 
     const limit = typeof opts.limit === 'number' ? opts.limit : c.lossLimit != null ? c.lossLimit / 100 : LOSS_LIMIT[level], limitSource = opts.limitSource || (c.lossLimit != null ? '客戶填寫' : LEVELS[level].name + '預設');
@@ -2936,7 +3097,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   
 
   const Z90 = 1.2816;
-  function annualVol(p) { const q = p.risk && p.risk.quarterVol, m = (p.horizon && p.horizon.months) || 3; return q != null ? q * Math.sqrt(12 / m) : null; }
+   
+  function annualVol(p) {
+    const q = p.risk && p.risk.quarterVol, m = (p.horizon && p.horizon.months) || 3, f = q != null ? q * Math.sqrt(12 / m) : null, lr = p.risk && p.risk.longRunVol;
+    return lr != null && (f == null || lr > f) ? lr : f;
+  }
   
 
   function projection(amount, r, vol, years, varSaved = 0) {
