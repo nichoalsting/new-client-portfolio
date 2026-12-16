@@ -204,9 +204,9 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </section>
 <section id="road">
  <p class="kick">本季路线图</p>
- <h2>为本季的事件假设一个结果</h2>
+ <h2>拖动回报，查看需要出现哪些事件结果</h2>
  <div id="rBox"></div>
- <p class="fine">三个情景是整体假设。各事件比重相同，未选的事件按中性结果计算，未按持仓对个别事件的敏感度加权。介乎两个情景之间的数字，是按所选结果在模型的情景数字之间按比例估算，并非另一项预测，只供参考。</p>
+ <p class="fine">三个情景是整体假设。各事件比重相同，未按持仓对个别事件的敏感度加权；拖动回报时显示的只是其中一个事件组合，其他组合也可得出相同数字。回报拉杆的两端，是现有组合及各方案在三个情景下最低及最高的一季回报；拉杆上较粗的一段是所选方案的范围。介乎两个情景之间的数字，是按所选结果在模型的情景数字之间按比例估算，并非另一项预测，只供参考。</p>
 </section>
 <section id="fcn">
  <p class="kick">FCN · 到期模拟</p>
@@ -282,8 +282,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     '.k-cmp{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.k-cmp li{display:flex;flex-direction:column;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}',
     '.k-cmp span{font-size:13px;color:var(--muted);line-height:1.35}.k-cmp b{font-size:20px;color:var(--title);line-height:1.35}.k-cmp .good{border-color:var(--up)}.k-cmp .bad{border-color:var(--red)}',
     '.k-span{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--title);margin:5px 0}.k-span.was{color:var(--muted)}.k-span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.k-span .tr{position:relative;height:12px;background:var(--bg);border-radius:6px}.k-span i{position:absolute;top:0;bottom:0;transition:width .3s ease}.k-span .neg{background:var(--red);border-radius:6px 0 0 6px}.k-span .pos{background:var(--up);border-radius:0 6px 6px 0}',
-    '.k-span.was i{opacity:.35}.k-span u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--title)}.k-span s{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--title);border:2px solid var(--panel);box-sizing:content-box;transition:left .3s ease}',
+    '.k-span .tr{position:relative;height:12px;background:var(--bg);border-radius:6px}.k-span i{position:absolute;top:0;bottom:0;transition:width .45s cubic-bezier(.2,.8,.2,1),left .45s cubic-bezier(.2,.8,.2,1),right .45s cubic-bezier(.2,.8,.2,1)}.k-span .neg{background:var(--red);border-radius:6px 0 0 6px}.k-span .pos{background:var(--up);border-radius:0 6px 6px 0}',
+    '.k-span.was i{opacity:.35}.k-span u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--title)}.k-span s{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--title);border:2px solid var(--panel);box-sizing:content-box;transition:left .45s cubic-bezier(.2,.8,.2,1)}',
     '.k-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 8px calc(5.2em + 8px)}',
     '.k-lead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0 6px;border-top:1px solid var(--line)}.k-lead span{font-size:14px;color:var(--ink)}.k-lead b{font-size:26px;line-height:1.2;color:var(--title);white-space:nowrap}.k-lead b small{font-weight:400;font-size:14px;color:var(--muted);margin-left:5px}',
     '.k-two{list-style:none;margin:0;padding:0}.k-two li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}.k-two span{color:var(--ink)}.k-two b{font-size:17px;white-space:nowrap}.k-two b small{font-weight:400;font-size:13px;color:var(--muted);margin-left:4px}',
@@ -293,15 +293,24 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     '.k-cta{width:100%;min-height:48px;margin:14px 0 0;border-radius:12px;border:0;background:var(--acc);color:light-dark(#fff,#062a2e);font-size:16px;font-weight:700}.k-cta:disabled{background:var(--line);color:var(--muted);cursor:default}',
     '.k-cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc);min-height:44px;font-size:15px;margin-top:10px}',
     '.k-compass{position:sticky;top:calc(38px + env(safe-area-inset-top));z-index:3;background:var(--bg);padding:2px 0 10px;margin:0 0 4px;border-bottom:1px solid var(--line)}',
-    '.k-cz{position:relative;height:14px;margin:18px 0 4px}.k-cz::before{content:"";position:absolute;inset:0;border-radius:7px;background:var(--mid);opacity:.28}',
-    '.k-cz .f{position:absolute;top:0;bottom:0;left:var(--l,50%);width:var(--w,0%);border-radius:7px;background:var(--c,var(--mid));transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1)}',
-    '.k-cz .c{position:absolute;left:calc(50% - 1px);top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--title);opacity:.5}',
-    '.k-cz .nd{position:absolute;top:-13px;left:calc(var(--x,50%) - 8px);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:11px solid var(--title);transition:left .45s cubic-bezier(.2,.8,.2,1)}',
-    '.k-czl{display:grid;grid-template-columns:repeat(3,1fr);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.k-czl span:nth-child(2){text-align:center}.k-czl span:nth-child(3){text-align:right}',
-    '.k-cmsg{margin:8px 0 0;font-size:15px;color:var(--title);font-weight:600;line-height:1.45;min-height:2.9em}.k-csub{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.45;min-height:1.45em}',
+    '.k-rv{display:flex;align-items:baseline;gap:10px;margin:6px 0 0}.k-rv span{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--muted)}.k-rv small{display:block;font-size:13px;font-weight:700;color:var(--title)}.k-rv small:empty{display:none}.k-rv b{font-size:30px;line-height:1.15;color:var(--title);font-variant-numeric:tabular-nums}.k-rv em{font-style:normal;font-size:15px;font-weight:700;color:var(--title);white-space:nowrap}',
+    '.k-rv.neg b,.k-rv.neg em{color:var(--red)}.k-rv.pos b,.k-rv.pos em{color:var(--up)}',
+    '.k-rw{position:relative}.k-rw[hidden],.k-czl span[hidden]{display:none}.k-rw::after{content:"";position:absolute;left:var(--m,50%);margin-left:-1px;top:11px;height:22px;width:2px;border-radius:1px;background:var(--title);opacity:.45;pointer-events:none}',
+    'input[type=range].k-ret::-webkit-slider-runnable-track{background:linear-gradient(to right,transparent 0 var(--p0,0%),var(--line) var(--p0,0%) var(--a,50%),var(--c,var(--mid)) var(--a,50%) var(--b,50%),var(--line) var(--b,50%) var(--p1,100%),transparent var(--p1,100%) 100%),linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}',
+    'input[type=range].k-ret::-moz-range-track{background:linear-gradient(to right,transparent 0 var(--p0,0%),var(--line) var(--p0,0%) var(--a,50%),var(--c,var(--mid)) var(--a,50%) var(--b,50%),var(--line) var(--b,50%) var(--p1,100%),transparent var(--p1,100%) 100%),linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}input[type=range].k-ret::-moz-range-progress{background:transparent}',
+    'input[type=range].k-ret::-webkit-slider-thumb{background:var(--title);position:relative;z-index:1}input[type=range].k-ret::-moz-range-thumb{background:var(--title)}',
+    '.k-rhint{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}',
+    '.k-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:0 0 -6px}',
+    '.k-al{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}.k-alh{font-size:13px!important;color:var(--muted)}.k-alb{display:flex;height:14px;margin:6px 0 8px;border-radius:4px;overflow:hidden;background:var(--bg)}',
+    '.k-alb i{display:block;height:100%;box-shadow:inset -2px 0 0 var(--panel);transition:width .45s cubic-bezier(.2,.8,.2,1)}.k-alb i:last-child{box-shadow:none}',
+    '.k-all{list-style:none;margin:0;padding:0;font-size:14px}.k-all li{display:grid;grid-template-columns:10px minmax(0,1fr) 3.2em 4.2em;gap:8px;align-items:baseline;padding:2px 0}.k-all li[hidden]{display:none}',
+    '.k-all i{width:10px;height:10px;border-radius:2px;align-self:center}.k-all span{color:var(--ink)}.k-all b{color:var(--title);font-variant-numeric:tabular-nums;text-align:right}.k-all small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}',
+    '.k-lead b i,.k-two b i{font-style:normal}.k-vs:empty{display:none}.k-span[hidden],.k-res ul.w[hidden],.k-lim[hidden],.k-same[hidden]{display:none}.k-same{margin-top:6px!important;color:var(--muted)}',
+    '.k-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}',
+    '.k-cband,.k-cnote{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}.k-cnote{padding:6px 10px;border-left:3px solid var(--mid);background:var(--panel);border-radius:0 8px 8px 0;color:var(--ink)}.k-cband[hidden],.k-cnote[hidden]{display:none}.k-czl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.k-czl span:nth-child(2){text-align:center}.k-czl span:nth-child(3){text-align:right}',
+    '.k-cmsg{margin:6px 0 0;font-size:14.5px;color:var(--title);font-weight:600;line-height:1.45;min-height:1.45em}.k-csub{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.45}.k-csub:empty{display:none}',
     '.k-road{list-style:none;margin:0;padding:0}.k-road li{position:relative;padding:12px 0 6px 30px}.k-road li::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--line)}.k-road li:last-child::before{bottom:auto;height:24px}',
     '.k-road li::after{content:attr(data-i);position:absolute;left:0;top:13px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font-size:12px;font-weight:700;line-height:18px;text-align:center;color:var(--muted);transition:all .2s}',
-    '.k-road li.done::after{content:"✓";background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1a20)}',
     '.k-road .d{font-size:13px;color:var(--acc);font-weight:700}.k-road .q{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--title);line-height:1.35}',
     '.k-opt{display:grid;gap:6px}.k-opt button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--title);line-height:1.35;display:grid;grid-template-columns:10px minmax(0,1fr);gap:9px;align-items:center;transition:background .15s,transform .1s}',
     '.k-opt button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}.k-opt button[data-t="-1"]{--c:var(--red)}.k-opt button[data-t="0"]{--c:var(--mid)}.k-opt button[data-t="1"]{--c:var(--up)}',
@@ -319,10 +328,11 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     '.k-task .tt{margin:0;font-size:16px;font-weight:700;color:var(--title);line-height:1.35}.k-task .tt small{display:block;font-size:13px;font-weight:400;color:var(--muted)}',
     '.k-task .k-opt{padding-left:34px}.k-task .k-opt button{--c:var(--acc);grid-template-columns:14px minmax(0,1fr)}.k-task .k-opt button::before{background:transparent;border:2px solid var(--muted);width:14px;height:14px}',
     '.k-task .k-opt button[aria-checked="true"]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--bg)}.k-task .k-opt button small{display:block;font-weight:400;font-size:13px;color:var(--muted)}',
-    '@media(prefers-reduced-motion:reduce){.k-seg button,.k-opt button,.k-cta,.k-zones div,.k-stops button,.k-pb i,.k-dv i,.k-span i,.k-span s,.k-cz .nd,.k-cz .f,.k-ring .v,.k-task .ck,.k-road li::after{transition:none!important}}'
+    '@media(prefers-reduced-motion:reduce){.k-seg button,.k-opt button,.k-cta,.k-zones div,.k-stops button,.k-pb i,.k-dv i,.k-span i,.k-span s,.k-alb i,.k-ring .v,.k-task .ck,.k-road li::after{transition:none!important}}'
   ].join('\n');
-   
-  const TOKENS = ':root{--mid:light-dark(#8fb3ba,#4d7a83);--good:light-dark(#d9ecea,#173c40);--warn:light-dark(#fdf2f1,#2d1818)}';
+  
+
+  const TOKENS = ':root{--mid:light-dark(#8fb3ba,#4d7a83);--good:light-dark(#d9ecea,#173c40);--warn:light-dark(#fdf2f1,#2d1818);--k-ot:light-dark(#c46a2b,#e0915c)}';
   
 
   function fallbackCss(css) {
@@ -421,15 +431,19 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
   
 
-  function planTitle(plans) { const i = plans.findIndex(p => p.ref), n = plans.length; return n < 2 || i < 0 || i === n - 1 ? '比较各方案的取舍' : i === 0 ? '希望减少多少波动？' : '希望减少波动，还是保留升幅？'; }
+  function planTitle(plans) { return plans.length > 1 ? '您愿意承受多大的风险？' : '三个情景下的结果范围'; }
+  const ALLOC_COLOR = { eq: 'var(--eq)', ot: 'var(--k-ot)', bd: 'var(--bd)', gd: 'var(--gd)', ca: 'var(--ca)' }, ALLOC_ORDER = Object.keys(ALLOC_COLOR);
   function planSlider(el, m) {
     style(el.ownerDocument);
-    let L, plans, n, now, unit, P, lo, hi, W, z, at, r = null, res = null;
+    let L, plans, n, now, unit, P, lo, hi, W, z, at, keys = [], shape = '', r = null, res = null, sr = null, fresh = true;
     const chance = id => (P[id] > 0 ? ' · 机会 ' + pct(P[id]) : '');
     
 
-    const X = v => z + v / W * 100, bar = (p, ghost) => { const a = Math.min(p.worst, p.best), b = Math.max(p.worst, p.best), n1 = Math.min(b, 0), p0 = Math.max(a, 0);
-      return '<div class="k-span' + (ghost ? ' was' : '') + '" aria-hidden="true"><span>' + esc(p.label) + '</span><div class="tr">' + (a < 0 ? '<i class="neg" style="right:' + (100 - X(n1)).toFixed(1) + '%;width:' + ((n1 - a) / W * 100).toFixed(1) + '%"></i>' : '') + (b > 0 ? '<i class="pos" style="left:' + X(p0).toFixed(1) + '%;width:' + ((b - p0) / W * 100).toFixed(1) + '%"></i>' : '') + '<u style="left:' + z.toFixed(1) + '%"></u><s style="left:' + Math.max(0, Math.min(100, X(p.base))).toFixed(1) + '%"></s></div></div>'; };
+    const X = v => z + v / W * 100;
+    const span = cls => '<div class="k-span ' + cls + '" aria-hidden="true"><span></span><div class="tr"><i class="neg"></i><i class="pos"></i><u></u><s></s></div></div>';
+    const setSpan = (box, p) => { const a = Math.min(p.worst, p.best), b = Math.max(p.worst, p.best), n1 = Math.min(b, 0), p0 = Math.max(a, 0), q = c => box.querySelector(c);
+      q('span').textContent = p.label; q('.neg').style.cssText = 'right:' + (100 - X(n1)).toFixed(1) + '%;width:' + (a < 0 ? (n1 - a) / W * 100 : 0).toFixed(1) + '%'; q('.pos').style.cssText = 'left:' + X(p0).toFixed(1) + '%;width:' + (b > 0 ? (b - p0) / W * 100 : 0).toFixed(1) + '%';
+      q('u').style.left = z.toFixed(1) + '%'; q('s').style.left = Math.max(0, Math.min(100, X(p.base))).toFixed(1) + '%'; };
     const seen = v => (Math.abs(v) < YI ? Math.round(v / 1e4) * 1e4 : Math.round(v / 1e7) * 1e7); 
 
     
@@ -438,20 +452,36 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
       if (Math.abs(d) < 5000) return '<li><span>' + name + '</span><b>相若</b></li>';
       const word = a <= 0 && b <= 0 ? '损失' + (d > 0 ? '减少' : '增加') : a >= 0 && b >= 0 ? '收益' + (d > 0 ? '增加' : '减少') : '结果' + (d > 0 ? '改善' : '转差');
       return '<li class="' + (d > 0 ? 'good' : id === 'worst' ? 'bad' : '') + '"><span>' + name + word + '</span><b>约 ' + wan(Math.abs(d)) + '</b></li>'; };
-    const share = v => (m.den > 0 ? '<small>' + pct(v / m.den, true) + '</small>' : '');
     const stops = () => plans.map((p, k) => '<button type="button" role="radio" data-i="' + k + '"><b>' + esc(p.label) + '</b>' + (p.ref && m.nowTag ? '<small>' + esc(m.nowTag) + '</small>' : '') + '</button>').join('');
+    const roll = (e, to, fmt) => { if (fresh) { e.__v = to; e.textContent = fmt(to); } else tween(e, to, fmt); }; 
+
+    const fig = (box, v) => { roll(box.querySelector('i'), v, x => wan(x, true)); const sm = box.querySelector('small'); if (m.den > 0) roll(sm, v / m.den, x => pct(x, true)); else sm.textContent = ''; };
     function show(silent, byHand) {
-      const p = plans[at]; if (!p) { if (res) res.innerHTML = ''; return; }
+      const p = plans[at]; if (!p || !res) return;
       if (r) { r.value = at; fill(r); r.setAttribute('aria-valuetext', p.label); for (const b of el.querySelectorAll('.k-stops button')) b.setAttribute('aria-checked', String(Number(b.dataset.i) === at)); }
-      const other = now && p !== now;
-      res.innerHTML = '<p class="h">' + (p.ref || unit !== '方案' ? esc(p.label) : '「' + esc(p.label) + '」方案') + '</p>' +
-        (other ? '<p>与' + esc(now.label) + '比较，一季之内：</p><ul class="k-cmp">' + tile('worst', p.worst, now.worst) + tile('best', p.best, now.best) + '</ul>' : n > 1 ? '<p>这是比较的基准。请移动滑杆，查看其他' + unit + '的分别。</p>' : '') +
-        (other ? bar(now, true) : '') + bar(p, false) + '<div class="k-axis" aria-hidden="true"><span>' + L.worst + '情景</span><span>' + L.best + '情景</span></div>' +
-        '<div class="k-lead"><span>' + L.base + '情景' + chance('base') + '</span><b>' + wan(p.base, true) + share(p.base) + '</b></div>' +
-        '<ul class="k-two"><li class="worst"><span>' + L.worst + '情景' + chance('worst') + '</span><b>' + wan(p.worst, true) + share(p.worst) + '</b></li><li class="best"><span>' + L.best + '情景' + chance('best') + '</span><b>' + wan(p.best, true) + share(p.best) + '</b></li></ul>' +
-        (p.lines && p.lines.length ? '<ul class="w">' + p.lines.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
-        (p.note && p.note.text ? '<p class="k-lim' + (p.note.ok ? '' : ' no') + '">' + esc(p.note.text) + '</p>' : '') +
-        (m.sameAs && m.sameAs.length && now ? '<p style="margin-top:6px;color:var(--muted)">' + m.sameAs.map(esc).join('、') + '与' + esc(now.label) + '相同，不另列出。</p>' : '');
+      const other = now && p !== now, q = c => res.querySelector(c), name = p.ref || unit !== '方案' ? p.label : '「' + p.label + '」方案';
+      q('.h').textContent = name;
+      q('.k-vs').innerHTML = other ? '<p>与' + esc(now.label) + '比较，一季之内：</p><ul class="k-cmp">' + tile('worst', p.worst, now.worst) + tile('best', p.best, now.best) + '</ul>' : n > 1 ? '<p>这是比较的基准。请拖动拉杆，查看不同风险水平下的' + unit + '。</p>' : '';
+      const was = q('.k-span.was'); was.hidden = !other; if (other) setSpan(was, now); setSpan(q('.k-span.cur'), p);
+      q('.k-lead span').textContent = L.base + '情景' + chance('base'); fig(q('.k-lead b'), p.base);
+      for (const id of ['worst', 'best']) { q('.k-two .' + id + ' span').textContent = L[id] + '情景' + chance(id); fig(q('.k-two .' + id + ' b'), p[id]); }
+      
+
+      const A = p.alloc && p.alloc.length ? p.alloc : null, A0 = other && now.alloc && now.alloc.length ? now.alloc : null, al = q('.k-al'); al.hidden = !A;
+      if (A) {
+        const tot = A.reduce((t, x) => t + x.share, 0) || 1, of = (list, k) => { const x = list && list.find(y => y.key === k); return x ? x.share : 0; };
+        q('.k-alh').textContent = '仓位分配' + (A0 ? '（括号内为' + now.label + '）' : '');
+        for (const k of keys) { const v = of(A, k), v0 = of(A0, k), li = al.querySelector('li[data-k="' + k + '"]'), same = !A0 || Math.round(v * 100) === Math.round(v0 * 100);
+          al.querySelector('i[data-k="' + k + '"]').style.width = (v / tot * 100).toFixed(2) + '%'; li.hidden = Math.round(v * 100) === 0 && (!A0 || Math.round(v0 * 100) === 0);
+          roll(li.querySelector('b'), v, x => pct(x)); li.querySelector('small').textContent = same ? '' : '（' + pct(v0) + '）'; }
+      }
+      const w = q('ul.w'); w.hidden = !(p.lines && p.lines.length); w.innerHTML = (p.lines || []).map(x => '<li>' + esc(x) + '</li>').join('');
+      const lim = q('.k-lim'); lim.hidden = !(p.note && p.note.text); lim.className = 'k-lim' + (p.note && !p.note.ok ? ' no' : ''); lim.textContent = (p.note && p.note.text) || '';
+      const sm = q('.k-same'); sm.hidden = !(m.sameAs && m.sameAs.length && now); sm.textContent = sm.hidden ? '' : m.sameAs.join('、') + '与' + now.label + '相同，不另列出。';
+      
+
+      if (sr) sr.textContent = name + '：' + L.base + '情景 ' + wan(p.base, true) + '，' + L.worst + '情景 ' + wan(p.worst, true) + '，' + L.best + '情景 ' + wan(p.best, true) + '。';
+      fresh = false;
       if (!silent && m.onPick) m.onPick(p, !!byHand);
     }
     
@@ -460,10 +490,20 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
       m = mm; L = m.labels || SHORT; plans = m.plans || []; n = plans.length; now = plans.find(p => p.ref) || null; unit = m.unit || '方案'; P = m.probs || {};
       lo = Math.max(1, ...plans.map(p => Math.max(0, -p.worst))); hi = Math.max(1, ...plans.map(p => Math.max(0, p.best))); W = lo + hi; z = lo / W * 100;
       at = Math.max(0, plans.findIndex(p => p.id === m.start));
-      if (r && n > 1 && Number(r.max) === n - 1 && el.contains(r)) el.querySelector('.k-stops').innerHTML = stops();
+      const ks = [], lab = {}; for (const p of [now].concat(plans)) for (const x of (p && p.alloc) || []) if (ALLOC_COLOR[x.key] && !ks.includes(x.key)) { ks.push(x.key); lab[x.key] = x.label; }
+      ks.sort((a, b) => ALLOC_ORDER.indexOf(a) - ALLOC_ORDER.indexOf(b)); 
+
+      const sh = n + '|' + ks.join(',');
+      if (r && sh === shape && el.contains(r)) el.querySelector('.k-stops').innerHTML = stops();
+      else if (res && n < 2 && sh === shape && el.contains(res)) {   }
       else {
-        el.innerHTML = (n > 1 ? '<input type="range" min="0" max="' + (n - 1) + '" step="1" value="' + at + '" aria-label="拖动比较各' + unit + '"><div class="k-stops" role="radiogroup" aria-label="选择' + unit + '" style="grid-template-columns:' + (n > 2 ? '1fr repeat(' + (n - 2) + ',2fr) 1fr' : '1fr 1fr') + '">' + stops() + '</div>' : '') + '<div class="k-res" aria-live="polite"></div>';
-        r = el.querySelector('input'); res = el.querySelector('.k-res');
+        keys = ks; shape = sh; fresh = true; const ends = m.ends || ['较低风险', '较高风险'];
+        el.innerHTML = (n > 1 ? '<div class="k-ends" aria-hidden="true"><span>' + esc(ends[0]) + '</span><span>' + esc(ends[1]) + '</span></div><input type="range" min="0" max="' + (n - 1) + '" step="1" value="' + at + '" aria-label="拖动选择愿意承受的风险水平"><div class="k-stops" role="radiogroup" aria-label="选择' + unit + '" style="grid-template-columns:' + (n > 2 ? '1fr repeat(' + (n - 2) + ',2fr) 1fr' : '1fr 1fr') + '">' + stops() + '</div>' : '') +
+          '<div class="k-res"><p class="h"></p><div class="k-vs"></div>' + span('was') + span('cur') + '<div class="k-axis" aria-hidden="true"><span>' + L.worst + '情景</span><span>' + L.best + '情景</span></div>' +
+          '<div class="k-lead"><span></span><b><i></i><small></small></b></div><ul class="k-two"><li class="worst"><span></span><b><i></i><small></small></b></li><li class="best"><span></span><b><i></i><small></small></b></li></ul>' +
+          '<div class="k-al" hidden><p class="k-alh"></p><div class="k-alb" aria-hidden="true">' + keys.map(k => '<i data-k="' + k + '" style="background:' + ALLOC_COLOR[k] + ';width:0"></i>').join('') + '</div><ul class="k-all">' + keys.map(k => '<li data-k="' + k + '"><i style="background:' + ALLOC_COLOR[k] + '"></i><span>' + esc(lab[k]) + '</span><b></b><small></small></li>').join('') + '</ul></div>' +
+          '<ul class="w"></ul><p class="k-lim"></p><p class="k-same"></p></div><p class="k-sr" aria-live="polite"></p>';
+        r = el.querySelector('input'); res = el.querySelector('.k-res'); sr = el.querySelector('.k-sr');
         if (r) r.addEventListener('input', () => { at = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); show(false, true); });
       }
       show(true);
@@ -476,40 +516,92 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
   
 
+  const THUMB = 34; 
+
   function roadmap(el, m) {
     style(el.ownerDocument);
     const L = m.labels || SHORT;
-    const ev = m.events || [], T = [1, 0, -1], n0 = ev.length; let pick = ev.map(() => null);
-    const likely = IDS.reduce((a, id) => ((m.scen[id].prob || 0) > (m.scen[a].prob || 0) + 1e-9 ? id : a), 'base');
-    el.innerHTML = '<div class="k-compass"><div class="k-cz"><i class="f"></i><i class="c"></i><b class="nd"></b></div><div class="k-czl"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><p class="k-csub"></p></div>' +
-      '<ol class="k-road">' + ev.map((e, i) => '<li data-i="' + (i + 1) + '">' + (e.when ? '<span class="d">' + esc(e.when) + '</span>' : '') + '<p class="q">' + esc(e.title) + '</p><div class="k-opt" role="radiogroup" aria-label="' + esc(e.title) + '的结果">' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div></li>').join('') + '</ol>' +
-      '<button type="button" class="ghost" data-k="reset">重新选择</button>';
-    const cz = el.querySelector('.k-cz'), ends = el.querySelectorAll('.k-czl span'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road');
-    function show(silent) {
-      const done = pick.filter(v => v !== null), n = done.length, t = n0 ? done.reduce((a, b) => a + b, 0) / n0 : 0; 
+    const ev = m.events || [], T = [1, 0, -1], n0 = ev.length; let pick = ev.map(() => 0), past = 0; 
 
-      const est = v => (t < 0 ? v.base + (v.worst - v.base) * -t : v.base + (v.best - v.base) * t);
-      const of = k => est({ worst: m.scen.worst[k], base: m.scen.base[k], best: m.scen.best[k] });
-      const side = t < 0 ? 'worst' : 'best', a = Math.abs(t), end = a > 1 - 1e-9 ? side : null, x = 50 + t * 48;
-      cz.style.setProperty('--x', x.toFixed(1) + '%'); cz.style.setProperty('--l', Math.min(50, x).toFixed(1) + '%'); cz.style.setProperty('--w', Math.abs(x - 50).toFixed(1) + '%'); cz.style.setProperty('--c', 'var(--' + (t < 0 ? 'red' : 'up') + ')');
-      ['worst', 'base', 'best'].forEach((id, i) => { ends[i].textContent = L[id] + ' ' + pct(m.scen[id].ret, true); });
-      [...road.children].forEach((li, i) => li.classList.toggle('done', pick[i] !== null));
+    el.innerHTML = '<div class="k-compass"><div class="k-rv"><span>假设的一季回报<small></small></span><b></b><em></em></div>' +
+      (n0 ? '<div class="k-rw"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，下面各事件的结果会相应更改"></div>' : '') +
+      '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cband" hidden></p><p class="k-cnote" hidden></p><p class="k-cmsg" aria-live="polite"></p><p class="k-csub"></p></div>' +
+      '<p class="k-rhint">拖动上面的回报，下面会显示其中一个会得出该估算的事件组合；也可以直接点击，更改个别事件的结果。</p>' +
+      '<ol class="k-road">' + ev.map((e, i) => '<li data-i="' + (i + 1) + '">' + (e.when ? '<span class="d">' + esc(e.when) + '</span>' : '') + '<p class="q">' + esc(e.title) + '</p><div class="k-opt" role="radiogroup" aria-label="' + esc(e.title) + '的结果">' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div></li>').join('') + '</ol>' +
+      '<button type="button" class="ghost" data-k="reset">回到' + L.base + '情景</button>';
+    const rv = el.querySelector('.k-rv'), rw = el.querySelector('.k-rw'), r = el.querySelector('.k-ret'), ends = el.querySelectorAll('.k-czl span'), band = el.querySelector('.k-cband'), note = el.querySelector('.k-cnote'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road');
+    const sum = () => pick.reduce((a, b) => a + b, 0);
+    const lead = () => (m.lead && m.lead()) || { name: '', worst: m.scen.worst, base: m.scen.base, best: m.scen.best };
+    const grade = (v, t) => (t < 0 ? v.base + (v.worst - v.base) * -t : v.base + (v.best - v.base) * t);
+    const retAt = (ld, k) => grade({ worst: ld.worst.ret || 0, base: ld.base.ret || 0, best: ld.best.ret || 0 }, n0 ? k / n0 : 0);
+     
+    function scale(ld) {
+      const x = (m.range && m.range()) || {}, mine = [ld.worst.ret || 0, ld.base.ret || 0, ld.best.ret || 0], a = Math.min(...mine), b = Math.max(...mine), fin = v => typeof v === 'number' && isFinite(v);
+      return { lo: fin(x.lo) ? Math.min(a, x.lo) : a, hi: fin(x.hi) ? Math.max(b, x.hi) : b, a, b, all: x.all || '各方案', others: (x.others || []).filter(o => o && o.name && fin(o.lo) && fin(o.hi)) };
+    }
+     
+    function toSum(k) {
+      for (let s = sum(), i; s > k; s--) { i = pick.lastIndexOf(1); if (i < 0) i = pick.indexOf(0); if (i < 0) break; pick[i] -= 1; }
+      for (let s = sum(), i; s < k; s++) { i = pick.lastIndexOf(-1); if (i < 0) i = pick.indexOf(0); if (i < 0) break; pick[i] += 1; }
+    }
+    function show(silent) {
+      const ld = lead(), s = sum(), t = n0 ? s / n0 : 0, est = v => grade(v, t);
+      const of = k => est({ worst: ld.worst[k] || 0, base: ld.base[k] || 0, best: ld.best[k] || 0 });
+      const side = t < 0 ? 'worst' : 'best', a = Math.abs(t), end = a > 1 - 1e-9 ? side : null, mid = a < 1 - 1e-9 && a > 1e-9;
       const about = v => (Math.abs(v) < 5000 ? '变动不足1万' : '约 ' + wan(v, true)); 
 
-      const fig = '组合' + about(of('pnl')) + '（' + pct(of('ret'), true) + '）。', chance = id => L[id] + '情景（机会 ' + pct(m.scen[id].prob) + '）：', mid = a < 1 - 1e-9 && n > 0;
-      msg.textContent = n === 0 ? '请为每个事件假设一个结果，查看组合大致落在哪个位置。模型认为较可能的是' + L[likely] + '情景（机会 ' + pct(m.scen[likely].prob) + '）。'
-        : end ? '各事件均取' + L[end] + '结果，相当于' + chance(end) + fig
-          : a < 1e-9 ? (done.every(v => v === 0) ? (n === n0 ? '各事件均取' + L.base + '结果，相当于' + chance('base') : '目前相当于' + L.base + '情景：') : '所选结果有利与不利各半，按等权估算接近' + L.base + '情景：估算') + fig
-            : '介乎' + L.base + '与' + L[side] + '情景之间' + (a < 0.5 - 1e-9 ? '，较接近' + L.base : a > 0.5 + 1e-9 ? '，较接近' + L[side] : '') + '：估算' + fig;
+      const ret = of('ret'), pnl = of('pnl'), S = scale(ld), W = S.hi - S.lo, wide = S.others.length > 0;
+      rv.className = 'k-rv' + (Math.round(ret * 100) < 0 ? ' neg' : Math.round(ret * 100) > 0 ? ' pos' : ''); rv.querySelector('small').textContent = ld.name || ''; rv.querySelector('b').textContent = pct(ret, true); rv.querySelector('em').textContent = about(pnl);
+      if (r) {
+        rw.hidden = !(W > 1e-6); 
+
+        if (!rw.hidden) {
+          const at = v => 'calc(' + (THUMB / 2) + 'px + (100% - ' + THUMB + 'px) * ' + Math.max(0, Math.min(1, (v - S.lo) / W)).toFixed(4) + ')', base = ld.base.ret || 0;
+          r.min = String(S.lo); r.max = String(S.hi); r.value = String(ret);
+          for (const [k, v] of [['--p0', S.a - S.lo > 1e-9 ? at(S.a) : '0%'], ['--p1', S.hi - S.b > 1e-9 ? at(S.b) : '100%'], 
+
+             ['--a', at(Math.min(base, ret))], ['--b', at(Math.max(base, ret))], ['--c', 'var(--' + (t < 0 ? 'red' : 'up') + ')']]) r.style.setProperty(k, v);
+          rw.style.setProperty('--m', at(base)); r.setAttribute('aria-valuetext', (ld.name ? ld.name + '：' : '') + pct(ret, true) + '，' + about(pnl));
+        }
+      }
       
 
-      sub.textContent = n === 0 ? '' : (n < n0 ? '已选 ' + n + '/' + n0 + ' 项，其余暂按' + L.base + '结果计算。' : '') + (mid && done.some(v => v !== 0) ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '');
-      if (!silent && m.onChange) m.onChange(n ? t : null, pick.slice());
+      ends[0].textContent = (wide ? '最低 ' : L.worst + ' ') + pct(S.lo, true); ends[1].textContent = wide ? S.all + '的回报范围' : L.base + ' ' + pct(ld.base.ret || 0, true); ends[2].textContent = (wide ? '最高 ' : L.best + ' ') + pct(S.hi, true);
+      for (const x of ends) x.hidden = !!(r && rw.hidden);
+      const narrow = wide && (S.a - S.lo > 0.005 || S.hi - S.b > 0.005);
+      band.textContent = narrow ? '拉杆上较粗的一段是' + ld.name + '的范围：' + pct(S.a, true) + ' 至 ' + pct(S.b, true) + '。' : '';
+      
+
+      const far = past < 0 ? S.others.filter(o => o.lo < S.a - 0.005) : past > 0 ? S.others.filter(o => o.hi > S.b + 0.005) : [];
+      note.hidden = !far.length; band.hidden = !narrow || far.length > 0; 
+
+      note.textContent = far.length ? ld.name + '在各事件均取' + L[past < 0 ? 'worst' : 'best'] + '结果时约 ' + pct(past < 0 ? S.a : S.b, true) + '；更' + (past < 0 ? '低' : '高') + '的回报只会在' + far.map(o => o.name).join('、') + '出现。' : '';
+      for (const b of road.querySelectorAll('button[role=radio]')) b.setAttribute('aria-checked', String(pick[Number(b.dataset.i)] === Number(b.dataset.t)));
+      const chance = id => L[id] + '情景（机会 ' + pct(m.scen[id].prob) + '）。';
+      msg.textContent = end ? '各事件均取' + L[end] + '结果，相当于' + chance(end)
+        : a < 1e-9 ? (pick.every(v => v === 0) ? '各事件均取' + L.base + '结果，相当于' + chance('base') : '所选结果有利与不利各半，按等权估算接近' + L.base + '情景。')
+          : '介乎' + L.base + '与' + L[side] + '情景之间' + (a < 0.5 - 1e-9 ? '，较接近' + L.base : a > 0.5 + 1e-9 ? '，较接近' + L[side] : '') + '；数字按比例估算。';
+      
+
+      sub.textContent = (mid ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '');
+      if (!silent && m.onChange) m.onChange(t, pick.slice());
     }
-    radios(road, 'button[role=radio]', b => { pick[Number(b.dataset.i)] = Number(b.dataset.t); show(); });
-    on(el.querySelector('[data-k="reset"]'), 'click', 'reset', () => { pick = ev.map(() => null); for (const b of road.querySelectorAll('button')) b.setAttribute('aria-checked', 'false'); show(); });
+     
+    function toReturn(x) {
+      const ld = lead(), S = scale(ld), slack = (S.hi - S.lo) * 0.02; let k0 = 0, d0 = Infinity;
+      for (let k = -n0; k <= n0; k++) { const d = Math.abs(retAt(ld, k) - x); if (d < d0 - 1e-12) { d0 = d; k0 = k; } }
+      past = x < S.a - slack ? -1 : x > S.b + slack ? 1 : 0; toSum(k0);
+    }
+    radios(road, 'button[role=radio]', b => { pick[Number(b.dataset.i)] = Number(b.dataset.t); past = 0; show(); });
+    if (r) {
+      on(r, 'input', 'ret', () => { toReturn(Number(r.value)); show(); });
+      
+
+      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); past = 0; toSum(Math.max(-n0, Math.min(n0, k))); show(); });
+    }
+    on(el.querySelector('[data-k="reset"]'), 'click', 'reset', () => { pick = ev.map(() => 0); past = 0; show(); });
     show(true);
-    return { refresh: () => show(true) };
+    return { refresh: () => { past = 0; show(true); }, picks: () => pick.slice() };
   }
 
   
@@ -706,6 +798,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     if (wide(n) > 28) { let out = '', w = 0; for (const c of n) { w += c.charCodeAt(0) > 0x2e7f ? 2 : 1; if (w > 26) break; out += c; } n = out.trim() + '…'; }
     return S(n);
   }
+   
+  const ALLOC_KEYS = ['eq', 'st', 'mx', 'gd', 'ot', 'hy', 'ig', 'cash'];
+  const ALLOC_SHOW = [['eq', '股票', ['eq']], ['ot', '结构性产品及其他', ['st', 'mx', 'ot']], ['bd', '债券', ['ig', 'hy']], ['gd', '黄金', ['gd']], ['ca', '现金类', ['cash']]];
   function payload(r, pack) {
     if (!core || !a4) throw new Error('payload needs the engine');
     const book = a4.build(r, pack, { traditional: true }), F = book.facts, sc = Object.fromEntries(r.scenarios.map(v => [v.id, v])), P = Object.fromEntries(pack.scenarios.map(v => [v.id, v]));
@@ -728,7 +823,10 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
         const ref = n => { const i = top.findIndex(t => t.h.name === n); return i >= 0 ? i : shortName({ name: n }); };
         flow = [ss.slice(0, 2).map(v => ref(v.name)), ss.length, k2(ss.reduce((t, v) => t + v.sold, 0)), k2(f.cashUsed), bs.slice(0, 2).map(v => S(String(v.ticker || v.short || '').replace(/\s+(US|HK)$/, ''))), bs.length, k2(bs.reduce((t, v) => t + v.amount, 0)), k2(f.repay)];
       }
-      return [code, ...BMW.map(id => k2(x.S[id])), flow];
+      
+
+      const ab = a4.allocBuckets ? a4.allocBuckets(F, x.ref || asNow ? null : f) : null, tot = ab ? ab.ta : 0;
+      return [code, ...BMW.map(id => k2(x.S[id])), flow, tot > 0 ? ALLOC_KEYS.map(k => Math.max(0, Math.round((ab.aft[k] || 0) / tot * 1000))) : 0];
     });
     const notes = ((r.fcn && r.fcn.rows) || []).filter(x => x.note && x.note.maturityDate && x.outcomes && x.outcomes.base).sort((p, q) => String(p.note.maturityDate).localeCompare(String(q.note.maturityDate)));
     const fcn = notes.slice(0, MAX_FCN).map(x => {
@@ -747,7 +845,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
     const cov = book.pages.find(p => p.key === 'cover'), FD = cov && cov.data && cov.data.finding, d = FD && FD.data;
     const fd = !d ? 0 : d.k === 'f' ? ['f', String(d.date), k2(d.amount), Math.round(d.share * 100)] : d.k === 'c' ? ['c', S(d.name), Math.round(d.share * 100), d.q, KINDS.indexOf(d.kind) < 0 ? 5 : KINDS.indexOf(d.kind)]
-      : d.k === 'r' ? ['r', d.q] : d.k === 's' ? ['s', d.n, k2(d.sum), d.n === 1 ? S(d.name) : 0, d.q] : d.k === 'g' ? ['g'] : 0;
+      : d.k === 'r' ? ['r', d.q] : d.k === 's' ? ['s', d.n, k2(d.sum), d.n === 1 ? S(d.name) : 0, d.q] : d.k === 'g' ? ['g'] : d.k === 'q' ? ['q', Math.round(d.share * 100), d.cats] : 0;
     return [1, String(pack.packId || ''), String(r.snapshotDate || ''), [k2(F.total), k2(den), k2(F.cash), k2(F.loan)], BMW.map(id => Math.round((sc[id].probability || 0) * 1000)), BMW.map(id => k2(sc[id].pnl)), rows,
       LM ? [LM.pref, Math.round(LM.limit * 1000)] : 0, plans, fcn.length ? fcn : 0, notes.length > MAX_FCN ? notes.length - MAX_FCN : 0, [then('worst'), then('best')], fd];
   }
@@ -801,7 +899,11 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     const lim = Array.isArray(p[7]) ? { pref: int(p[7][0], 1, 5), pct: num(p[7][1], 0, 1000) / 1000 } : null;
     const few = (a, n) => a.slice(0, 2).join('、') + (n > 2 ? ' 等 ' + n + ' 项' : '');
     const seen = new Set(), plans = arr(p[8], 5).map(x => {
-      const a = arr(x, 5), code = own(PLAN_ZH, a[0]) ? a[0] : null, v = tri(a.slice(1)), f = a[4], lines = [];
+      const a = arr(x, 6), code = own(PLAN_ZH, a[0]) ? a[0] : null, v = tri(a.slice(1)), f = a[4], lines = [];
+      
+
+      const raw = Array.isArray(a[5]) && a[5].length === ALLOC_KEYS.length ? a[5].map(t => num(t, 0, 1000) / 1000) : null, sum = raw ? raw.reduce((t, y) => t + y, 0) : 0;
+      const alloc = raw && sum > 0.98 && sum < 1.02 ? ALLOC_SHOW.map(([key, label, from]) => ({ key, label, share: from.reduce((t, k) => t + raw[ALLOC_KEYS.indexOf(k)], 0) / sum, parts: from.filter(k => raw[ALLOC_KEYS.indexOf(k)] > 0) })).filter(y => y.share > 0) : null;
       if (!code || seen.has(code)) return null; seen.add(code); 
 
       if (code === 'n') lines.push('维持现有持仓');
@@ -812,8 +914,13 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
         if (buys.length) lines.push('转投 ' + few(buys, num(f[5], 0, 999)) + '，合共 ' + hk(num(f[6], 0) * 100));
         if (num(f[7]) > 0) lines.push('偿还孖展借款 ' + hk(num(f[7]) * 100));
       }
-      return Object.assign({ id: PLAN_ID[code], code, label: PLAN_ZH[code], ref: code === 'n', ret: den > 0 ? v.worst / den : 0, lines }, v);
+      return Object.assign({ id: PLAN_ID[code], code, label: PLAN_ZH[code], ref: code === 'n', ret: den > 0 ? v.worst / den : 0, lines, alloc }, v);
     }).filter(Boolean);
+    
+
+    const op = ['st', 'mx', 'ot'].filter(k => plans.some(x => (x.alloc || []).some(y => y.key === 'ot' && y.parts.includes(k)))), ON = { st: '结构性产品', mx: '平衡基金', ot: '其他' };
+    const otName = op.length === 1 ? ON[op[0]] : op.length === 2 && !op.includes('ot') ? '结构性产品及平衡基金' : op.length ? ON[op[0]] + '及其他' : '';
+    for (const x of plans) if (x.alloc) x.alloc = x.alloc.map(y => ({ key: y.key, label: y.key === 'ot' ? otName : y.label, share: y.share }));
     const now = plans.find(x => x.ref) || null, same = x => now && !x.ref && BMW.every(id => Math.abs(x[id] - now[id]) < 1500);
     const fcn = arr(p[9], MAX_FCN).map(x => {
       const a = arr(x, 13), und = arr(a[0], 4).map(s => name(s, 24)).filter(Boolean), lv = arr(a[10], 3).map(v => num(v, 0, 400) / 100), pd = Array.isArray(a[11]) ? arr(a[11], 3).map(v => num(v, 0, 100) / 100) : null, ccy = typeof a[6] === 'string' && /^[A-Z]{3}$/.test(a[6]) ? a[6] : 'HKD', strike = num(a[1], 100, 2000) / 1000, ko = num(a[2], 0, 3000) / 1000;
@@ -843,6 +950,10 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     if (k === 's') { const n = int(a[1], 1, 3), one = name(a[3]), sum = amtS(num(a[2]) * 100); if (n === 1 && !one) return null;
       return { head: '最差情景下，' + (n > 1 ? '损失最大的' + CN[n] + '项持仓合共' + sum : ins(one) + '预计损失' + sum), q: Q(['如果调整这些持仓，能减少多少潜在损失，又可能放弃多少收益？', '哪些市场变化出现时，需要重新检视组合？'], a[4]) }; }
     if (k === 'g') return { head: '三个情景下，您的组合预计均录得收益', q: '收益主要来自哪些持仓？市况转变时应如何应对？' };
+    
+
+    if (k === 'q') { const c = int(a[2], 0, 7), n = [c & 1 ? '高流通指数成份股' : '', c & 2 ? '指数ETF' : '', c & 4 ? '低风险产品' : ''].filter(Boolean); if (!n.length) return null;
+      return { head: (n.length > 2 ? n.slice(0, -1).join('、') + '及' + n[n.length - 1] : n.join('及')) + '占您账户总资产约 ' + int(a[1], 0, 100) + '%', q: '面对短期波动，是否仍按长期目标持有这些持仓？' }; }
     return null;
   }
   const quarterZh = id => { const m = /^(\d{4})Q([1-4])/.exec(String(id || '')); return m ? m[1] + '年第' + '一二三四'[m[2] - 1] + '季' : ''; };
@@ -898,6 +1009,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
     
 
+    
+
     const probs = Object.fromEntries(IDS.map(id => [id, m.scen[id].prob]));
     for (const x of m.plans) {
       if (!m.lim) x.note = null;
@@ -905,10 +1018,11 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
         x.note = x.worst >= 0 ? { ok: true, text: '最差情景下组合未见下跌。' } : { ok, text: '最差情景' + (ok ? '在' + lim + '之内。' : (Math.round(-x.ret * 100) <= Math.round(m.lim.pct * 100) ? '略' : '') + '高于' + lim + '。') }; }
     }
-    $('pTitle').textContent = K.planTitle(m.plans);
-    const slider = K.planSlider($('pBox'), { labels: SHORT, probs, den: m.den, plans: m.plans, sameAs: m.sameAs, start: m.now ? m.now.id : null, nowTag: '现时',
+    const byRisk = m.plans.slice().reverse().sort((a, b) => b.worst - a.worst || a.best - b.best);
+    $('pTitle').textContent = K.planTitle(byRisk);
+    const slider = K.planSlider($('pBox'), { labels: SHORT, probs, den: m.den, plans: byRisk, sameAs: m.sameAs, start: m.now ? m.now.id : null, nowTag: '现时',
       onPick: (plan, byHand) => { if (byHand && plan) { state.plan = plan; todo.set('plan', m.plans.indexOf(plan)); road && road.refresh(); sum(); } } });
-    $('pFine').textContent = '各方案均由现有组合直接计算，数字为一季的模型估算，并非实际损失或收益的上限；未计交易成本及税费。' + (m.lim ? '参考跌幅上限按产品风险偏好 ' + m.lim.pref + ' 级设定，仅供比较。' : '') + '在此选择的方案只供与客户经理讨论，不改变您的风险评估结果。';
+    $('pFine').textContent = (byRisk.length > 1 ? '拉杆的每一格是模型按现有组合计算的一个方案，按最差情景的损失由小至大排列，并非任意比例。' : '') + '数字为一季的模型估算，并非实际损失或收益的上限；未计交易成本及税费。' + (byRisk.some(x => x.alloc) ? '仓位分配按含现金的总资产计算。' : '') + (m.lim ? '参考跌幅上限按产品风险偏好 ' + m.lim.pref + ' 级设定，仅供比较。' : '') + '在此选择的方案只供与客户经理讨论，不改变您的风险评估结果。';
 
     
 
@@ -917,9 +1031,17 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     if (ev.length) {
       
 
-      road = K.roadmap($('rBox'), { labels: SHORT, events: ev, scen: m.scen, tail: (est, t, about) => {
-        const pl = state.plan ? (state.plan.ref ? null : state.plan) : t < 0 ? fix : null; if (!pl) return '';
-        return (state.plan === pl ? '如采用「' + pl.label + '」方案，' : '「' + pl.label + '」方案在') + '相同假设下' + about(est({ worst: pl.worst, base: pl.base, best: pl.best })) + '。'; } });
+      const planInView = () => (state.plan && !state.plan.ref && m.den > 0 ? state.plan : null), nameOf = x => (x.ref ? x.label : '「' + x.label + '」方案');
+      const span = x => (x.ref || !(m.den > 0) ? IDS.map(id => m.scen[id].ret) : IDS.map(id => x[id] / m.den)), nowScen = { name: m.now ? m.now.label : '现有组合', worst: m.scen.worst, base: m.scen.base, best: m.scen.best };
+      road = K.roadmap($('rBox'), { labels: SHORT, events: ev, scen: m.scen,
+        lead: () => { const p = planInView(); return p ? Object.assign({ name: nameOf(p) }, Object.fromEntries(IDS.map(id => [id, { ret: p[id] / m.den, pnl: p[id] }]))) : nowScen; },
+        range: () => { const p = planInView() || m.now, rows = (m.den > 0 ? m.plans : m.plans.filter(x => x.ref)).map(x => ({ x, name: nameOf(x), lo: Math.min(...span(x)), hi: Math.max(...span(x)) }));
+          return rows.length ? { lo: Math.min(...rows.map(y => y.lo)), hi: Math.max(...rows.map(y => y.hi)), all: '各方案', others: rows.filter(y => y.x !== p) } : null; },
+        
+
+        tail: (est, t, about) => {
+          if (planInView()) return nowScen.name + '在相同假设下' + about(est({ worst: m.scen.worst.pnl, base: m.scen.base.pnl, best: m.scen.best.pnl })) + '。';
+          const pl = !state.plan && t < 0 ? fix : null; return pl ? '「' + pl.label + '」方案在相同假设下' + about(est({ worst: pl.worst, base: pl.base, best: pl.best })) + '。' : ''; } });
     } else $('road').hidden = true;
 
     
