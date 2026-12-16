@@ -168,6 +168,15 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 .rules li.worst{border-left-color:var(--red)}
 .rules li b{color:var(--title)}
 section h2+.lead{margin-top:-6px}
+.adj{margin:14px 0 4px}
+.adj h3{margin:0 0 8px;font-size:16px;color:var(--title)}
+.adjt{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.35;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.adjt th,.adjt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+.adjt th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:600;width:44%}
+.adjt.b th:first-child{width:64%}
+.adjt thead th{font-size:12.5px;font-weight:600;color:var(--muted)}
+.adjt tr.tot th,.adjt tr.tot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
+html.loading #app>:not(#hero),html.loading .dock,html.loading .sum{display:none}
 html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(min-width:900px){html.meeting body{zoom:1.3}}
 
@@ -182,6 +191,7 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  <p id="sampleTag" class="sample" hidden>样本 · 合成客户资料</p>
  <h1>投资组合季度检视</h1>
  <div id="tiles" class="tiles"></div>
+ <p id="wait" class="hline" role="status" hidden>正在载入您的检视资料…</p>
  <p id="heroLine" class="hline"></p>
  <p id="packNote" class="pnote" hidden></p>
 </div></header>
@@ -199,6 +209,7 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  <p class="kick">方案取舍</p>
  <h2 id="pTitle"></h2>
  <div id="pBox"></div>
+ <div id="pAdj" class="adj" hidden></div>
  <p id="pFine" class="fine"></p>
 </section>
 <section id="road">
@@ -223,7 +234,7 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </section>
 <section id="legal" class="next">
  <p class="kick">重要声明</p>
- <p class="fine">本页按假设的市场情景估算组合未来一季的可能表现，属情景分析，并非预测、投资建议或回报保证；实际结果可能超出所列范围。情景说明按 <span id="dataDate"></span> 的市场数据编制。参考跌幅上限按产品风险偏好等级设定，仅供比较。除另有注明外，金额以港元列示，未计交易成本及税费。结构性产品涉及接货风险，最坏情况可能损失大部分本金。投资涉及风险，价格可升可跌，过往表现不代表将来表现。本页的资料只在本机显示及计算，不会自动传送至任何服务器；只有在您主动发送或分享时，您的选择才会离开本机。本页不会要求您付款、转账或提供密码及验证码。链接载有您的组合数字，请勿转发他人。如有疑问，欢迎联系您的客户经理。</p>
+ <p class="fine">本页按假设的市场情景估算组合未来一季的可能表现，属情景分析，并非预测、投资建议或回报保证；实际结果可能超出所列范围。情景说明按 <span id="dataDate"></span> 的市场数据编制。参考跌幅上限按产品风险偏好等级设定，仅供比较。除另有注明外，金额以港元列示，未计交易成本及税费。结构性产品涉及接货风险，最坏情况可能损失大部分本金。投资涉及风险，价格可升可跌，过往表现不代表将来表现。<span id="netNote">本页的资料只在本机显示及计算，不会自动传送至任何服务器；只有在您主动发送或分享时，您的选择才会离开本机。</span>本页不会要求您付款、转账或提供密码及验证码。链接载有您的组合数字，请勿转发他人。如有疑问，欢迎联系您的客户经理。</p>
 </section>
 </main>
 <nav id="dock" class="dock"><button type="button" class="b1" data-go="plans">查看方案</button><button type="button" id="share" class="b2">发送我的选择</button></nav>
@@ -877,9 +888,92 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
 
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./play-kit.js'), require('./zh-convert.js'), require('./scenario-core.js'), require('./a4-book.js'));
-  else root.GcrmReviewMobile = factory(root.GcrmPlayKit, root.GcrmZh, root.GcrmScenarioCore, root.GcrmA4Book);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (K, zh, core, a4) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(root);
+  else root.GcrmRelay = factory(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+  'use strict';
+  const subtle = () => { const c = root.crypto; if (!c || !c.subtle || !c.getRandomValues) throw new Error('crypto'); return c; };
+  function b64u(bytes) {
+    let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
+    return (typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64u(s) {
+    let t = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '=';
+    const bin = typeof atob === 'function' ? atob(t) : Buffer.from(t, 'base64').toString('binary'), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u;
+  }
+   
+  function origin(url) {
+    const t = String(url || '').trim().replace(/\/+$/, '');
+    return /^https:\/\/[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{2,5})?$/i.test(t) || /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d{2,5})?$/.test(t) ? t.toLowerCase() : '';
+  }
+  const ID = /^[A-Za-z0-9_-]{16,32}$/, KEY = /^[A-Za-z0-9_-]{43}$/;
+  const newId = () => b64u(subtle().getRandomValues(new Uint8Array(12)));
+  const aad = id => new TextEncoder().encode('gcrm-link-1|' + id);
+   
+  async function seal(bytes, id) {
+    const c = subtle(), raw = c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
+    const key = await c.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']);
+    const ct = new Uint8Array(await c.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(id) }, key, bytes));
+    const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
+    return { blob, key: b64u(raw) };
+  }
+   
+  async function open(blob, key, id) {
+    const c = subtle(), u = blob instanceof Uint8Array ? blob : new Uint8Array(blob); if (!KEY.test(key) || u.length < 28) throw new Error('sealed');
+    const k = await c.subtle.importKey('raw', unb64u(key), { name: 'AES-GCM' }, false, ['decrypt']);
+    return new Uint8Array(await c.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: aad(id) }, k, u.slice(12)));
+  }
+   
+  function parse(hash) { const m = /(?:^|[#&])s=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(String(hash || '')); return m ? { id: m[1], key: m[2] } : null; }
+  function ticket(hash) { const m = /(?:^|[#&])k=([A-Za-z0-9_-]{16,32})(?:&|$)/.exec(String(hash || '')); return m ? m[1] : null; }
+
+   
+  const MAX_ITEM = 65536;
+  async function capped(r, max) {
+    if (Number(r.headers && r.headers.get && r.headers.get('content-length') || 0) > max) return null;
+    if (!r.body || typeof r.body.getReader !== 'function') { const u = new Uint8Array(await r.arrayBuffer()); return u.length > max ? null : u; }
+    const reader = r.body.getReader(), parts = []; let size = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.byteLength; if (size > max) { try { await reader.cancel(); } catch (e) {   } return null; } parts.push(value); }
+    const out = new Uint8Array(size); let at = 0; for (const x of parts) { out.set(x, at); at += x.byteLength; } return out;
+  }
+   
+  async function call(base, path, opt = {}) {
+    const b = origin(base); if (!b || typeof root.fetch !== 'function') return { status: 0, ok: false, json: null, bytes: null };
+    const ctl = typeof root.AbortController === 'function' ? new root.AbortController() : null, timer = ctl ? setTimeout(() => ctl.abort(), opt.timeout || 10000) : null;
+    try {
+      const r = await root.fetch(b + path, { method: opt.method || 'GET', headers: opt.headers || {}, body: opt.body, mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined });
+      let json = null, bytes = null;
+      if (opt.bytes && r.status === 200) { bytes = await capped(r, MAX_ITEM); if (!bytes) return { status: 0, ok: false, json: null, bytes: null }; } else { try { json = await r.json(); } catch (e) { json = null; } }
+      return { status: r.status, ok: r.status >= 200 && r.status < 300, json, bytes };
+    } catch (e) { return { status: 0, ok: false, json: null, bytes: null }; } finally { if (timer) clearTimeout(timer); }
+  }
+  const auth = cfg => ({ authorization: 'Bearer ' + String(cfg.token || '') });
+   
+  const put = (cfg, id, blob, o = {}) => call(cfg.url, '/v1/s/' + id, { method: 'PUT', headers: Object.assign(auth(cfg), { 'content-type': 'application/octet-stream', 'x-kind': o.kind || 'r' }, o.alias ? { 'x-alias': encodeURIComponent(o.alias) } : {}), body: blob || undefined, timeout: 15000 });
+  const del = (cfg, id) => call(cfg.url, '/v1/s/' + id, { method: 'DELETE', headers: auth(cfg) });
+  const ping = cfg => call(cfg.url, '/v1/admin/ping', { headers: auth(cfg) });
+  const list = cfg => call(cfg.url, '/v1/admin/list', { headers: auth(cfg) });
+  const telegram = (cfg, body) => call(cfg.url, '/v1/admin/telegram', { method: 'POST', headers: Object.assign(auth(cfg), { 'content-type': 'application/json' }), body: JSON.stringify(body), timeout: 20000 });
+   
+  const get = (base, id) => call(base, '/v1/s/' + id, { bytes: true, timeout: 12000 });
+  const notify = (base, id, body) => call(base, '/v1/n/' + id, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), timeout: 8000 });
+  
+
+  function newToken() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = subtle().getRandomValues(new Uint8Array(25)); let t = ''; for (let i = 0; i < 25; i++) t += (i && i % 5 === 0 ? '-' : '') + A[r[i] & 31]; return t; }
+  const newCode = () => { const r = subtle().getRandomValues(new Uint32Array(1))[0]; return String(10000000 + (r % 90000000)); }; 
+
+
+  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, put, del, ping, list, telegram, get, notify, newToken, newCode };
+});
+
+;
+
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./play-kit.js'), require('./zh-convert.js'), require('./scenario-core.js'), require('./a4-book.js'), require('./relay-client.js'));
+  else root.GcrmReviewMobile = factory(root.GcrmPlayKit, root.GcrmZh, root.GcrmScenarioCore, root.GcrmA4Book, root.GcrmRelay);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (K, zh, core, a4, R) {
   'use strict';
   const { esc, wan, pct, IDS } = K, BMW = ['best', 'base', 'worst'];
   const SHORT = { worst: '最差', base: '中性', best: '最佳' }; 
@@ -983,7 +1077,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
    
   const ALLOC_KEYS = ['eq', 'st', 'mx', 'gd', 'ot', 'hy', 'ig', 'cash'];
   const ALLOC_SHOW = [['eq', '股票', ['eq']], ['ot', '结构性产品及其他', ['st', 'mx', 'ot']], ['bd', '债券', ['ig', 'hy']], ['gd', '黄金', ['gd']], ['ca', '现金类', ['cash']]];
-  function payload(r, pack) {
+  const MAX_SELLS = 40, MAX_BUYS = 20;
+  function payload(r, pack, opts = {}) {
     if (!core || !a4) throw new Error('payload needs the engine');
     const book = a4.build(r, pack, { traditional: true }), F = book.facts, sc = Object.fromEntries(r.scenarios.map(v => [v.id, v])), P = Object.fromEntries(pack.scenarios.map(v => [v.id, v]));
     const den = sc.worst.ret ? sc.worst.pnl / sc.worst.ret : r.equityBase;
@@ -994,17 +1089,21 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     if (rest.length) rows.push([1, rest.length, ...BMW.map((id, i) => k2(rest.reduce((t, x) => t + x.v[i], 0)))]);
     const carry = BMW.map((id, i) => sc[id].pnl - hs.reduce((t, x) => t + x.v[i], 0));
     if (carry.some(v => Math.abs(v) >= 5000)) rows.push([F.loan > 0 ? 2 : 3, k2(F.loan > 0 ? F.loan : F.cash), ...carry.map(k2)]);
-    const LM = F.limit || null;
+    const LM = F.limit || null, full = [];
     const plans = (F.rows || []).map(x => {
       const code = PLAN_CODE[x.id] || 'h', f = F.flows && F.flows[x.id];
-      let flow = 0; const asNow = F.now && BMW.every(id => Math.abs(x.S[id] - F.now.S[id]) < 1); 
+      let flow = 0, list = 0; const asNow = F.now && BMW.every(id => Math.abs(x.S[id] - F.now.S[id]) < 1); 
 
       if (asNow) flow = 0;
       else if (!x.ref && f && (f.sells.length || f.buys.length || f.repay > 0 || f.cashUsed > 0)) {
         const ss = f.sells.slice().sort((p, q) => q.sold - p.sold), bs = f.buys.slice().sort((p, q) => q.amount - p.amount);
         const ref = n => { const i = top.findIndex(t => t.h.name === n); return i >= 0 ? i : shortName({ name: n }); };
         flow = [ss.slice(0, 2).map(v => ref(v.name)), ss.length, k2(ss.reduce((t, v) => t + v.sold, 0)), k2(f.cashUsed), bs.slice(0, 2).map(v => S(String(v.ticker || v.short || '').replace(/\s+(US|HK)$/, ''))), bs.length, k2(bs.reduce((t, v) => t + v.amount, 0)), k2(f.repay)];
+        
+
+        list = [ss.slice(0, MAX_SELLS).map(v => [ref(v.name), k2(v.before), k2(v.sold)]), bs.slice(0, MAX_BUYS).map(v => [S([String(v.ticker || '').replace(/\s+(US|HK)$/, ''), v.short || v.name || ''].filter((t, i, a) => t && a.indexOf(t) === i).join(' ')), k2(v.amount)])];
       }
+      full.push(list);
       
 
       const ab = a4.allocBuckets ? a4.allocBuckets(F, x.ref || asNow ? null : f) : null, tot = ab ? ab.ta : 0;
@@ -1029,7 +1128,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     const fd = !d ? 0 : d.k === 'f' ? ['f', String(d.date), k2(d.amount), Math.round(d.share * 100)] : d.k === 'c' ? ['c', S(d.name), Math.round(d.share * 100), d.q, KINDS.indexOf(d.kind) < 0 ? 5 : KINDS.indexOf(d.kind)]
       : d.k === 'r' ? ['r', d.q] : d.k === 's' ? ['s', d.n, k2(d.sum), d.n === 1 ? S(d.name) : 0, d.q] : d.k === 'g' ? ['g'] : d.k === 'q' ? ['q', Math.round(d.share * 100), d.cats] : 0;
     return [1, String(pack.packId || ''), String(r.snapshotDate || ''), [k2(F.total), k2(den), k2(F.cash), k2(F.loan)], BMW.map(id => Math.round((sc[id].probability || 0) * 1000)), BMW.map(id => k2(sc[id].pnl)), rows,
-      LM ? [LM.pref, Math.round(LM.limit * 1000)] : 0, plans, fcn.length ? fcn : 0, notes.length > MAX_FCN ? notes.length - MAX_FCN : 0, [then('worst'), then('best')], fd];
+      LM ? [LM.pref, Math.round(LM.limit * 1000)] : 0, plans, fcn.length ? fcn : 0, notes.length > MAX_FCN ? notes.length - MAX_FCN : 0, [then('worst'), then('best')], fd].concat(opts.full && full.some(Boolean) ? [full] : []);
   }
   
 
@@ -1044,6 +1143,26 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
 
   function quarterOf(pack) { const m = /^(\d{4})-(\d{2})/.exec(String(pack && pack.horizon && pack.horizon.start || '')); return m ? m[1] + 'Q' + (Math.floor((Number(m[2]) - 1) / 3) + 1) : String(pack && pack.packId || '').slice(0, 6); }
   async function clientLink(r, pack, opts = {}) { return (opts.base || BASE) + quarterOf(pack) + '/review/#' + await encode(payload(r, pack)); }
+
+  
+
+  const MAX_ITEM = 65536;
+  async function packItem(p) { const u = new TextEncoder().encode(JSON.stringify(p)), z = await deflate(u), body = z || u, out = new Uint8Array(body.length + 1); out[0] = z ? 1 : 0; out.set(body, 1); return out; }
+  function unpackItem(u8) {
+    let j; try { if (!u8 || u8.length < 2 || u8.length > MAX_ITEM || u8[0] > 1) throw new Error('form'); const body = u8.subarray(1); j = new TextDecoder('utf-8', { fatal: true }).decode(u8[0] === 1 ? inflate(body, MAX_ITEM) : body); } catch (e) { throw new Error(BAD); }
+    let p; try { p = JSON.parse(j); } catch (e) { throw new Error(BAD); }
+    if (!Array.isArray(p) || p[0] !== 1) throw new Error('链接版本不支持，请向客户经理索取新的链接。');
+    return p;
+  }
+  
+
+  async function shortLink(r, pack, cfg, opts = {}) {
+    if (!R) throw new Error('unsupported');
+    let id, sealed; try { id = R.newId(); sealed = await R.seal(await packItem(payload(r, pack, { full: true })), id); } catch (e) { throw new Error(e && e.message === 'crypto' ? 'crypto' : 'build'); }
+    const res = await R.put(cfg, id, sealed.blob, { kind: 'r', alias: opts.alias || '' });
+    if (!res.ok) throw new Error(res.status === 0 ? 'network' : res.status === 401 ? 'unauthorized' : res.status === 503 ? 'not-configured' : res.status === 413 ? 'too-large' : 'refused');
+    return { url: (opts.base || BASE) + quarterOf(pack) + '/review/#s=' + id + '.' + sealed.key, id, expires: (res.json && res.json.expires) || 0, bytes: sealed.blob.length };
+  }
 
    
   const num = (v, lo = -1e12, hi = 1e12) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0; };
@@ -1080,8 +1199,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     });
     const lim = Array.isArray(p[7]) ? { pref: int(p[7][0], 1, 5), pct: num(p[7][1], 0, 1000) / 1000 } : null;
     const few = (a, n) => a.slice(0, 2).join('、') + (n > 2 ? ' 等 ' + n + ' 项' : '');
-    const seen = new Set(), plans = arr(p[8], 5).map(x => {
-      const a = arr(x, 6), code = own(PLAN_ZH, a[0]) ? a[0] : null, v = tri(a.slice(1)), f = a[4], lines = [];
+    const lists = arr(p[13], 5), seen = new Set(), plans = arr(p[8], 5).map((x, pi) => {
+      const a = arr(x, 6), code = own(PLAN_ZH, a[0]) ? a[0] : null, v = tri(a.slice(1)), f = a[4], lines = []; let full = null;
       
 
       const raw = Array.isArray(a[5]) && a[5].length === ALLOC_KEYS.length ? a[5].map(t => num(t, 0, 1000) / 1000) : null, sum = raw ? raw.reduce((t, y) => t + y, 0) : 0;
@@ -1095,8 +1214,18 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
         if (num(f[3]) > 0) lines.push('动用现金 ' + hk(num(f[3]) * 100));
         if (buys.length) lines.push('转投 ' + few(buys, num(f[5], 0, 999)) + '，合共 ' + hk(num(f[6], 0) * 100));
         if (num(f[7]) > 0) lines.push('偿还孖展借款 ' + hk(num(f[7]) * 100));
+        
+
+        const L = lists[pi];
+        if (Array.isArray(L)) {
+          const sl = arr(L[0], MAX_SELLS).map(y => { const t = arr(y, 3), n = typeof t[0] === 'number' ? names[t[0]] || '' : name(t[0]), before = num(t[1], 0) * 100, sold = Math.min(before, num(t[2], 0) * 100); return n && sold > 0 ? { name: n, before, sold, after: before - sold } : null; }).filter(Boolean);
+          const bl = arr(L[1], MAX_BUYS).map(y => { const t = arr(y, 2), n = name(t[0], 24), amount = num(t[1], 0) * 100; return n && amount > 0 ? { name: n, amount } : null; }).filter(Boolean);
+          const cash = Math.max(0, num(f[3])) * 100, repay = Math.max(0, num(f[7])) * 100;
+          if (sl.length || bl.length || cash > 0 || repay > 0) full = { sells: sl, buys: bl, cash, repay }; 
+
+        }
       }
-      return Object.assign({ id: PLAN_ID[code], code, label: PLAN_ZH[code], ref: code === 'n', ret: den > 0 ? v.worst / den : 0, lines, alloc }, v);
+      return Object.assign({ id: PLAN_ID[code], code, label: PLAN_ZH[code], ref: code === 'n', ret: den > 0 ? v.worst / den : 0, lines, alloc, full }, v);
     }).filter(Boolean);
     
 
@@ -1147,9 +1276,33 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
   const likely = scen => IDS.reduce((a, id) => ((scen[id].prob || 0) > (scen[a].prob || 0) + 1e-9 ? id : a), 'base');
 
    
+  const failPage = (doc, t, retry) => {
+    const $ = id => doc.getElementById(id), win = doc.defaultView;
+    $('app').innerHTML = '<section class="empty"><h1>未能打开检视</h1><p>' + esc(t) + '</p>' + (retry ? '<p><button type="button" id="retry" class="ghost">重新载入</button></p>' : '') + '</section>';
+    for (const id of ['dock', 'sum', 'wait']) if ($(id)) $(id).hidden = true; doc.documentElement.classList.remove('loading');
+    if (retry && $('retry')) $('retry').addEventListener('click', () => { if (win && win.location && win.location.reload) win.location.reload(); });
+  };
+  
+
+  const GONE = '链接已过期或已停用。如刚收到链接，请稍候一分钟再按「重新载入」；否则请向客户经理索取新的链接。', OFFLINE = '未能载入检视资料，请检查网络连接后重新载入。', BROKEN = '未能显示检视内容，请向客户经理索取新的链接。';
+  async function load(doc, data, ref) {
+    const $ = id => doc.getElementById(id);
+    doc.documentElement.classList.add('loading'); if ($('wait')) $('wait').hidden = false;
+    let res; try { res = await R.get(data.relay, ref.id); } catch (e) { res = { status: 0 }; }
+    if (res.status === 404 || res.status === 204) { failPage(doc, GONE, true); return null; }
+    if (res.status !== 200 || !res.bytes) { failPage(doc, OFFLINE, true); return null; }
+    let p; try { p = unpackItem(await R.open(res.bytes, ref.key, ref.id)); } catch (e) { failPage(doc, /版本/.test(e.message) ? e.message : BAD); return null; }
+    doc.documentElement.classList.remove('loading'); if ($('wait')) $('wait').hidden = true;
+    try { return show(doc, Object.assign({}, data, { payload: p }), { id: ref.id }); } catch (e) { failPage(doc, BROKEN); return null; }
+  }
+   
   function mount(doc, data) {
+    const win = doc.defaultView, ref = !data.payload && !data.meeting && data.relay && R ? R.parse(win && win.location ? win.location.hash : '') : null;
+    return ref ? load(doc, data, ref) : show(doc, data, null);
+  }
+  function show(doc, data, link) {
     const $ = id => doc.getElementById(id), win = doc.defaultView, info = data.info || {};
-    const fail = t => { $('app').innerHTML = '<section class="empty"><h1>未能打开检视</h1><p>' + esc(t) + '</p></section>'; for (const id of ['dock', 'sum']) if ($(id)) $(id).hidden = true; };
+    const fail = t => failPage(doc, t);
     let p = null, err = null, sample = false;
     if (data.payload) p = data.payload;
     else { try { p = decode(win && win.location ? win.location.hash : ''); } catch (e) { err = e.message; } }
@@ -1201,7 +1354,23 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     }
     const byRisk = m.plans.slice().reverse().sort((a, b) => b.worst - a.worst || a.best - b.best);
     $('pTitle').textContent = K.planTitle(byRisk);
-    const choose = plan => { state.plan = plan; todo.set('plan', m.plans.indexOf(plan)); sum(); }; 
+    
+
+    const W = v => wan(v), cut = v => (Math.round(v / 1e4) > 0 || v >= 1e8 ? '−' : '') + wan(v);
+    function adj() {
+      const box = $('pAdj'); if (!box) return; const x = state.plan && !state.plan.ref ? state.plan : null, F = x && x.full;
+      if (!F) { box.hidden = true; box.innerHTML = ''; return; }
+      const row = (cls, cells) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + cells.map((c, i) => (i ? '<td>' + c + '</td>' : '<th scope="row">' + c + '</th>')).join('') + '</tr>';
+      const sells = F.sells.map(y => row('', [esc(y.name), W(y.before), cut(y.sold), W(y.after)])).concat(F.cash > 0 ? [row('', ['现金', m.cash > 0 ? W(m.cash) : '', cut(F.cash), m.cash > 0 ? W(Math.max(0, m.cash - F.cash)) : ''])] : []);
+      const sold = F.sells.reduce((t, y) => t + y.sold, 0) + F.cash, bought = F.buys.reduce((t, y) => t + y.amount, 0) + F.repay;
+      const buys = F.buys.map(y => row('', [esc(y.name), '+' + W(y.amount)])).concat(F.repay > 0 ? [row('', ['偿还孖展借款', W(F.repay)])] : []);
+      box.innerHTML = '<h3>「' + esc(x.label) + '」方案的调整内容</h3>' +
+        (sells.length ? '<table class="adjt s"><thead><tr><th scope="col">减持</th><th scope="col">原持仓</th><th scope="col">减持</th><th scope="col">剩余</th></tr></thead><tbody>' + sells.join('') + row('tot', ['减持合计', '', cut(sold), '']) + '</tbody></table>' : '') +
+        (buys.length ? '<table class="adjt b"><thead><tr><th scope="col">转投</th><th scope="col">金额</th></tr></thead><tbody>' + buys.join('') + row('tot', ['转投合计', '+' + W(bought)]) + '</tbody></table>' : '') +
+        '<p class="fine">金额以港元列示，为按现有持仓估算的调整金额，未计交易成本及税费；只供与客户经理讨论，并非交易指示，实际买卖以客户经理确认为准。</p>';
+      box.hidden = false;
+    }
+    const choose = plan => { state.plan = plan; todo.set('plan', m.plans.indexOf(plan)); sum(); adj(); }; 
 
     const slider = K.planSlider($('pBox'), { labels: SHORT, probs, den: m.den, plans: byRisk, sameAs: m.sameAs, start: m.now ? m.now.id : null, nowTag: '现时',
       onPick: (plan, byHand) => { if (byHand && plan) { choose(plan); road && road.refresh(); } } });
@@ -1249,11 +1418,27 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     if (m.loan > 0) tasks.push({ key: 'loan', title: '孖展借款的安排', sub: '现时借款 ' + hk(m.loan), options: [{ label: '维持现有借款' }, { label: '希望逐步减少借款' }, { label: '与客户经理商讨' }] });
     tasks.push({ key: 'alert', title: '市况转差时的应变安排', sub: samePack && info.watch && info.watch.worst && info.watch.worst[0] ? '例如：' + info.watch.worst[0] : '', options: [{ label: '请客户经理即时联系我' }].concat(low ? [{ label: '按「' + low.label + '」方案商讨调整' }] : [], [{ label: '维持不变' }]) });
     const todo = K.checklist($('tBox'), { title: '本季有' + (CN[tasks.length] || tasks.length) + '个决定，请逐项选择', tasks, sendLabel: meeting ? '复制本次选择' : '发送我的选择给客户经理',
-      onChange: picks => { const i = picks[0]; if (i != null && m.plans[i] && m.plans[i] !== state.plan) { state.plan = m.plans[i]; slider.pick(state.plan.id); road && road.refresh(); } sum(); }, onSend: send });
+      onChange: picks => { const i = picks[0]; if (i != null && m.plans[i] && m.plans[i] !== state.plan) K.steady($('tBox'), () => { state.plan = m.plans[i]; slider.pick(state.plan.id); road && road.refresh(); adj(); }); sum(); }, onSend: send }); 
+
     function text() { return ['本季检视的选择' + (m.quarter ? '（' + m.quarter + '）' : '') + '：'].concat(todo.summary().map((t, i) => (i + 1) + '. ' + t)).join('\n'); }
+    
+
+    const viaRelay = !!(link && link.id && data.relay && R && !meeting); let relayDown = false, sending = false;
+    function codes() {
+      const pk = todo.picks(), at = key => { const i = tasks.findIndex(x => x.key === key); return i < 0 || pk[i] == null ? null : pk[i]; }, al = at('alert');
+      return { k: 'r', v: 1, p: (m.plans[at('plan')] || {}).code || null, f: at('fcn'), l: at('loan'), a: al == null ? null : al === 0 ? 'c' : low && al === 1 ? low.code : 'k' };
+    }
     async function send() {
       const t = text();
-      if (sample) { toast('样本页：正式版会打开手机的分享选项，把您的选择发给客户经理。'); return; }
+      if (sample) { toast('样本页：正式版会' + (data.relay ? '把您的选择直接发给客户经理。' : '打开手机的分享选项，把您的选择发给客户经理。')); return; }
+      if (viaRelay && !relayDown) {
+        if (sending) return; sending = true; toast('正在发送…');
+        const r = await R.notify(data.relay, link.id, codes()); sending = false;
+        if (r.ok) { toast('已发送给您的客户经理。所选内容只供讨论，并非交易指示。', 5200); return; }
+        if (r.status === 429 && r.json && r.json.error === 'too-soon') { toast('刚才已发送，无须重复。'); return; }
+        relayDown = true; toast('未能直接发送。请再按一次，改以手机的分享选项发送。'); return; 
+
+      }
       if (!meeting) { try { if (win.navigator.share) { await win.navigator.share({ title: '本季检视的选择', text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await win.navigator.clipboard.writeText(t); toast(meeting ? '已复制本次选择。' : '已复制您的选择，可发给您的客户经理。'); } catch (e) { toast('未能复制，请截图发给您的客户经理。'); }
     }
@@ -1271,22 +1456,23 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
       for (const p of [null].concat(m.den > 0 ? m.plans.filter(x => !x.ref) : [])) { el.innerHTML = sumOf(p); h = Math.max(h, bar.offsetHeight || 0); }
       el.innerHTML = keep; if (h > 0) { bar.style.minHeight = h + 'px'; doc.documentElement.style.setProperty('--k-pin', h + 'px'); }
     }
-    function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), 3200); }
+    function toast(t, ms) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), ms || 3200); }
     function go(id) { const t = $(id); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
     for (const b of doc.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(b.dataset.go));
     if (win && win.IntersectionObserver) { const io = new win.IntersectionObserver(es => { for (const e of es) $('sum').classList.toggle('on', !e.isIntersecting); }); io.observe($('hero')); }
     $('dataDate').textContent = ymd(info.asOf) || '最近';
     if (win) { win.addEventListener('resize', pin); if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(pin, () => {}); }
     if (!samePack) { $('packNote').hidden = false; $('packNote').textContent = '本页的情景说明已于 ' + (ymd(info.asOf) || '近日') + ' 更新；您的数字按客户经理制作时的情景计算。'; }
-    sum(); pin();
-    return { model: m, text };
+    if (link && $('netNote')) $('netNote').textContent = '本页的组合数字由客户经理加密后暂存于其资料中转服务，解密密钥只在您的链接内，该服务无法读取内容，资料约于 30 日后删除；数字只在本机显示及计算。您按「发送」时，您的选择会经该服务通知客户经理。';
+    sum(); pin(); adj();
+    return { model: m, text, codes, send };
   }
 
-  return { BASE, check, inflate, deflate, encode, encodeRaw, decode, k2, payload, packInfo, quarterOf, clientLink, model, fixPlan, mount };
+  return { BASE, check, inflate, deflate, encode, encodeRaw, decode, k2, payload, packInfo, quarterOf, clientLink, packItem, unpackItem, shortLink, model, fixPlan, mount };
 });
 
 ;
-(function(){try{GcrmReviewMobile.mount(document,window.GcrmReviewData||{});}catch(e){var a=document.getElementById("app");if(a)a.innerHTML="<section class=\"empty\"><h1>未能打开检视</h1><p>请向客户经理索取新的链接。</p></section>";}})();
+(function(){function bad(){var a=document.getElementById("app");if(a)a.innerHTML="<section class=\"empty\"><h1>未能打开检视</h1><p>请向客户经理索取新的链接。</p></section>";document.documentElement.classList.remove("loading");var w=document.getElementById("wait");if(w)w.hidden=true;}try{var r=GcrmReviewMobile.mount(document,window.GcrmReviewData||{});if(r&&typeof r.then==="function")r.then(null,bad);}catch(e){bad();}})();
 </script>
 </body>
 </html>

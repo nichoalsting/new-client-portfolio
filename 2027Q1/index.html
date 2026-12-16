@@ -237,7 +237,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
  <p class="kick">下一步</p>
  <h2>以客户经理确认的方案为准</h2>
  <p>如对方案有任何疑问，或希望按调整后的条件安排，欢迎联系您的客户经理。</p>
- <p class="fine">本页按 <span id="dataDate"></span> 的市场数据、本季情景假设及机构长期资本市场假设计算，只供参考，并非预测或保证，亦不构成任何要约、招揽或建议。调整后的结果未经客户经理审阅。投资涉及风险，价格可升可跌，过往表现不代表将来表现。您在本页输入的资料只在本机计算，不会传送至任何服务器。</p>
+ <p class="fine">本页按 <span id="dataDate"></span> 的市场数据、本季情景假设及机构长期资本市场假设计算，只供参考，并非预测或保证，亦不构成任何要约、招揽或建议。调整后的结果未经客户经理审阅。投资涉及风险，价格可升可跌，过往表现不代表将来表现。<span id="netNote">您在本页输入的资料只在本机计算，不会传送至任何服务器。</span></p>
 </section>
 </main>
 <nav class="dock"><button type="button" class="b1" data-go="adjust">调整条件</button><button type="button" id="share" class="b2">发送试算给客户经理</button></nav>
@@ -529,7 +529,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.76';
+  const ENGINE_VERSION = '1.12.77';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3687,9 +3687,92 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
 
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./proposal-core.js'), require('./zh-convert.js'), require('./play-kit.js'));
-  else root.GcrmProposalMobile = factory(root.GcrmProposal, root.GcrmZh, root.GcrmPlayKit);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (P, zh, K) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(root);
+  else root.GcrmRelay = factory(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+  'use strict';
+  const subtle = () => { const c = root.crypto; if (!c || !c.subtle || !c.getRandomValues) throw new Error('crypto'); return c; };
+  function b64u(bytes) {
+    let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
+    return (typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64u(s) {
+    let t = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '=';
+    const bin = typeof atob === 'function' ? atob(t) : Buffer.from(t, 'base64').toString('binary'), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u;
+  }
+   
+  function origin(url) {
+    const t = String(url || '').trim().replace(/\/+$/, '');
+    return /^https:\/\/[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{2,5})?$/i.test(t) || /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d{2,5})?$/.test(t) ? t.toLowerCase() : '';
+  }
+  const ID = /^[A-Za-z0-9_-]{16,32}$/, KEY = /^[A-Za-z0-9_-]{43}$/;
+  const newId = () => b64u(subtle().getRandomValues(new Uint8Array(12)));
+  const aad = id => new TextEncoder().encode('gcrm-link-1|' + id);
+   
+  async function seal(bytes, id) {
+    const c = subtle(), raw = c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
+    const key = await c.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']);
+    const ct = new Uint8Array(await c.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(id) }, key, bytes));
+    const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
+    return { blob, key: b64u(raw) };
+  }
+   
+  async function open(blob, key, id) {
+    const c = subtle(), u = blob instanceof Uint8Array ? blob : new Uint8Array(blob); if (!KEY.test(key) || u.length < 28) throw new Error('sealed');
+    const k = await c.subtle.importKey('raw', unb64u(key), { name: 'AES-GCM' }, false, ['decrypt']);
+    return new Uint8Array(await c.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: aad(id) }, k, u.slice(12)));
+  }
+   
+  function parse(hash) { const m = /(?:^|[#&])s=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(String(hash || '')); return m ? { id: m[1], key: m[2] } : null; }
+  function ticket(hash) { const m = /(?:^|[#&])k=([A-Za-z0-9_-]{16,32})(?:&|$)/.exec(String(hash || '')); return m ? m[1] : null; }
+
+   
+  const MAX_ITEM = 65536;
+  async function capped(r, max) {
+    if (Number(r.headers && r.headers.get && r.headers.get('content-length') || 0) > max) return null;
+    if (!r.body || typeof r.body.getReader !== 'function') { const u = new Uint8Array(await r.arrayBuffer()); return u.length > max ? null : u; }
+    const reader = r.body.getReader(), parts = []; let size = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.byteLength; if (size > max) { try { await reader.cancel(); } catch (e) {   } return null; } parts.push(value); }
+    const out = new Uint8Array(size); let at = 0; for (const x of parts) { out.set(x, at); at += x.byteLength; } return out;
+  }
+   
+  async function call(base, path, opt = {}) {
+    const b = origin(base); if (!b || typeof root.fetch !== 'function') return { status: 0, ok: false, json: null, bytes: null };
+    const ctl = typeof root.AbortController === 'function' ? new root.AbortController() : null, timer = ctl ? setTimeout(() => ctl.abort(), opt.timeout || 10000) : null;
+    try {
+      const r = await root.fetch(b + path, { method: opt.method || 'GET', headers: opt.headers || {}, body: opt.body, mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined });
+      let json = null, bytes = null;
+      if (opt.bytes && r.status === 200) { bytes = await capped(r, MAX_ITEM); if (!bytes) return { status: 0, ok: false, json: null, bytes: null }; } else { try { json = await r.json(); } catch (e) { json = null; } }
+      return { status: r.status, ok: r.status >= 200 && r.status < 300, json, bytes };
+    } catch (e) { return { status: 0, ok: false, json: null, bytes: null }; } finally { if (timer) clearTimeout(timer); }
+  }
+  const auth = cfg => ({ authorization: 'Bearer ' + String(cfg.token || '') });
+   
+  const put = (cfg, id, blob, o = {}) => call(cfg.url, '/v1/s/' + id, { method: 'PUT', headers: Object.assign(auth(cfg), { 'content-type': 'application/octet-stream', 'x-kind': o.kind || 'r' }, o.alias ? { 'x-alias': encodeURIComponent(o.alias) } : {}), body: blob || undefined, timeout: 15000 });
+  const del = (cfg, id) => call(cfg.url, '/v1/s/' + id, { method: 'DELETE', headers: auth(cfg) });
+  const ping = cfg => call(cfg.url, '/v1/admin/ping', { headers: auth(cfg) });
+  const list = cfg => call(cfg.url, '/v1/admin/list', { headers: auth(cfg) });
+  const telegram = (cfg, body) => call(cfg.url, '/v1/admin/telegram', { method: 'POST', headers: Object.assign(auth(cfg), { 'content-type': 'application/json' }), body: JSON.stringify(body), timeout: 20000 });
+   
+  const get = (base, id) => call(base, '/v1/s/' + id, { bytes: true, timeout: 12000 });
+  const notify = (base, id, body) => call(base, '/v1/n/' + id, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), timeout: 8000 });
+  
+
+  function newToken() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = subtle().getRandomValues(new Uint8Array(25)); let t = ''; for (let i = 0; i < 25; i++) t += (i && i % 5 === 0 ? '-' : '') + A[r[i] & 31]; return t; }
+  const newCode = () => { const r = subtle().getRandomValues(new Uint32Array(1))[0]; return String(10000000 + (r % 90000000)); }; 
+
+
+  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, put, del, ping, list, telegram, get, notify, newToken, newCode };
+});
+
+;
+
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./proposal-core.js'), require('./zh-convert.js'), require('./play-kit.js'), require('./relay-client.js'));
+  else root.GcrmProposalMobile = factory(root.GcrmProposal, root.GcrmZh, root.GcrmPlayKit, root.GcrmRelay);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (P, zh, K, R) {
   'use strict';
   const S = t => (t == null ? '' : zh && zh.toSimplified ? zh.toSimplified(String(t)) : String(t));
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3756,7 +3839,16 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   function quarterOf(pack) { const m = /^(\d{4})-(\d{2})/.exec(String(pack && pack.horizon && pack.horizon.start || '')); return m ? m[1] + 'Q' + (Math.floor((Number(m[2]) - 1) / 3) + 1) : String(pack && pack.packId || '').slice(0, 6); }
   function clientLink(p, pack, opts = {}) {
     const i = p.input, input = { age: i.age, amount: i.amount, horizonYears: i.horizonYears, willingness: i.willingness, share: i.share, income: i.income, lossLimit: i.lossLimit, cashPct: i.cashPct };
-    return (opts.base || BASE) + quarterOf(pack) + '/#' + encode(input, { packId: pack.packId, date: opts.date || '', stocks: opts.stocks !== false });
+    return (opts.base || BASE) + quarterOf(pack) + '/#' + encode(input, { packId: pack.packId, date: opts.date || '', stocks: opts.stocks !== false }) + (opts.ticket ? '&k=' + opts.ticket : '');
+  }
+  
+
+  async function ticketLink(p, pack, cfg, opts = {}) {
+    if (!R) throw new Error('unsupported');
+    let id; try { id = R.newId(); } catch (e) { throw new Error('crypto'); }
+    const res = await R.put(cfg, id, null, { kind: 'p', alias: opts.alias || '' });
+    if (!res.ok) throw new Error(res.status === 0 ? 'network' : res.status === 401 ? 'unauthorized' : res.status === 503 ? 'not-configured' : 'refused');
+    return { url: clientLink(p, pack, Object.assign({}, opts, { ticket: id })), id, expires: (res.json && res.json.expires) || 0 };
   }
 
   
@@ -3846,8 +3938,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   function mount(doc, data) {
     const $ = id => doc.getElementById(id);
     const pack = data.pack, stockList = data.stocks || [];
-    let link = null, err = null;
-    try { link = decode(doc.defaultView && doc.defaultView.location ? doc.defaultView.location.hash : ''); } catch (e) { err = e.message; }
+    let link = null, err = null; const hash = doc.defaultView && doc.defaultView.location ? doc.defaultView.location.hash : '';
+    try { link = decode(hash); } catch (e) { err = e.message; }
+    const tk = link && data.relay && R ? R.ticket(hash) : null; let relayDown = false, sending = false; 
+
     if (!link && data.sample) link = { input: data.sample.input, meta: Object.assign({ stocks: true, date: data.sample.date || '' }, data.sample.meta || {}), sample: true };
     if (!link) { $('app').innerHTML = '<section class="empty"><h1>未能打开方案</h1><p>' + esc(err || '链接没有方案资料，请向客户经理索取新的链接。') + '</p></section>'; return; }
     const meta = link.meta, useStocks = meta.stocks !== false ? stockList : [];
@@ -3898,6 +3992,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     $('who').textContent = meta.salutation ? '为' + meta.salutation + '编制' : '为您编制';
     $('when').textContent = (v0.quarter ? v0.quarter + ' · ' : '') + (meta.date ? fmtDate(meta.date) : '');
     $('dataDate').textContent = fmtDate(pack.asOf);
+    if (tk && $('netNote')) $('netNote').textContent = '您在本页输入的资料只在本机计算；只有在您按「发送试算」时，试算条件及您的选择才会经客户经理的通知服务发送给客户经理。';
     if (link.sample) $('sampleTag').hidden = false;
     if (meta.packId && pack.packId && meta.packId !== pack.packId) { $('packNote').hidden = false; $('packNote').textContent = '本页已按 ' + fmtDate(pack.asOf) + ' 更新的市场数据计算，数字可能与客户经理制作方案时略有不同。'; }
 
@@ -4074,11 +4169,20 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
        
       const picks = todo ? todo.summary() : [];
       const text = (changed ? '我按以下条件试算了投资方案：' + hk(st.amount) + '，投资期' + st.years + '年' + (lvChanged() ? '，风险问卷' + st.w + '级' : '') + (st.ph ? '，分3个月投入' : '') + '。' : '我的投资方案') + (picks.length ? '\n' + picks.join('；') : '');
-      if (link.sample) { toast('样本页：正式版会打开手机的分享选项，把这份试算发给客户经理。'); return; }
+      if (link.sample) { toast('样本页：正式版会' + (data.relay ? '把这份试算直接发给客户经理。' : '打开手机的分享选项，把这份试算发给客户经理。')); return; }
+      if (tk && !relayDown) { 
+
+        if (sending) return; sending = true; toast('正在发送…');
+        const r = await R.notify(data.relay, tk, { k: 'p', v: 1, q: quarterOf(pack), frag, t: todo ? todo.picks() : [] }); sending = false;
+        if (r.ok) { toast('已发送给您的客户经理。所选内容只供讨论，并非交易指示。', 5200); return; }
+        if (r.status === 429 && r.json && r.json.error === 'too-soon') { toast('刚才已发送，无须重复。'); return; }
+        relayDown = true; toast('未能直接发送。请再按一次，改以手机的分享选项发送。'); return; 
+
+      }
       try { if (win.navigator.share) { await win.navigator.share({ title: '投资方案试算', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       try { await win.navigator.clipboard.writeText(url); toast('已复制链接，可发给您的客户经理。'); } catch (e) { toast('未能复制，请截图发给您的客户经理。'); }
     }
-    function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), 3200); }
+    function toast(t, ms) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), ms || 3200); }
     function reduced() { return win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches; }
     if (from) { recompute(); if (!$('calcErr').hidden) reset(); } else render();
   }
@@ -4089,7 +4193,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const eq = groups.find(g => g.cls === 'equity');
     return '<svg viewBox="0 0 140 140" role="img" aria-label="资产配置"><g transform="rotate(-90 70 70)">' + segs + '</g><text x="70" y="66" class="dk">股票</text><text x="70" y="90" class="dv">' + (eq ? pct(eq.weight) : '0%') + '</text></svg>';
   }
-  return { BASE, wan, pct, encode, decode, quarterOf, clientLink, projection, annualVol, view, amountSteps, mount };
+  return { BASE, wan, pct, encode, decode, quarterOf, clientLink, ticketLink, projection, annualVol, view, amountSteps, mount };
 });
 
 ;
