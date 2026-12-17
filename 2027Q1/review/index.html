@@ -234,7 +234,7 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </section>
 <section id="legal" class="next">
  <p class="kick">重要声明</p>
- <p class="fine">本页按假设的市场情景估算组合未来一季的可能表现，属情景分析，并非预测、投资建议或回报保证；实际结果可能超出所列范围。情景说明按 <span id="dataDate"></span> 的市场数据编制。参考跌幅上限按产品风险偏好等级设定，仅供比较。除另有注明外，金额以港元列示，未计交易成本及税费。结构性产品涉及接货风险，最坏情况可能损失大部分本金。投资涉及风险，价格可升可跌，过往表现不代表将来表现。<span id="netNote">本页的资料只在本机显示及计算，不会自动传送至任何服务器；只有在您主动发送或分享时，您的选择才会离开本机。</span>本页不会要求您付款、转账或提供密码及验证码。链接载有您的组合数字，请勿转发他人。如有疑问，欢迎联系您的客户经理。</p>
+ <p class="fine">本页按假设的市场情景估算组合未来一季的可能表现，属情景分析，并非预测、投资建议或回报保证；实际结果可能超出所列范围。情景说明按 <span id="dataDate"></span> 的市场数据编制。参考跌幅上限按产品风险偏好等级设定，仅供比较。除另有注明外，金额以港元列示，未计交易成本及税费。结构性产品涉及接货风险，最坏情况可能损失大部分本金。投资涉及风险，价格可升可跌，过往表现不代表将来表现。<span id="netNote">本页的资料只在本机显示及计算，不会自动传送至任何服务器；只有在您主动发送或分享时，您的选择才会离开本机。</span>本页不会要求您付款、转账或提供密码及验证码。<span id="linkNote">链接载有您的组合数字，请勿转发他人。</span>如有疑问，欢迎联系您的客户经理。</p>
 </section>
 </main>
 <nav id="dock" class="dock"><button type="button" class="b1" data-go="plans">查看方案</button><button type="button" id="share" class="b2">发送我的选择</button></nav>
@@ -957,7 +957,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
   const telegram = (cfg, body) => call(cfg.url, '/v1/admin/telegram', { method: 'POST', headers: Object.assign(auth(cfg), { 'content-type': 'application/json' }), body: JSON.stringify(body), timeout: 20000 });
    
   const get = (base, id) => call(base, '/v1/s/' + id, { bytes: true, timeout: 12000 });
-  const notify = (base, id, body) => call(base, '/v1/n/' + id, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), timeout: 8000 });
+  const notify = (base, id, body) => call(base, '/v1/n/' + id, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), timeout: 12000 });
   
 
   function newToken() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = subtle().getRandomValues(new Uint8Array(25)); let t = ''; for (let i = 0; i < 25; i++) t += (i && i % 5 === 0 ? '-' : '') + A[r[i] & 31]; return t; }
@@ -1284,7 +1284,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
   };
   
 
-  const GONE = '链接已过期或已停用。如刚收到链接，请稍候一分钟再按「重新载入」；否则请向客户经理索取新的链接。', OFFLINE = '未能载入检视资料，请检查网络连接后重新载入。', BROKEN = '未能显示检视内容，请向客户经理索取新的链接。';
+  const GONE = '链接已过期或已停用。如刚收到链接，请稍候一分钟再按「重新载入」；否则请向客户经理索取新的链接。', OFFLINE = '未能载入检视资料，请检查网络连接后重新载入；如仍未能载入，请向客户经理索取另一条链接。', BROKEN = '未能显示检视内容，请向客户经理索取新的链接。';
   async function load(doc, data, ref) {
     const $ = id => doc.getElementById(id);
     doc.documentElement.classList.add('loading'); if ($('wait')) $('wait').hidden = false;
@@ -1297,7 +1297,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
   }
    
   function mount(doc, data) {
-    const win = doc.defaultView, ref = !data.payload && !data.meeting && data.relay && R ? R.parse(win && win.location ? win.location.hash : '') : null;
+    const win = doc.defaultView, hash = win && win.location ? win.location.hash : '', short = !data.payload && !data.meeting && data.relay && R, ref = short ? R.parse(hash) : null;
+    if (short && !ref && /(?:^|[#&])s=/.test(hash)) { failPage(doc, BAD); return null; } 
+
     return ref ? load(doc, data, ref) : show(doc, data, null);
   }
   function show(doc, data, link) {
@@ -1365,8 +1367,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
       const sold = F.sells.reduce((t, y) => t + y.sold, 0) + F.cash, bought = F.buys.reduce((t, y) => t + y.amount, 0) + F.repay;
       const buys = F.buys.map(y => row('', [esc(y.name), '+' + W(y.amount)])).concat(F.repay > 0 ? [row('', ['偿还孖展借款', W(F.repay)])] : []);
       box.innerHTML = '<h3>「' + esc(x.label) + '」方案的调整内容</h3>' +
-        (sells.length ? '<table class="adjt s"><thead><tr><th scope="col">减持</th><th scope="col">原持仓</th><th scope="col">减持</th><th scope="col">剩余</th></tr></thead><tbody>' + sells.join('') + row('tot', ['减持合计', '', cut(sold), '']) + '</tbody></table>' : '') +
-        (buys.length ? '<table class="adjt b"><thead><tr><th scope="col">转投</th><th scope="col">金额</th></tr></thead><tbody>' + buys.join('') + row('tot', ['转投合计', '+' + W(bought)]) + '</tbody></table>' : '') +
+        (sells.length ? '<table class="adjt s"><thead><tr><th scope="col">减持</th><th scope="col">原持仓</th><th scope="col">减持</th><th scope="col">剩余</th></tr></thead><tbody>' + sells.join('') + row('tot', ['资金来源合计', '', cut(sold), '']) + '</tbody></table>' : '') +
+        (buys.length ? '<table class="adjt b"><thead><tr><th scope="col">转投</th><th scope="col">金额</th></tr></thead><tbody>' + buys.join('') + row('tot', ['资金用途合计', '+' + W(bought)]) + '</tbody></table>' : '') +
         '<p class="fine">金额以港元列示，为按现有持仓估算的调整金额，未计交易成本及税费；只供与客户经理讨论，并非交易指示，实际买卖以客户经理确认为准。</p>';
       box.hidden = false;
     }
@@ -1432,7 +1434,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
       const t = text();
       if (sample) { toast('样本页：正式版会' + (data.relay ? '把您的选择直接发给客户经理。' : '打开手机的分享选项，把您的选择发给客户经理。')); return; }
       if (viaRelay && !relayDown) {
-        if (sending) return; sending = true; toast('正在发送…');
+        if (sending) return; sending = true; toast('正在发送…', 15000); 
+
         const r = await R.notify(data.relay, link.id, codes()); sending = false;
         if (r.ok) { toast('已发送给您的客户经理。所选内容只供讨论，并非交易指示。', 5200); return; }
         if (r.status === 429 && r.json && r.json.error === 'too-soon') { toast('刚才已发送，无须重复。'); return; }
@@ -1463,7 +1466,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261216c","asOf":"2026-12-0
     $('dataDate').textContent = ymd(info.asOf) || '最近';
     if (win) { win.addEventListener('resize', pin); if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(pin, () => {}); }
     if (!samePack) { $('packNote').hidden = false; $('packNote').textContent = '本页的情景说明已于 ' + (ymd(info.asOf) || '近日') + ' 更新；您的数字按客户经理制作时的情景计算。'; }
-    if (link && $('netNote')) $('netNote').textContent = '本页的组合数字由客户经理加密后暂存于其资料中转服务，解密密钥只在您的链接内，该服务无法读取内容，资料约于 30 日后删除；数字只在本机显示及计算。您按「发送」时，您的选择会经该服务通知客户经理。';
+    if (link && $('netNote')) $('netNote').textContent = '本页的组合数字由客户经理加密后暂存于其资料中转服务，解密密钥只在您的链接内，该服务无法读取您的组合数字，资料于有效期（一般约 30 日）后自动删除；数字只在本机显示及计算。您按「发送」时，您的选择会经该服务及即时通讯工具通知客户经理。';
+    if (link && $('linkNote')) $('linkNote').textContent = '打开此链接即可查看您的组合数字，请勿转发他人。'; 
+
     sum(); pin(); adj();
     return { model: m, text, codes, send };
   }

@@ -529,7 +529,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.77';
+  const ENGINE_VERSION = '1.12.78';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3756,7 +3756,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   const telegram = (cfg, body) => call(cfg.url, '/v1/admin/telegram', { method: 'POST', headers: Object.assign(auth(cfg), { 'content-type': 'application/json' }), body: JSON.stringify(body), timeout: 20000 });
    
   const get = (base, id) => call(base, '/v1/s/' + id, { bytes: true, timeout: 12000 });
-  const notify = (base, id, body) => call(base, '/v1/n/' + id, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), timeout: 8000 });
+  const notify = (base, id, body) => call(base, '/v1/n/' + id, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), timeout: 12000 });
   
 
   function newToken() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = subtle().getRandomValues(new Uint8Array(25)); let t = ''; for (let i = 0; i < 25; i++) t += (i && i % 5 === 0 ? '-' : '') + A[r[i] & 31]; return t; }
@@ -3992,7 +3992,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     $('who').textContent = meta.salutation ? '为' + meta.salutation + '编制' : '为您编制';
     $('when').textContent = (v0.quarter ? v0.quarter + ' · ' : '') + (meta.date ? fmtDate(meta.date) : '');
     $('dataDate').textContent = fmtDate(pack.asOf);
-    if (tk && $('netNote')) $('netNote').textContent = '您在本页输入的资料只在本机计算；只有在您按「发送试算」时，试算条件及您的选择才会经客户经理的通知服务发送给客户经理。';
+    if (tk && $('netNote')) $('netNote').textContent = '您在本页输入的资料只在本机计算；只有在您按「发送试算」时，试算条件及您的选择才会经客户经理的通知服务及即时通讯工具发送给客户经理。';
     if (link.sample) $('sampleTag').hidden = false;
     if (meta.packId && pack.packId && meta.packId !== pack.packId) { $('packNote').hidden = false; $('packNote').textContent = '本页已按 ' + fmtDate(pack.asOf) + ' 更新的市场数据计算，数字可能与客户经理制作方案时略有不同。'; }
 
@@ -4172,7 +4172,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (link.sample) { toast('样本页：正式版会' + (data.relay ? '把这份试算直接发给客户经理。' : '打开手机的分享选项，把这份试算发给客户经理。')); return; }
       if (tk && !relayDown) { 
 
-        if (sending) return; sending = true; toast('正在发送…');
+        if (sending) return; sending = true; toast('正在发送…', 15000); 
+
         const r = await R.notify(data.relay, tk, { k: 'p', v: 1, q: quarterOf(pack), frag, t: todo ? todo.picks() : [] }); sending = false;
         if (r.ok) { toast('已发送给您的客户经理。所选内容只供讨论，并非交易指示。', 5200); return; }
         if (r.status === 429 && r.json && r.json.error === 'too-soon') { toast('刚才已发送，无须重复。'); return; }
