@@ -530,7 +530,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.82';
+  const ENGINE_VERSION = '1.12.83';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -798,6 +798,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const m = /^(\d{4}-\d{2}-\d{2}):([\d.,eE+\-]*)$/.exec(str(v)); if (!m) return null;
     const c = m[2].split(',').slice(-60).map(x => (x === '' ? null : Number(x))).map(x => (x != null && isFinite(x) && x > 0 ? x : null));
     return c.filter(x => x != null).length >= 8 ? { end: m[1], c } : null;
+  }
+  function fcnShow(note, bbgMap) {
+    return (note.underlyings || []).map(u => {
+      const d = bbgMap ? bbgMap.get(normCode(u.bbg)) : null, nm = str(u.name);
+      const t = /[\u3400-\u9fff]/.test(nm) || !(d && d.nameZh) ? nm || str(u.bbg) : d.nameZh, n = /[\u3400-\u9fff]/.test(t) ? t.replace(/\s*[-－]\s*S?W$|\s+S?W$/i, '').trim() : t;
+      return { name: n || str(u.bbg), weekly: d && d.weekly || null };
+    });
   }
   function parseSecurityData(input) {
     const rows = typeof input === 'string' ? parseCsv(input) : (input && Array.isArray(input.rows) ? input.rows : []), map = new Map(), warnings = []; let dataDate = null;
@@ -2306,7 +2313,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
         const u0 = fcnUnderlying(note.underlyings[0], bbgMap, a, im); m.factor = u0.factor; if (note.underlyings.length === 1 && u0.ind) { m.ind = u0.ind; m.sector = u0.sector; } m.vol = a.annualVol.structured; m.bucket = 'E';
         for (const u of note.underlyings) if (!fcnUnderlying(u, bbgMap, a).betaKnown) m.flags.push('FCN標的 ' + (u.bbg || u.name) + ' 未有Bloomberg β，用預設 ' + a.equityBetaDefault);
         mvTotal += base.mv; mvCovered += base.mv;
-        const h = Object.assign(base, { model: m, results: fr.results, fcn: { isin: note.isin, note, outcomes: fr.outcomes, inCrm: true, mark: base.fcnMark || 0 } });
+        
+
+        const show = fcnShow(note, bbgMap), named = show.map(u => u.name).filter(Boolean).join('+');
+        if (named) { if (base.nameOrig == null) base.nameOrig = base.name; base.name = (note.product === 'BEN' ? 'BEN ' : 'FCN ') + named; }
+        const h = Object.assign(base, { model: m, results: fr.results, fcn: { isin: note.isin, note, outcomes: fr.outcomes, inCrm: true, mark: base.fcnMark || 0, show } });
         holdings.push(h); fcnRows.push(h.fcn); continue;
       }
       const results = {}; let ok = true;
@@ -2321,13 +2332,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }
     
 
-    for (const x of fcnRows) {
-      x.show = (x.note.underlyings || []).map(u => {
-        const d = bbgMap ? bbgMap.get(normCode(u.bbg)) : null, nm = str(u.name);
-        const t = /[\u3400-\u9fff]/.test(nm) || !(d && d.nameZh) ? nm || str(u.bbg) : d.nameZh, n = /[\u3400-\u9fff]/.test(t) ? t.replace(/\s*[-－]\s*S?W$|\s+S?W$/i, '').trim() : t;
-        return { name: n || str(u.bbg), weekly: d && d.weekly || null };
-      });
-    }
+    for (const x of fcnRows) if (!x.show) x.show = fcnShow(x.note, bbgMap);
     const fcnSummary = scenarios.map(s => {
       const rows = fcnRows.map(x => x.outcomes[s.id]); const fx = fCtx.fxUsdHkd || 7.8;
       

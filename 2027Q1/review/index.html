@@ -1138,7 +1138,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
     
 
-    const fcnName = h => { const u = h.fcn && h.fcn.show; return u && u.length ? shortName({ name: u.map(x => x.name).join('+') }) : null; };
+    const fcnName = h => (h.fcn && h.fcn.show && h.fcn.show.length ? shortName(h) : null);
     const hs = (r.holdings || []).filter(h => h.results).map(h => ({ h, name: fcnName(h) || shortName(h), f: !!fcnName(h), v: BMW.map(id => (h.results[id] && h.results[id].pnl) || 0) })).sort((x, y) => Math.max(...y.v.map(Math.abs)) - Math.max(...x.v.map(Math.abs)));
     const top = hs.slice(0, TOP), rest = hs.slice(TOP), rows = top.map(x => [x.name, k2(x.h.mv), ...x.v.map(k2)].concat(x.f ? ['f'] : []));
     if (rest.length) rows.push([1, rest.length, ...BMW.map((id, i) => k2(rest.reduce((t, x) => t + x.v[i], 0)))]);
@@ -1250,7 +1250,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     const names = [];
     const rows = arr(p[6], TOP + 2).map(x => {
       const a = arr(x, 5), v = tri(a.slice(2));
-      if (typeof a[0] === 'string') { const n = name(a[0]) || '持仓'; names.push(n); return Object.assign({ name: n, sub: (x[5] === 'f' ? 'FCN ' : '') + '市值 ' + wan(num(a[1], 0) * 100) }, v); }
+      if (typeof a[0] === 'string') { const n0 = name(a[0]) || '持仓', n = x[5] === 'f' && !/^(FCN|BEN) /.test(n0) ? 'FCN ' + n0 : n0; names.push(n);   return Object.assign({ name: n, sub: '市值 ' + wan(num(a[1], 0) * 100) }, v); }
       if (a[0] === 1) return Object.assign({ name: '其他持仓', sub: num(a[1], 0, 999) + ' 项' }, v);
       if (a[0] === 2) return Object.assign({ name: '孖展利息', sub: '借款 ' + wan(num(a[1], 0) * 100) }, v);
       return Object.assign({ name: '现金及其他', sub: '' }, v);
