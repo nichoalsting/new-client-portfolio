@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.85';
+  const ENGINE_VERSION = '1.12.86';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3279,13 +3279,27 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   
 
+  
+
+  let revealing = null;
   function reveal(el) {
     const w = el && win(el), doc = el && el.ownerDocument; if (!w || !w.scrollTo || !el.getBoundingClientRect || el.isConnected === false) return;
-    const bar = doc.querySelector('.sum.on'), top = bar ? bar.getBoundingClientRect().bottom : 0, b = el.getBoundingClientRect(), H = w.innerHeight || 0; if (!(H > 0)) return;
-    const y = w.scrollY || w.pageYOffset || 0, to = Math.max(0, Math.round(y + Math.min(b.top - top - 8, b.bottom - H)));
+    const H = w.innerHeight || 0; if (!(H > 0)) return;
+    const dk = el.querySelector && el.querySelector('.k-dock'), b = el.getBoundingClientRect();
+    if (b.bottom < H - 1 || (dk && dk.getBoundingClientRect().bottom < H - 2)) return; 
+
+    const bar = doc.querySelector('.sum.on'), top = bar ? bar.getBoundingClientRect().bottom : 0;
+    const y = w.scrollY || w.pageYOffset || 0, d = Math.min(b.top - top - 8, b.bottom - H), to = Math.max(0, Math.round(y + d)); 
+
     if (Math.abs(to - y) < 8) return;
-    const calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { w.scrollTo({ top: to, left: 0, behavior: calm ? 'auto' : 'smooth' }); } catch (_) { w.scrollTo(0, to); }
+    if (revealing) revealing();
+    const calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches, raf = w.requestAnimationFrame && w.requestAnimationFrame.bind(w);
+    if (calm || !raf) { w.scrollTo(0, to); return; }
+    let t0 = null, live = true; const opts = { passive: true, capture: true }, evs = ['touchstart', 'pointerdown', 'wheel'];
+    const stop = () => { if (!live) return; live = false; revealing = null; for (const e of evs) w.removeEventListener(e, stop, opts); };
+    for (const e of evs) w.addEventListener(e, stop, opts); revealing = stop;
+    const step = t => { if (!live) return; if (t0 == null) t0 = t; const k = Math.min(1, (t - t0) / 280), e = 1 - Math.pow(1 - k, 3); w.scrollTo(0, Math.round(y + (to - y) * e)); if (k < 1) raf(step); else stop(); };
+    raf(step);
   }
    
   const stack = (cls, variants, at) => '<div class="k-stack ' + cls + '">' + variants.map((h, i) => '<div aria-hidden="' + (i !== at) + '">' + h + '</div>').join('') + '</div>';
@@ -3342,8 +3356,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     box.addEventListener('touchmove', e => {
       if (id == null || !e.cancelable) return;
-      if (drag) { e.preventDefault(); return; }
-      const t = e.touches && e.touches[0]; if (held && t && st.o.still && st.o.still() && Math.abs(t.clientX - x0) < TAP && Math.abs(t.clientY - y0) < TAP) e.preventDefault();
+      if (drag || held) { e.preventDefault(); return; } 
+
     }, { passive: false });
   }
 
