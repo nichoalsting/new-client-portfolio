@@ -530,7 +530,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.83';
+  const ENGINE_VERSION = '1.12.84';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3175,9 +3175,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '.k-pz{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;opacity:.45;transition:opacity .2s;pointer-events:none}.k-pz.on{opacity:1}.k-pz span{font-size:12px;font-weight:700;color:var(--title);white-space:nowrap}',
     '.k-pz.z1{background:light-dark(#f1d0cc,#5a2a26)}.k-pz.z2{background:var(--good)}.k-pz.z3{background:light-dark(#d5e1ee,#22384f)}',
     '.k-pl{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:1.5px dashed var(--muted);pointer-events:none}',
-    '.k-ph{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:2.5px solid var(--title);z-index:2;pointer-events:none}.k-ph span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:999px;background:var(--title);color:var(--bg);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.k-ph span::before{content:"↕ "}@media(max-width:359px){.k-ph span{padding:3px 7px}.k-ph span::before{content:none}}',
+    '.k-ph{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:2.5px solid var(--title);z-index:2;pointer-events:none}.k-ph span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:999px;background:var(--title);background:color-mix(in srgb,var(--title) 66%,transparent);color:var(--bg);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.k-ph span::before{content:"↕ "}@media(max-width:359px){.k-ph span{padding:3px 7px}.k-ph span::before{content:none}}',
     '.k-pr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}',
     '.k-cap{margin:4px 0 0;font-size:12.5px;color:var(--muted)}',
+    '.k-pt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 6px 90px;font-size:13px;color:var(--muted)}.k-pt b{font-size:15px;color:var(--title)}',
     '.k-kv{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14.5px}.k-kv dt{color:var(--muted)}.k-kv dd{margin:0;text-align:right;font-weight:700;color:var(--title)}.k-kv dd.neg{color:var(--red)}.k-kv dd.pos{color:var(--up)}',
     '.k-qh{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 6px}.k-qh h2{margin:0}',
     '.k-ring{width:64px;height:64px}.k-ring circle{fill:none;stroke-width:7}.k-ring .t{stroke:var(--panel)}.k-ring .v{stroke:var(--acc);stroke-linecap:round;transform:rotate(-90deg);transform-origin:32px 32px;transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)}',
@@ -3634,8 +3635,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const host = el.querySelector('[data-k="note"]');
     function draw() {
       const n = notes[k], hist = Array.isArray(n.hist) && n.hist.some(v => v > 0) ? n.hist : null, hv = hist ? hist.filter(v => v > 0) : [];
-      const nowQ = n.now > 0 ? n.now * 100 : 0, floorQ = Math.min(40, nowQ > 0 ? Math.floor(nowQ * 0.9) : 40); 
+      
 
+      const nowQ = n.now > 0 ? n.now * 100 : 0, floorQ = Math.max(0, Math.floor(Math.min(n.strike * 100, nowQ > 0 ? nowQ : Infinity) * 0.8 / 10 + 1e-9) * 10);
       const lv = [n.strike * 100, n.ko ? n.ko * 100 : 0, nowQ, 100].concat(hv).filter(v => v > 0);
       const lo = Math.max(0, Math.min(floorQ, Math.floor((Math.min(...lv) - 4) / 10) * 10)), hi = Math.max(120, Math.ceil((Math.max(...lv) + 8) / 10) * 10), span = hi - lo;
       const st = Math.round(n.strike * 100), ko = n.ko ? Math.round(n.ko * 100) : null, start = Math.max(floorQ, Math.min(hi, Math.round(nowQ || 100))); 
@@ -3670,17 +3672,26 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       let path = '', last = null;
       if (hist) { const N = hist.length; let pen = false; hist.forEach((v, i) => { if (v > 0) { const x = (N > 1 ? i / (N - 1) : 1) * HX, y = yOf(Math.max(lo, Math.min(hi, v))); path += (pen ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(1); pen = true; last = { x, y }; } else pen = false; }); }
       const ed = /^\d{4}-(\d{2})-(\d{2})$/.exec(n.histEnd || ''), endTxt = ed ? Number(ed[1]) + '月' + Number(ed[2]) + '日' : '现在';
+      
+
+      const od = /^\d{4}-(\d{2})-(\d{2})$/.exec(n.opened || ''), wks = hist ? (Date.parse(n.histEnd) - Date.parse(n.opened)) / 6048e5 : NaN, span0 = hist ? hist.length - 1 : 0;
+      const ox = od && ed && span0 > 0 && wks <= span0 ? Math.min(HX, (1 - Math.max(0, wks) / span0) * HX) : null;
+      const vx = ox != null ? ox : HX, vTxt = ox != null ? '开仓 ' + Number(od[1]) + '月' + Number(od[2]) + '日' : endTxt;
       const chart = '<div class="k-pc' + (hist ? ' hs' : '') + '" style="height:' + H + 'px">' +
         '<div class="k-pcl" aria-hidden="true">' + place(refs, 28).map(v => '<span class="' + v.x.c + '" style="top:' + v.top.toFixed(1) + 'px"><b>' + v.x.t + '</b><br>' + v.x.q + '%' + (ip > 0 ? ' · ' + esc(pn(v.x.q)) : '') + '</span>').join('') + '</div>' +
         '<div class="k-pp" data-k="plot">' + bands.map(z => '<div class="k-pz ' + z[0] + '" aria-hidden="true" style="top:' + z[1].toFixed(1) + 'px;height:' + Math.max(0, z[2] - z[1]).toFixed(1) + 'px"><span>' + (z[2] - z[1] >= 18 ? z[3] : '') + '</span></div>').join('') +
           refs.map(v => '<i class="k-pl ' + v.c + '" style="top:' + yOf(v.q).toFixed(1) + 'px"></i>').join('') +
-          (hist ? '<svg class="k-hs" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><line class="nw" x1="' + HX + '" x2="' + HX + '" y1="0" y2="' + H + '"></line><path d="' + path + '"></path>' + (last ? '<line class="to" x1="' + last.x.toFixed(2) + '" y1="' + last.y.toFixed(1) + '" x2="100" y2="' + last.y.toFixed(1) + '"></line>' : '') + '</svg>' : '') +
+          (hist ? '<svg class="k-hs" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><line class="nw" x1="' + vx.toFixed(2) + '" x2="' + vx.toFixed(2) + '" y1="0" y2="' + H + '"></line><path d="' + path + '"></path>' + (last ? '<line class="to" x1="' + last.x.toFixed(2) + '" y1="' + last.y.toFixed(1) + '" x2="100" y2="' + last.y.toFixed(1) + '"></line>' : '') + '</svg>' : '') +
           '<div class="k-ph" aria-hidden="true"><span></span></div>' +
           '<input type="range" class="k-pr" min="' + floorQ + '" max="' + hi + '" step="1" value="' + start + '" aria-label="到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + '的价格，相对初始价"></div></div>' +
-        (hist ? '<div class="k-pax" aria-hidden="true"><span>一年前</span><span style="left:' + HX + '%">' + endTxt + '</span><span>到期</span></div>' : '');
+        (hist ? '<div class="k-pax" aria-hidden="true"><span>' + (vx < 22 ? '' : '一年前') + '</span><span style="left:' + Math.max(vx, 13).toFixed(1) + '%">' + vTxt + '</span><span>到期</span></div>' : ''); 
+
       host.innerHTML = stack('k-heads', heads.map(h => '<h3 class="k-name" style="margin:0 0 4px;font-size:19px">' + h + '</h3>'), -1) +
         stack('k-res', results, -1) + '<p class="k-sr" data-k="zone" aria-live="polite"></p>' +
-        '<p class="k-sub" style="margin:12px 0 8px">请上下拖动下面的横线：到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '的价格</p>' + chart +
+        '<p class="k-sub" style="margin:12px 0 8px">请上下拖动下面的横线：到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + '的价格</p>' +
+        
+
+        '<p class="k-pt"><b>' + esc(n.weak || n.und[0] || '') + '</b>' + (ip > 0 && n.psym ? '<span>股价（' + esc(String(n.psym).trim()) + '）</span>' : '') + '</p>' + chart +
         (hist ? '<p class="k-cap">左边是过去一年每周收市价，只供参考，并非预测。</p>' : '') +
         '<div class="k-val"><button type="button" class="step" data-d="-1" aria-label="调低股价">−</button><output></output><button type="button" class="step" data-d="1" aria-label="调高股价">+</button></div>' +
         '<p class="fine">名义金额 ' + money(n, n.notional) + '，挂钩' + n.und.map(esc).join('及') + '，行使价为初始价 ' + st + '%' + (ko ? '，敲出价 ' + ko + '%' : '') + '，年息 ' + Math.round(n.couponPa * 100) + '%。' + (ip > 0 ? esc(n.weak || n.und[0]) + '的初始价为 ' + esc(px(100)) + '。' : '') + (n.now ? '较弱一只（' + esc(n.weak) + '）现价约为初始价 ' + Math.round(n.now * 100) + '%。' : '') + (ko ? '是否提前赎回按各观察日判断，本页以到期价格简化显示。' : '') + '只用于说明您已持有的票据，并非推介。</p>';
