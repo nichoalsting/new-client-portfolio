@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.87';
+  const ENGINE_VERSION = '1.12.88';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3304,10 +3304,27 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const step = t => { if (!live) return; if (t0 == null) t0 = t; const k = Math.min(1, (t - t0) / 280), e = 1 - Math.pow(1 - k, 3); w.scrollTo(0, Math.round(y + (to - y) * e)); if (k < 1) raf(step); else stop(); };
     raf(step);
   }
+  
+
+  function sink(dk) {
+    const w = dk && win(dk); if (!w || !w.scrollTo || !dk.getBoundingClientRect || dk.isConnected === false) return;
+    const H = w.innerHeight || 0, gap = H - dk.getBoundingClientRect().bottom; if (!(H > 0) || gap < 2) return;
+    const y = w.scrollY || w.pageYOffset || 0, to = Math.max(0, Math.round(y - gap)); if (to === Math.round(y)) return;
+    if (revealing) revealing();
+    const calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches, raf = w.requestAnimationFrame && w.requestAnimationFrame.bind(w);
+    if (calm || !raf) { w.scrollTo(0, to); return; }
+    let t0 = null, live = true; const opts = { passive: true, capture: true };
+    const stop = () => { if (!live) return; live = false; revealing = null; w.removeEventListener('wheel', stop, opts); };
+    w.addEventListener('wheel', stop, opts); revealing = stop;
+    const step = t => { if (!live) return; if (t0 == null) t0 = t; const k = Math.min(1, (t - t0) / 240), e = 1 - Math.pow(1 - k, 3); w.scrollTo(0, Math.round(y + (to - y) * e)); if (k < 1) raf(step); else stop(); };
+    raf(step);
+  }
    
   const stack = (cls, variants, at) => '<div class="k-stack ' + cls + '">' + variants.map((h, i) => '<div aria-hidden="' + (i !== at) + '">' + h + '</div>').join('') + '</div>';
   const pickOf = (cell, i) => { if (cell) [...cell.children].forEach((c, k) => c.setAttribute('aria-hidden', String(k !== i))); };
   
+
+  const WAVE = 0.04; 
 
   const THUMB = 34, NEAR = 40, SLOP = 6, TAP = 10; 
 
@@ -3720,8 +3737,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
         const N = Math.max(8, Math.min(40, Math.round((n.months || 6) * 4.35))); let seed = 7; for (const ch of String(n.und.join('+')) + n.maturity) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
         const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         const W = [0]; for (let i = 1; i <= N; i++) { const u = Math.max(1e-9, rnd()), v = rnd(); W.push(W[i - 1] + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)); }
-        const p0 = hist.filter(v => v > 0).pop(), vol = Math.min(0.12, Math.max(0.015, sd));
-        return q => { let d = ''; for (let i = 0; i <= N; i++) { const f = i / N, b = W[i] - f * W[N], lv = Math.exp(Math.log(p0) + f * (Math.log(Math.max(1, q)) - Math.log(p0)) + vol * b), x = last.x + (100 - last.x) * f; d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + yOf(Math.max(lo, Math.min(hi, lv))).toFixed(1); } return d; };
+        const B = W.map((w, i) => w - i / N * W[N]), M = Math.max(1e-9, ...B.map(Math.abs));
+        const p0 = hist.filter(v => v > 0).pop(), vol = Math.min(0.12, Math.max(0.015, sd)), unit = (H - 2 * PAD) / span; 
+
+        const amp = Math.min(WAVE * (H - 2 * PAD), vol * M * p0 * unit); 
+
+        const top = yOf(hi), bot = yOf(lo);
+        return q => { const yB = yOf(q); let d = ''; for (let i = 0; i <= N; i++) { const f = i / N, y = last.y + f * (yB - last.y) - amp * B[i] / M, x = last.x + (100 - last.x) * f; d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + Math.max(top, Math.min(bot, y)).toFixed(1); } return d; };
       })();
       const ed = /^\d{4}-(\d{2})-(\d{2})$/.exec(n.histEnd || ''), endTxt = ed ? Number(ed[1]) + '月' + Number(ed[2]) + '日' : '现在';
       
@@ -3766,9 +3788,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const set = q => { q = Math.max(floorQ, Math.min(hi, Math.round(q))); if (q === Number(r.value) && ph.style.top) return; r.value = String(q); show(); };
       r.addEventListener('input', show); 
 
-      r2.addEventListener('input', () => set(Number(r2.value))); grab(r2); 
+      const dk = host.querySelector('.k-fd'), down = () => sink(dk); 
 
-      host.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => set(Number(r.value) + Number(b.dataset.d))));
+      r2.addEventListener('input', () => set(Number(r2.value))); grab(r2, { down }); 
+
+      host.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { set(Number(r.value) + Number(b.dataset.d)); down(); }));
       
 
       let pid = null, x0 = 0, y0 = 0, q0 = 0, dragging = false, tapY = 0, moved = false;
@@ -3817,7 +3841,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     return { set: (key, j) => { const i = T.findIndex(t => t.key === key); if (i >= 0 && (j === null || (j >= 0 && j < T[i].options.length))) { pick[i] = j; show(true); } },   picks: () => pick.slice(), summary: () => T.map((t, i) => (pick[i] == null ? null : t.title + '：' + t.options[pick[i]].label)).filter(Boolean) };
   }
 
-  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
+  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, sink, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
 });
 
 ;
