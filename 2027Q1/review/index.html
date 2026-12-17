@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://clientrequestmessager.19d.workers.dev; base-uri 'none'; form-action 'none'">
 <title>投资组合季度检视</title>
 <style>
-:root{color-scheme:light dark;--k-dock:calc(69px + env(safe-area-inset-bottom));
+:root{color-scheme:light dark;--k-dock:0px;
 --bg:light-dark(#ffffff,#0c1a20);--panel:light-dark(#eff5f5,#132830);--ink:light-dark(#233e48,#dbe7ea);--title:light-dark(#112f3d,#f1f7f8);--muted:light-dark(#4c6670,#9db3ba);--line:light-dark(#c6d5d6,#2a434c);
 --acc:light-dark(#006f68,#5cc8b8);--red:light-dark(#a63730,#f08a7f);--up:light-dark(#006f68,#5cc8b8);--cover:#073340;
 --eq:light-dark(#006f68,#4fb8a8);--bd:light-dark(#355979,#7fa6cf);--gd:light-dark(#a8842f,#d6b45c);--ca:light-dark(#93a7ad,#7d9299)}
@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%;touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DengXian","等线","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DengXian","等线","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,summary,input,label{touch-action:manipulation}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -146,11 +146,12 @@ body:not(.adjusted) #reset{visibility:hidden;pointer-events:none}
 .sum>div{max-width:528px;width:100%;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:8px;align-items:center;font-size:13.5px}
 .sum b{font-size:15px;color:#fff}
 body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;font-weight:700;line-height:1.5;padding:1px 6px;border-radius:4px;background:#e9c46a;color:#3a2a00}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:10px max(16px,calc((100% - 528px)/2)) calc(10px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.9),rgba(12,26,32,.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(7,51,64,.06);max-width:100%}
+/* v1.12.85 (the adviser: 「最底下查看方案、發送我的選擇果兩粒制唔好鎖定係畫面下方，會阻住啲資料顯示」): the page's two buttons sit in the page, before the closing notes */
+.dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:20px 20px 12px;border-top:1px solid var(--line)}.dock+section{border-top:1px solid var(--line)}
 .dock button{min-height:48px;border-radius:12px;font-size:16px;font-weight:700}
 .dock .b1{border:1px solid var(--acc);background:transparent;color:var(--acc)}
 .dock .b2{border:0;background:var(--acc);color:light-dark(#fff,#062a2e)}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#112f3d;color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#112f3d;color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 .empty{padding:60px 24px}
 @media(prefers-reduced-motion:reduce){.sum,.toast{transition:none}}
@@ -181,7 +182,7 @@ html.loading #app>:not(#hero),html.loading .dock,html.loading .sum{display:none}
 html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(min-width:900px){html.meeting body{zoom:1.3}}
 
-@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--panel:#eff5f5;--ink:#233e48;--title:#112f3d;--muted:#4c6670;--line:#c6d5d6;--acc:#006f68;--red:#a63730;--up:#006f68;--eq:#006f68;--bd:#355979;--gd:#a8842f;--ca:#93a7ad}.lv-r button[aria-checked="true"]{color:#fff}.gnums .m{background:#d9ecea}.pbar .base,.dot.base{background:#8fb3ba}.ok.no{background:#fdf2f1}.hold li{border-top:1px solid #dde7e8}.dock{background:rgba(255,255,255,.9)}.dock .b2{color:#fff}@media (prefers-color-scheme:dark){:root{--bg:#0c1a20;--panel:#132830;--ink:#dbe7ea;--title:#f1f7f8;--muted:#9db3ba;--line:#2a434c;--acc:#5cc8b8;--red:#f08a7f;--up:#5cc8b8;--eq:#4fb8a8;--bd:#7fa6cf;--gd:#d6b45c;--ca:#7d9299}.lv-r button[aria-checked="true"]{color:#0c1a20}.gnums .m{background:#173c40}.pbar .base,.dot.base{background:#4d7a83}.ok.no{background:#2d1818}.hold li{border-top:1px solid #1e353d}.dock{background:rgba(12,26,32,.9)}.dock .b2{color:#062a2e}}}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--panel:#eff5f5;--ink:#233e48;--title:#112f3d;--muted:#4c6670;--line:#c6d5d6;--acc:#006f68;--red:#a63730;--up:#006f68;--eq:#006f68;--bd:#355979;--gd:#a8842f;--ca:#93a7ad}.lv-r button[aria-checked="true"]{color:#fff}.gnums .m{background:#d9ecea}.pbar .base,.dot.base{background:#8fb3ba}.ok.no{background:#fdf2f1}.hold li{border-top:1px solid #dde7e8}.dock .b2{color:#fff}@media (prefers-color-scheme:dark){:root{--bg:#0c1a20;--panel:#132830;--ink:#dbe7ea;--title:#f1f7f8;--muted:#9db3ba;--line:#2a434c;--acc:#5cc8b8;--red:#f08a7f;--up:#5cc8b8;--eq:#4fb8a8;--bd:#7fa6cf;--gd:#d6b45c;--ca:#7d9299}.lv-r button[aria-checked="true"]{color:#0c1a20}.gnums .m{background:#173c40}.pbar .base,.dot.base{background:#4d7a83}.ok.no{background:#2d1818}.hold li{border-top:1px solid #1e353d}.dock .b2{color:#062a2e}}}
 </style>
 </head>
 <body>
@@ -233,12 +234,12 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  <div id="tBox"></div>
  <p class="fine">以上选择只作为与客户经理讨论的意向，并非交易指示；一切安排以客户经理确认为准。</p>
 </section>
+<nav id="dock" class="dock"><button type="button" class="b1" data-go="plans">查看方案</button><button type="button" id="share" class="b2">发送我的选择</button></nav>
 <section id="legal" class="next">
  <p class="kick">重要声明</p>
  <p class="fine">本页按假设的市场情景估算组合未来一季的可能表现，属情景分析，并非预测、投资建议或回报保证；实际结果可能超出所列范围。情景说明按 <span id="dataDate"></span> 的市场数据编制。参考跌幅上限按产品风险偏好等级设定，仅供比较。除另有注明外，金额以港元列示，未计交易成本及税费。结构性产品涉及接货风险，最坏情况可能损失大部分本金。投资涉及风险，价格可升可跌，过往表现不代表将来表现。<span id="netNote">本页的资料只在本机显示及计算，不会自动传送至任何服务器；只有在您主动发送或分享时，您的选择才会离开本机。</span>本页不会要求您付款、转账或提供密码及验证码。<span id="linkNote">链接载有您的组合数字，请勿转发他人。</span>如有疑问，欢迎联系您的客户经理。</p>
 </section>
 </main>
-<nav id="dock" class="dock"><button type="button" class="b1" data-go="plans">查看方案</button><button type="button" id="share" class="b2">发送我的选择</button></nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08","quarter":"2027年第一季","scen":{"best":{"name":"休战延长通胀降温","title":"通胀降温、休战延长、AI盈利获确认"},"base":{"name":"高息拉锯","title":"高息拉锯、休战滚动延长、油价缓降"},"worst":{"name":"AI修正关税重燃","title":"AI估值修正、加息超预期、休战破裂及油价再升"}},"roadmap":[{"when":"1月10日","title":"中美贸易休战到期","o":["延长6个月或以上","延长2至6个月","休战失效，关税回升"]},{"when":"1月及3月议息","title":"联储局加息路径","o":["1月加息后表明加息周期结束","1月及3月各加25 个基点后观望","通胀未退，累计加息75 个基点或以上"]},{"when":"1月底科技业绩","title":"大型科技公司的AI资本开支","o":["维持资本开支计划","股价波动，开支未大幅削减","大型云端商下调资本开支"]},{"when":"季内","title":"油价（布兰特）","o":["回落至80美元以下","在75至85美元区间上落","升至105美元以上"]}],"watch":{"worst":["1月10日休战失效、关税回升","FOMC累计加息≥75 个基点"],"best":["休战延长≥6个月","核心PCE按月≤0.2%"]},"decideBy":"1月10日休战到期前"},"sample":null,"relay":"https://clientrequestmessager.19d.workers.dev"};
@@ -310,7 +311,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     '.k-res ul.w{margin:2px 0 0;padding-left:1.2em;font-size:14px;line-height:1.5}.k-tail{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.k-tail:empty{display:none}.k-wh{font-size:13px!important;color:var(--muted)}',
     '.k-cta{width:100%;min-height:48px;margin:14px 0 0;border-radius:12px;border:0;background:var(--acc);color:light-dark(#fff,#062a2e);font-size:16px;font-weight:700}.k-cta:disabled{background:var(--line);color:var(--muted);cursor:default}',
     '.k-cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc);min-height:44px;font-size:15px;margin-top:10px}',
-    '.k-dock{position:sticky;bottom:var(--k-dock,0px);z-index:3;background:var(--bg);margin:10px 0 0;padding:8px 0 6px;border-top:1px solid var(--line)}.k-compass{padding-top:2px}',
+    '.k-dock{position:sticky;bottom:var(--k-dock,0px);z-index:3;background:var(--bg);background:light-dark(rgba(255,255,255,.72),rgba(12,26,32,.72));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:10px 0 0;padding:8px 0 6px;border-top:1px solid var(--line)}.k-compass{padding-top:2px}',
     '.k-rv{display:flex;align-items:baseline;gap:10px;margin:6px 0 0}.k-rv span{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--muted)}.k-rv small{display:block;min-height:1.35em;font-size:13px;font-weight:700;color:var(--title)}.k-rv b{font-size:30px;line-height:1.15;color:var(--title);font-variant-numeric:tabular-nums}.k-rv em{font-style:normal;font-size:15px;font-weight:700;color:var(--title);white-space:nowrap}',
     '.k-rv.neg b,.k-rv.neg em{color:var(--red)}.k-rv.pos b,.k-rv.pos em{color:var(--up)}',
     '.k-rw{position:relative}.k-rw[hidden],.k-czl span[hidden]{display:none}.k-rw::after{content:"";position:absolute;left:var(--m,50%);margin-left:-1px;top:11px;height:22px;width:2px;border-radius:1px;background:var(--title);opacity:.45;pointer-events:none}',
@@ -327,15 +328,17 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     '.k-czl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.k-czl span:nth-child(2){text-align:center}.k-czl span:nth-child(3){text-align:right}',
     
 
+     
+    'input[type=range]:focus,input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--acc)}input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--acc)}',
     '.k-cmsg{margin:4px 0 0;font-size:14.5px;color:var(--title);font-weight:600;line-height:1.4;min-height:1.4em}.k-csub{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4;min-height:44px}.k-csub:focus{outline:none}@media(max-width:359px){.k-csub{min-height:56px}}.k-csub.hint{color:var(--ink)}@media(max-width:389px){.k-cmsg{min-height:2.8em}}',
      
-    '.k-rw>input{z-index:1}.k-csub.nx{display:flex;align-items:center}.k-csub.nx.r{justify-content:flex-end}.k-nxb{min-height:44px;max-width:100%;margin:0;padding:3px 12px;border:1.5px solid var(--acc);border-radius:10px;background:var(--bg);color:var(--acc);font-size:13px;font-weight:700;line-height:1.3;text-align:left}',
+    '.k-rw>input{z-index:1}.k-csub.nx{display:flex;align-items:center;gap:10px}.k-nxf{flex:1;min-width:0;font-size:12.5px;line-height:1.35;color:var(--muted)}.k-nxb{flex:none;min-height:44px;max-width:60%;margin:0;padding:3px 12px;border:1.5px solid var(--acc);border-radius:10px;background:var(--bg);color:var(--acc);font-size:13px;font-weight:700;line-height:1.3;text-align:left}',
     '.k-rv,.k-rw,.k-ra{border-radius:8px;transition:box-shadow 1.2s ease-out}.k-flash .k-rv,.k-flash .k-rw,.k-flash .k-ra{box-shadow:0 0 0 2px var(--acc);transition:box-shadow .15s}',
      
     '.k-eh{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,36px);align-items:end;padding:6px 0 3px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.k-eh i{font-style:normal;text-align:center}',
     '.k-road{list-style:none;margin:0;padding:0}.k-road li{border-bottom:1px solid var(--line)}.k-er{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}',
     '.k-et{min-height:50px;padding:5px 6px 5px 0;border:0;background:transparent;text-align:left;display:flex;flex-direction:column;justify-content:center;line-height:1.3}.k-et .q{font-size:15px;font-weight:700;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.k-eo{font-style:normal;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k-eo small{font-size:12.5px;font-weight:700;color:var(--acc);margin-right:6px}.k-eo::before{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 8px 1px 1px;transition:transform .15s}',
+    '.k-eo{font-style:normal;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k-eo small{font-size:12.5px;color:var(--muted);margin-right:6px}.k-eo span{font-weight:700;color:var(--title)}.k-eo span.w{color:var(--red)}.k-eo span.b{color:var(--up)}.k-eo::before{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 8px 1px 1px;transition:transform .15s}',
     '.k-road li.open .q,.k-road li.open .k-eo{white-space:normal}.k-road li.open .k-eo::before{transform:rotate(45deg);margin-bottom:3px}',
     '.k-lt{display:grid;grid-template-columns:repeat(3,36px)}.k-lt button{min-height:50px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}',
     '.k-lt button::before{content:"";box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:2px solid var(--c);opacity:.5;transition:transform .15s,opacity .15s,background .15s}.k-lt button[data-t="-1"]{--c:var(--red)}.k-lt button[data-t="0"]{--c:var(--mid)}.k-lt button[data-t="1"]{--c:var(--up)}',
@@ -452,6 +455,16 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
   }
   
 
+  
+
+  function reveal(el) {
+    const w = el && win(el), doc = el && el.ownerDocument; if (!w || !w.scrollTo || !el.getBoundingClientRect || el.isConnected === false) return;
+    const bar = doc.querySelector('.sum.on'), top = bar ? bar.getBoundingClientRect().bottom : 0, b = el.getBoundingClientRect(), H = w.innerHeight || 0; if (!(H > 0)) return;
+    const y = w.scrollY || w.pageYOffset || 0, to = Math.max(0, Math.round(y + Math.min(b.top - top - 8, b.bottom - H)));
+    if (Math.abs(to - y) < 8) return;
+    const calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { w.scrollTo({ top: to, left: 0, behavior: calm ? 'auto' : 'smooth' }); } catch (_) { w.scrollTo(0, to); }
+  }
    
   const stack = (cls, variants, at) => '<div class="k-stack ' + cls + '">' + variants.map((h, i) => '<div aria-hidden="' + (i !== at) + '">' + h + '</div>').join('') + '</div>';
   const pickOf = (cell, i) => { if (cell) [...cell.children].forEach((c, k) => c.setAttribute('aria-hidden', String(k !== i))); };
@@ -544,7 +557,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     }
     
 
-    radios(el, '[data-s]', b => steady(b, () => { show(b.dataset.s); if (m.onPick) m.onPick(b.dataset.s); }));
+    radios(el, '[data-s]', b => { steady(b, () => { show(b.dataset.s); if (m.onPick) m.onPick(b.dataset.s); }); reveal(el); });
     show(cur);
     return { show, refresh: () => show(cur), current: () => cur };
   }
@@ -638,7 +651,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
           '<div class="k-al" hidden><p class="k-alh"></p><div class="k-alb" aria-hidden="true">' + keys.map(k => '<i data-k="' + k + '" style="background:' + ALLOC_COLOR[k] + ';width:0"></i>').join('') + '</div><ul class="k-all">' + keys.map(k => '<li data-k="' + k + '"><i style="background:' + ALLOC_COLOR[k] + '"></i><span>' + esc(lab[k]) + '</span><b></b><small></small></li>').join('') + '</ul></div>' +
           '<div class="k-stack k-tail"></div><p class="k-same"></p></div>' + (ctl ? '<div class="k-dock">' + ctl + '</div>' : '') + '<p class="k-sr" aria-live="polite"></p>';
         r = el.querySelector('input'); res = el.querySelector('.k-res'); sr = el.querySelector('.k-sr');
-        if (r) { r.addEventListener('input', () => { fill(r); const k = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); if (k !== at) { at = k; steady(r, () => show(false, true)); } }); grab(r); }
+        if (r) { r.addEventListener('input', () => { fill(r); const k = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); if (k !== at) { at = k; steady(r, () => show(false, true)); } }); r.addEventListener('change', () => reveal(el)); grab(r); }
       }
       
 
@@ -647,7 +660,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       tail.innerHTML = tails.some(Boolean) ? tails.map(h => '<div aria-hidden="true">' + h + '</div>').join('') : '';
       show(true);
     }
-    on(el, 'click', 'stops', ev => { const b = ev.target.closest('.k-st button'); if (b && el.contains(b)) { const k = Number(b.dataset.i); if (k !== at) { at = k; steady(b, () => show(false, true)); } } });
+    on(el, 'click', 'stops', ev => { const b = ev.target.closest('.k-st button'); if (b && el.contains(b)) { const k = Number(b.dataset.i); if (k !== at) { at = k; steady(b, () => show(false, true)); } reveal(el); } });
     arrows(el, '.k-st button');
     set(m);
     return { set, pick: id => { const k = plans.findIndex(p => p.id === id); if (k >= 0) { at = k; show(true); } }, current: () => plans[at] || null, control: () => kind };
@@ -727,6 +740,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
         for (const b of li.querySelectorAll('[role=radio]')) { const on = Number(b.dataset.t) === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; } 
 
         if (eo.textContent !== ev[i].o[1 - v]) eo.textContent = ev[i].o[1 - v];
+        eo.className = v < 0 ? 'w' : v > 0 ? 'b' : ''; 
+
       }
       const chance = id => L[id] + '情景（机会 ' + pct(m.scen[id].prob) + '）。';
       msg.textContent = end ? '各事件均取' + L[end] + '结果，即' + chance(end)
@@ -737,9 +752,12 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       const edge = n0 && end ? (t < 0 ? -1 : 1) : 0, nx = edge && m.onPlan && !moved ? further(S, edge) : null;
       if (nx) {
         const worst = fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + '（机会 ' + pct(m.scen.worst.prob) + '）' : '最低 ' + pct(nx.lo, true), high = '最高 ' + pct(nx.hi, true);
-        const txt = '改为' + qn(nx) + '：' + (edge > 0 ? high + '，' + worst : worst + '，' + high), cls = 'k-csub nx ' + (edge < 0 ? 'l' : 'r'); 
+        
 
-        if (sub.className !== cls || !sub.firstChild || sub.firstChild.textContent !== txt || sub.firstChild.dataset.id !== String(nx.id)) { sub.className = cls; sub.innerHTML = '<button type="button" class="k-nxb" data-k="next" data-id="' + esc(String(nx.id)) + '" data-d="' + edge + '">' + esc(txt) + '</button>'; }
+        const txt = '改为' + qn(nx), fig = edge > 0 ? high + '，' + worst : worst + '，' + high, cls = 'k-csub nx'; 
+
+        const b0 = sub.querySelector('.k-nxb'), s0 = sub.querySelector('.k-nxf');
+        if (sub.className !== cls || !b0 || !s0 || b0.textContent !== txt || s0.textContent !== fig || b0.dataset.id !== String(nx.id)) { sub.className = cls; sub.innerHTML = '<button type="button" class="k-nxb" data-k="next" data-id="' + esc(String(nx.id)) + '" data-d="' + edge + '" aria-describedby="' + uid + 'nf">' + esc(txt) + '</button><span class="k-nxf" id="' + uid + 'nf">' + esc(fig) + '</span>'; }
       } else {
         const line = moved || (mid ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '') || (r && !rw.hidden ? '拖动回报，上面各事件的结果会相应更改。' : '');
         sub.className = 'k-csub' + (moved ? ' hint' : ''); if (sub.firstChild && sub.firstChild.nodeType === 1) sub.innerHTML = ''; if (sub.textContent !== line) sub.textContent = line;
@@ -776,7 +794,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
     }
     function step() { if (raw != null) toReturn(raw); show(); }
-    on(sub, 'click', 'next', e => { const b = e.target.closest('[data-k="next"]'); if (b) next(b.dataset.id); });
+    on(sub, 'click', 'next', e => { const b = e.target.closest('[data-k="next"]'); if (b) { next(b.dataset.id); reveal(el); } });
     on(road, 'click', 'ev', e => {
       const b = e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
       if (b.classList.contains('k-et')) { 
@@ -791,6 +809,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       
 
       on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(-n0, Math.min(n0, k))); show(); });
+      on(r, 'change', 'reveal', () => reveal(el));
       grab(r, { down: () => { raw = null; if (moved) { moved = ''; if (say) say.textContent = ''; show(true); } }, up: () => { raw = null; show(true); } }); 
 
     }
@@ -937,7 +956,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     return { set: (key, j) => { const i = T.findIndex(t => t.key === key); if (i >= 0 && (j === null || (j >= 0 && j < T[i].options.length))) { pick[i] = j; show(true); } },   picks: () => pick.slice(), summary: () => T.map((t, i) => (pick[i] == null ? null : t.title + '：' + t.options[pick[i]].label)).filter(Boolean) };
   }
 
-  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
+  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
 });
 
 ;
