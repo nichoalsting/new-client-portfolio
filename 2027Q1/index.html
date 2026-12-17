@@ -62,23 +62,24 @@ h2{font-size:23px;font-weight:700;margin-bottom:14px}
 /* adjusted note */
 .chip{margin-left:8px;padding:1px 8px;border-radius:6px;background:#e9c46a;color:#3a2a00;font-size:13px;font-weight:700}
 /* controls */
-.ctl{padding:12px 0;border-bottom:1px solid var(--line)}
-.ctl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ctl-h label{font-size:16px;font-weight:600;color:var(--title)}
-.ctl-h output{font-size:21px;font-weight:700;color:var(--title)}
+.ctl{padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.ctl-h{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.ctl-h label{font-size:16px;font-weight:600;color:var(--title);flex:none}
+.ctl-h output{font-size:21px;font-weight:700;color:var(--title);flex:none;margin-left:auto}
 .ctl.changed .ctl-h output{color:var(--acc)}
 .ctl.changed{box-shadow:inset 3px 0 0 var(--acc);padding-left:10px}
 .ctl-h output small{font-size:13px;font-weight:400;color:var(--muted);margin-left:2px}
-.ctl-r{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:4px}
+.ctl-r{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:2px}
 .step{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1;color:var(--title)}
-.ctl-w{font-size:13px;color:var(--muted);text-align:right;margin-top:4px;min-height:1.6em}
+.ctl-w{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
+@media(max-width:359px){.ctl-h{gap:4px}.ctl-h output{font-size:19px}.ctl-w{font-size:12px}}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) var(--p,0%),var(--line) var(--p,0%))}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
 input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
-.lv-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.lv-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:6px}
 .lv-r button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--title);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px}
 .lv-r button b{font-size:18px;line-height:1.2}.lv-r button span{font-size:13px;color:var(--muted)}
 .lv-r button[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1a20)}.lv-r button[aria-checked="true"] span{color:inherit}
@@ -175,18 +176,18 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 <section id="adjust">
  <p class="kick">试算</p>
  <h2>调整条件，方案即时更新</h2>
- <div class="ctl"><div class="ctl-h"><label for="cAmount">投资金额</label><output id="oAmount" for="cAmount"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="amount" data-d="-1" aria-label="减少金额">−</button><input id="cAmount" type="range" aria-label="投资金额"><button type="button" class="step" data-step="amount" data-d="1" aria-label="增加金额">+</button></div><div id="wAmount" class="ctl-w"></div></div>
- <div class="ctl"><div class="ctl-h"><label for="cYears">投资期</label><output id="oYears" for="cYears"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="years" data-d="-1" aria-label="缩短投资期">−</button><input id="cYears" type="range" aria-label="投资期"><button type="button" class="step" data-step="years" data-d="1" aria-label="延长投资期">+</button></div><div id="wYears" class="ctl-w"></div></div>
- <div class="ctl"><div class="ctl-h"><label for="cAge">年龄</label><output id="oAge" for="cAge"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div><div id="wAge" class="ctl-w"></div></div>
- <div class="ctl"><div class="ctl-h"><label for="cCash">保留现金类比例</label><output id="oCash" for="cCash"></output></div>
-  <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div><div id="wCash" class="ctl-w"></div></div>
- <div class="ctl" id="lvCtl"><div class="ctl-h"><label id="lLevel">风险问卷等级</label><output id="oLevel"></output></div>
-  <div id="cLevel" class="lv-r" role="radiogroup" aria-labelledby="lLevel"></div><div id="wLevel" class="ctl-w"></div></div>
- <div class="ctl" id="phCtl"><div class="ctl-h"><label id="lPhase">投入方式</label><output id="oPhase"></output></div>
-  <div id="cPhase" class="lv-r" role="radiogroup" aria-labelledby="lPhase"><button type="button" role="radio" data-ph="0"><b>一次投入</b><span>即时按方案买入</span></button><button type="button" role="radio" data-ph="1"><b>分3个月</b><span>每月四成、三成、三成</span></button></div><div id="wPhase" class="ctl-w"></div></div>
+ <div class="ctl"><div class="ctl-h"><label for="cAmount">投资金额</label><span id="wAmount" class="ctl-w"></span><output id="oAmount" for="cAmount"></output></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="amount" data-d="-1" aria-label="减少金额">−</button><input id="cAmount" type="range" aria-label="投资金额"><button type="button" class="step" data-step="amount" data-d="1" aria-label="增加金额">+</button></div></div>
+ <div class="ctl"><div class="ctl-h"><label for="cYears">投资期</label><span id="wYears" class="ctl-w"></span><output id="oYears" for="cYears"></output></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="years" data-d="-1" aria-label="缩短投资期">−</button><input id="cYears" type="range" aria-label="投资期"><button type="button" class="step" data-step="years" data-d="1" aria-label="延长投资期">+</button></div></div>
+ <div class="ctl"><div class="ctl-h"><label for="cAge">年龄</label><span id="wAge" class="ctl-w"></span><output id="oAge" for="cAge"></output></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="age" data-d="-1" aria-label="减少年龄">−</button><input id="cAge" type="range" aria-label="年龄"><button type="button" class="step" data-step="age" data-d="1" aria-label="增加年龄">+</button></div></div>
+ <div class="ctl"><div class="ctl-h"><label for="cCash">保留现金类比例</label><span id="wCash" class="ctl-w"></span><output id="oCash" for="cCash"></output></div>
+  <div class="ctl-r"><button type="button" class="step" data-step="cash" data-d="-1" aria-label="减少现金类">−</button><input id="cCash" type="range" aria-label="保留现金类比例"><button type="button" class="step" data-step="cash" data-d="1" aria-label="增加现金类">+</button></div></div>
+ <div class="ctl" id="lvCtl"><div class="ctl-h"><label id="lLevel">风险问卷等级</label><span id="wLevel" class="ctl-w"></span><output id="oLevel"></output></div>
+  <div id="cLevel" class="lv-r" role="radiogroup" aria-labelledby="lLevel"></div></div>
+ <div class="ctl" id="phCtl"><div class="ctl-h"><label id="lPhase">投入方式</label><span id="wPhase" class="ctl-w"></span><output id="oPhase"></output></div>
+  <div id="cPhase" class="lv-r" role="radiogroup" aria-labelledby="lPhase"><button type="button" role="radio" data-ph="0"><b>一次投入</b><span>即时按方案买入</span></button><button type="button" role="radio" data-ph="1"><b>分3个月</b><span>每月四成、三成、三成</span></button></div></div>
  <p id="calcErr" class="err" hidden></p>
  <button id="reset" type="button" class="ghost">恢复客户经理的原方案</button>
 </section>
@@ -216,7 +217,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
  <p class="kick">本季路线图</p>
  <h2>拖动回报，查看事件结果及仓位</h2>
  <div id="rBox"></div>
- <p class="fine">三个情景是整体假设。各事件比重相同，未按持仓对个别事件的敏感度加权；拖动回报时显示的只是其中一个事件组合，其他组合也可得出相同数字。回报拉杆的两端，是可试算的各等级在三个情景下最低及最高的一季回报；拉杆上较粗的一段是所选等级的范围。在该范围的一端按住拉杆约两秒，页面会列出下一个范围较广的等级及其最差情景的数字；继续拖动即按该等级试算，与在「方案取舍」选择相同。每次按住只改一个等级；如需改回范围较窄的等级，请在「方案取舍」重新选择。介乎两个情景之间的数字，是按所选结果在模型的情景数字之间按比例估算，并非另一项预测，只供参考。</p>
+ <p class="fine">三个情景是整体假设，各事件比重相同；拖动时显示的仅为其中一种组合。拉杆两端是可试算的各等级在三个情景下最低及最高的一季回报，较粗一段是所选等级的范围；拉到一端时，下方按钮可改为范围较广的等级，改回较窄的等级请在「方案取舍」选择。中间的数字按比例估算，并非预测，只供参考。</p>
 </section>
 <section id="hold">
  <p class="kick">配置</p>
@@ -529,7 +530,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.80';
+  const ENGINE_VERSION = '1.12.81';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3125,9 +3126,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '.k-czl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.k-czl span:nth-child(2){text-align:center}.k-czl span:nth-child(3){text-align:right}',
     
 
-    '.k-cmsg{margin:4px 0 0;font-size:14.5px;color:var(--title);font-weight:600;line-height:1.4;min-height:1.4em}.k-csub{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4;min-height:2.8em}.k-csub.hint{color:var(--ink)}@media(max-width:389px){.k-cmsg{min-height:2.8em}}',
+    '.k-cmsg{margin:4px 0 0;font-size:14.5px;color:var(--title);font-weight:600;line-height:1.4;min-height:1.4em}.k-csub{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4;min-height:44px}.k-csub:focus{outline:none}@media(max-width:359px){.k-csub{min-height:56px}}.k-csub.hint{color:var(--ink)}@media(max-width:389px){.k-cmsg{min-height:2.8em}}',
      
-    '.k-rw>input{z-index:1}.k-un{position:absolute;top:5px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--title);opacity:0;pointer-events:none;transform:scale(1)}.k-un.go{opacity:.3;transform:scale(1.9);transition:transform 2s linear}.k-un.on{opacity:.45;background:var(--acc);transform:scale(1.9)}',
+    '.k-rw>input{z-index:1}.k-csub.nx{display:flex;align-items:center}.k-csub.nx.r{justify-content:flex-end}.k-nxb{min-height:44px;max-width:100%;margin:0;padding:3px 12px;border:1.5px solid var(--acc);border-radius:10px;background:var(--bg);color:var(--acc);font-size:13px;font-weight:700;line-height:1.3;text-align:left}',
+    '.k-rv,.k-rw,.k-ra{border-radius:8px;transition:box-shadow 1.2s ease-out}.k-flash .k-rv,.k-flash .k-rw,.k-flash .k-ra{box-shadow:0 0 0 2px var(--acc);transition:box-shadow .15s}',
      
     '.k-eh{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,36px);align-items:end;padding:6px 0 3px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.k-eh i{font-style:normal;text-align:center}',
     '.k-road{list-style:none;margin:0;padding:0}.k-road li{border-bottom:1px solid var(--line)}.k-er{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}',
@@ -3143,10 +3145,15 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '.k-opt{display:grid;gap:6px}.k-opt button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--title);line-height:1.35;display:grid;grid-template-columns:10px minmax(0,1fr);gap:9px;align-items:center;transition:background .15s,transform .1s}',
     '.k-opt button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}.k-opt button[data-t="-1"]{--c:var(--red)}.k-opt button[data-t="0"]{--c:var(--mid)}.k-opt button[data-t="1"]{--c:var(--up)}',
     '.k-opt button[aria-checked="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg);font-weight:700}',
-    '.k-zones{position:relative;display:flex;gap:3px;height:34px;margin:0 14px}.k-zones div{border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--title);opacity:.45;transition:opacity .2s;white-space:nowrap;overflow:hidden}.k-zones div.on{opacity:1}',
-    '.k-zones .z1{background:light-dark(#f1d0cc,#5a2a26)}.k-zones .z2{background:var(--good)}.k-zones .z3{background:light-dark(#d5e1ee,#22384f)}',
-    '.k-cap{margin:2px 14px 0;font-size:12.5px;color:var(--muted)}',
-    '.k-marks{position:relative;height:30px;margin:4px 14px 0}.k-marks.two{height:50px}.k-marks.three{height:70px}.k-marks span{position:absolute;top:0;transform:translateX(-50%);font-size:12.5px;color:var(--muted);text-align:center;line-height:1.25;white-space:nowrap}.k-marks span.low{top:20px}.k-marks span.low2{top:40px}.k-marks span.l{transform:none;text-align:left}.k-marks span.l::before{margin-left:0}.k-marks span.r{transform:translateX(-100%);text-align:right}.k-marks span.r::before{margin-right:0}.k-marks span::before{content:"";display:block;width:8px;height:8px;border-radius:50%;margin:0 auto 2px;background:var(--c)}.k-marks span.low::before{height:12px;width:2px;border-radius:0;margin-bottom:0;opacity:.6}.k-marks span.low2::before{height:12px}',
+    '.k-pc{display:grid;grid-template-columns:84px minmax(0,1fr) 64px;gap:6px;margin:0 0 4px}.k-pcl,.k-pcr{position:relative}.k-pcl span{position:absolute;right:0;font-size:11.5px;line-height:14px;color:var(--muted);text-align:right;white-space:nowrap}.k-pcl b{font-weight:700;color:var(--title)}',
+    '.k-pcr span{position:absolute;left:0;display:flex;align-items:center;gap:4px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}.k-pcr span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}',
+    '.k-pp{position:relative;border-radius:8px;overflow:hidden;background:var(--panel);touch-action:pan-y;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.k-pp:focus-within{outline:2px solid var(--acc);outline-offset:2px}',
+    '.k-pz{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;opacity:.45;transition:opacity .2s;pointer-events:none}.k-pz.on{opacity:1}.k-pz span{font-size:12px;font-weight:700;color:var(--title);white-space:nowrap}',
+    '.k-pz.z1{background:light-dark(#f1d0cc,#5a2a26)}.k-pz.z2{background:var(--good)}.k-pz.z3{background:light-dark(#d5e1ee,#22384f)}',
+    '.k-pl{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:1.5px dashed var(--muted);pointer-events:none}.k-pm{position:absolute;right:5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg);pointer-events:none}',
+    '.k-ph{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:2.5px solid var(--title);z-index:2;pointer-events:none}.k-ph span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:999px;background:var(--title);color:var(--bg);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.k-ph span::before{content:"↕ "}@media(max-width:359px){.k-ph span{padding:3px 7px}.k-ph span::before{content:none}}',
+    '.k-pr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}',
+    '.k-cap{margin:4px 0 0;font-size:12.5px;color:var(--muted)}',
     '.k-kv{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14.5px}.k-kv dt{color:var(--muted)}.k-kv dd{margin:0;text-align:right;font-weight:700;color:var(--title)}.k-kv dd.neg{color:var(--red)}.k-kv dd.pos{color:var(--up)}',
     '.k-qh{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 6px}.k-qh h2{margin:0}',
     '.k-ring{width:64px;height:64px}.k-ring circle{fill:none;stroke-width:7}.k-ring .t{stroke:var(--panel)}.k-ring .v{stroke:var(--acc);stroke-linecap:round;transform:rotate(-90deg);transform-origin:32px 32px;transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)}',
@@ -3156,7 +3163,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '.k-task .tt{margin:0;font-size:16px;font-weight:700;color:var(--title);line-height:1.35}.k-task .tt small{display:block;font-size:13px;font-weight:400;color:var(--muted)}',
     '.k-task .k-opt{padding-left:34px}.k-task .k-opt button{--c:var(--acc);grid-template-columns:14px minmax(0,1fr)}.k-task .k-opt button::before{background:transparent;border:2px solid var(--muted);width:14px;height:14px}',
     '.k-task .k-opt button[aria-checked="true"]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--bg)}.k-task .k-opt button small{display:block;font-weight:400;font-size:13px;color:var(--muted)}',
-    '@media(prefers-reduced-motion:reduce){.k-seg button,.k-opt button,.k-cta,.k-zones div,.k-stops button,.k-pb i,.k-dv i,.k-span i,.k-span s,.k-alb i,.k-ring .v,.k-task .ck,.k-pick button,.k-lt button::before,.k-eo::before,.k-un.go{transition:none!important}.k-un.go{transform:scale(1.3)}}',
+    '@media(prefers-reduced-motion:reduce){.k-seg button,.k-opt button,.k-cta,.k-pz,.k-stops button,.k-pb i,.k-dv i,.k-span i,.k-span s,.k-alb i,.k-ring .v,.k-task .ck,.k-pick button,.k-lt button::before,.k-eo::before,.k-rv,.k-rw,.k-ra{transition:none!important}}',
      
     '.k-val,.k-stops{position:relative;z-index:1}.k-size{display:block;height:0;overflow:hidden;visibility:hidden}',
     '@media(min-width:375px){.k-lt{grid-template-columns:repeat(3,40px)}.k-eh{grid-template-columns:minmax(0,1fr) repeat(3,40px)}}'
@@ -3240,6 +3247,48 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }
     return out;
   }
+  
+
+  
+
+  const LIFT_GAP = 8;
+  function pinTop(doc) { const s = doc.getElementById('sum'), w = doc.defaultView; if (!s || s.hidden || !w || !w.getComputedStyle || w.getComputedStyle(s).display === 'none') return 0; return s.offsetHeight || 0; }
+   
+  function liftBy(box, top) {
+    const doc = box.ownerDocument, w = win(box), se = doc.scrollingElement || doc.documentElement;
+    const want = (top == null ? pinTop(doc) + LIFT_GAP : top), y = w.scrollY || w.pageYOffset || 0, d = box.getBoundingClientRect().top - want;
+    const room = d > 0 ? Math.max(0, (se.scrollHeight || 0) - (w.innerHeight || 0) - y) : y, go = d > 0 ? Math.min(d, room) : Math.max(d, -room); 
+
+    return Math.abs(go) >= 4 ? go : 0;
+  }
+  const pending = box => { const d = box && box.ownerDocument; return !!d && ((d.__kWait && d.__kWait.box === box) || (d.__kLift && d.__kLift.box === box)); };
+  function press(doc, down) {
+    if (!doc) return; doc.__kDown = !!down; if (down) return;
+    const p = doc.__kWait; doc.__kWait = null; if (p) lift(p.box, p.fn, p.top);
+  }
+  function lift(box, fn, top) {
+    const doc = box && box.ownerDocument, w = doc && win(box);
+    if (!w || !box.getBoundingClientRect || !w.scrollBy || box.isConnected === false || !(doc.scrollingElement || doc.documentElement)) return fn();
+    const cur = doc.__kLift;
+    if (cur && cur.box === box) { cur.fn = fn; return; } 
+
+    const go = liftBy(box, top);
+    if (!go) { if (doc.__kWait && doc.__kWait.box === box) doc.__kWait = null; return fn(); }
+    if (doc.__kDown) { doc.__kWait = { box, fn, top }; return; } 
+
+    if (cur) { doc.__kLift = null; cur.dead = true; if (cur.box.isConnected !== false) cur.fn(); } 
+
+    if (still(box)) { try { w.scrollBy({ top: go, left: 0, behavior: 'instant' }); } catch (_) { w.scrollBy(0, go); } return fn(); }
+    const y0 = w.scrollY || w.pageYOffset || 0, job = doc.__kLift = { box, fn, dead: false }, t0 = w.performance.now(); let last = y0, calm = 0, began = false;
+    try { w.scrollBy({ top: go, left: 0, behavior: 'smooth' }); } catch (_) { w.scrollBy(0, go); }
+    (function wait() { 
+
+      if (job.dead) return;
+      const now = w.scrollY || w.pageYOffset || 0, t = w.performance.now() - t0; if (Math.abs(now - y0) >= 1) began = true; calm = Math.abs(now - last) < 0.5 ? calm + 1 : 0; last = now;
+      if ((began && calm >= 4) || (!began && t > 250) || t > 900) { doc.__kLift = null; job.dead = true; if (box.isConnected !== false) job.fn(); return; }
+      w.requestAnimationFrame(wait);
+    })();
+  }
    
   const stack = (cls, variants, at) => '<div class="k-stack ' + cls + '">' + variants.map((h, i) => '<div aria-hidden="' + (i !== at) + '">' + h + '</div>').join('') + '</div>';
   const pickOf = (cell, i) => { if (cell) [...cell.children].forEach((c, k) => c.setAttribute('aria-hidden', String(k !== i))); };
@@ -3264,7 +3313,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
       v = Math.max(lo, Math.min(hi, v)); if (v === last) return; last = v; r.value = String(v); send('input');
     }
-    const hold = () => { if (!held) { held = true; if (st.o.down) st.o.down(); } };
+    const hold = () => { if (!held) { held = true; press(doc, true); if (st.o.down) st.o.down(); } };
     const start = () => { drag = true; try { box.setPointerCapture(id); } catch (_) {   } focus(); hold(); }; 
 
     function finish(e, cancelled) {
@@ -3272,7 +3321,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       if (e && !cancelled && !drag && touch && far && Math.abs(e.clientX - x0) < TAP && Math.abs(e.clientY - y0) < TAP) { focus(); hold(); put(e.clientX); } 
 
       try { box.releasePointerCapture(id); } catch (_) {   }
-      const moved = last != null, was = held; id = null; drag = false; held = false; last = null; if (was && st.o.up) st.o.up(); if (moved) send('change');
+      const moved = last != null, was = held; id = null; drag = false; held = false; last = null; if (was && st.o.up) st.o.up(); if (moved) send('change'); if (was) press(doc, false); 
+
     }
     box.addEventListener('pointerdown', e => {
       if (r.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -3330,7 +3380,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       pickOf(el.querySelector('.k-oks'), IDS.indexOf(id));
       first = false;
     }
-    radios(el, '[data-s]', b => { show(b.dataset.s); if (m.onPick) m.onPick(b.dataset.s); });
+    radios(el, '[data-s]', b => lift(el, () => { show(b.dataset.s); if (m.onPick) m.onPick(b.dataset.s); })); 
+
     show(cur);
     return { show, refresh: () => show(cur), current: () => cur };
   }
@@ -3422,7 +3473,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
           '<div class="k-al" hidden><p class="k-alh"></p><div class="k-alb" aria-hidden="true">' + keys.map(k => '<i data-k="' + k + '" style="background:' + ALLOC_COLOR[k] + ';width:0"></i>').join('') + '</div><ul class="k-all">' + keys.map(k => '<li data-k="' + k + '"><i style="background:' + ALLOC_COLOR[k] + '"></i><span>' + esc(lab[k]) + '</span><b></b><small></small></li>').join('') + '</ul></div>' +
           '<div class="k-stack k-tail"></div><p class="k-same"></p></div><p class="k-sr" aria-live="polite"></p>';
         r = el.querySelector('input'); res = el.querySelector('.k-res'); sr = el.querySelector('.k-sr');
-        if (r) { r.addEventListener('input', () => { const k = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); if (k !== at) { at = k; show(false, true); } else { r.value = at; fill(r); } }); grab(r); }
+        if (r) { r.addEventListener('input', () => { fill(r); const k0 = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); for (const x of el.querySelectorAll('.k-st button')) x.setAttribute('aria-checked', String(Number(x.dataset.i) === k0)); lift(el, () => { const k = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); if (k !== at) { at = k; show(false, true); } else { r.value = at; fill(r); } }); }); grab(r); } 
+
       }
       
 
@@ -3431,7 +3483,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       tail.innerHTML = tails.some(Boolean) ? tails.map(h => '<div aria-hidden="true">' + h + '</div>').join('') : '';
       show(true);
     }
-    on(el, 'click', 'stops', ev => { const b = ev.target.closest('.k-st button'); if (b && el.contains(b)) { const k = Number(b.dataset.i); if (k !== at) { at = k; show(false, true); } } });
+    on(el, 'click', 'stops', ev => { const b = ev.target.closest('.k-st button'); if (b && el.contains(b)) { const k = Number(b.dataset.i); for (const x of el.querySelectorAll('.k-st button')) x.setAttribute('aria-checked', String(x === b)); if (r) { r.value = String(k); fill(r); } lift(el, () => { if (k !== at) { at = k; show(false, true); } }); } }); 
+
     arrows(el, '.k-st button');
     set(m);
     return { set, pick: id => { const k = plans.findIndex(p => p.id === id); if (k >= 0) { at = k; show(true); } }, current: () => plans[at] || null, control: () => kind };
@@ -3443,22 +3496,22 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   function roadmap(el, m) {
     style(el.ownerDocument);
-    const L = m.labels || SHORT, HOLD = m.holdMs == null ? 2000 : m.holdMs, w = win(el), doc = el.ownerDocument;
+    const L = m.labels || SHORT, w = win(el), doc = el.ownerDocument;
     const ev = m.events || [], T = [1, 0, -1], LT = [-1, 0, 1], n0 = ev.length, uid = 'k-ev' + (++seq) + '-';
     let pick = ev.map(() => 0), open = -1;
-    let raw = null, down = false, endDir = 0, unlocked = 0, timer = null, moved = '', switched = false, busy = false; 
+    let raw = null, moved = '', busy = false, flashT = null; 
 
     const tone = t => (t < 0 ? 'worst' : t > 0 ? 'best' : 'base'), fin = v => typeof v === 'number' && isFinite(v), qn = o => (/[「」]/.test(o.name) ? o.name : '「' + o.name + '」');
     el.innerHTML = '<div class="k-compass"><div class="k-rv"><span>假设的一季回报<small></small></span><b></b><em></em></div>' +
-      (n0 ? '<div class="k-rw k-grab"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，下面各事件的结果会相应更改"><i class="k-un" aria-hidden="true"></i></div>' : '') +
-      '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><p class="k-csub"></p></div><p class="k-sr" data-k="say" aria-live="polite"></p>' +
+      (n0 ? '<div class="k-rw k-grab"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，下面各事件的结果会相应更改"></div>' : '') +
+      '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><div class="k-csub"></div></div><p class="k-sr" data-k="say" aria-live="polite"></p>' +
       (n0 ? '<div class="k-eh" aria-hidden="true"><span>事件 · 点选圆点可更改结果</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
       '<ol class="k-road">' + ev.map((e, i) => '<li data-e="' + i + '"><div class="k-er"><button type="button" class="k-et" aria-expanded="false" aria-controls="' + uid + i + '"><span class="q">' + esc(e.title) + '</span><em class="k-eo">' + (e.when ? '<small>' + esc(e.when) + '</small>' : '') + '<span></span></em></button>' +
         '<div class="k-lt" role="radiogroup" aria-label="' + esc(e.title) + '的结果">' + LT.map(t => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + t + '" aria-label="' + L[tone(t)] + '结果：' + esc(e.o[1 - t]) + '"></button>').join('') + '</div></div>' +
         '<div class="k-opt" id="' + uid + i + '" role="radiogroup" aria-label="' + esc(e.title) + '的结果（文字，由' + L.best + '至' + L.worst + '）" hidden>' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div></li>').join('') + '</ol>' +
       '<div class="k-ra" hidden><div class="k-rab"><span>仓位</span><div class="k-alb" aria-hidden="true"></div></div><ul class="k-ral"></ul></div>' +
       (n0 ? '<button type="button" class="k-rst" data-k="reset">回到' + L.base + '情景</button>' : '');
-    const rv = el.querySelector('.k-rv'), rw = el.querySelector('.k-rw'), r = el.querySelector('.k-ret'), un = el.querySelector('.k-un'), ends = el.querySelectorAll('.k-czl span'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road'), ra = el.querySelector('.k-ra'), say = el.querySelector('[data-k="say"]');
+    const rv = el.querySelector('.k-rv'), rw = el.querySelector('.k-rw'), r = el.querySelector('.k-ret'), ends = el.querySelectorAll('.k-czl span'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road'), ra = el.querySelector('.k-ra'), say = el.querySelector('[data-k="say"]');
     const sum = () => pick.reduce((a, b) => a + b, 0);
     const lead = () => (m.lead && m.lead()) || { name: '', worst: m.scen.worst, base: m.scen.base, best: m.scen.best };
     const grade = (v, t) => (t < 0 ? v.base + (v.worst - v.base) * -t : v.base + (v.best - v.base) * t);
@@ -3516,21 +3569,15 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
           : '介乎' + L.base + '与' + L[side] + '情景之间' + (a < 0.5 - 1e-9 ? '，较接近' + L.base : a > 0.5 + 1e-9 ? '，较接近' + L[side] : '') + '。';
       
 
-      const edge = n0 && end ? (t < 0 ? -1 : 1) : 0, nx = edge && m.onPlan ? further(S, edge) : null;
-      
+      const edge = n0 && end ? (t < 0 ? -1 : 1) : 0, nx = edge && m.onPlan && !moved ? further(S, edge) : null;
+      if (nx) {
+        const worst = fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + '（机会 ' + pct(m.scen.worst.prob) + '）' : '最低 ' + pct(nx.lo, true), high = '最高 ' + pct(nx.hi, true);
+        const txt = '改为' + qn(nx) + '：' + (edge > 0 ? high + '，' + worst : worst + '，' + high), cls = 'k-csub nx ' + (edge < 0 ? 'l' : 'r'); 
 
-      const risk = nx ? (fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + ' · 机会 ' + pct(m.scen.worst.prob) : '最低 ' + pct(nx.lo, true)) : '';
-      const hint = nx && unlocked === edge ? '已可改为' + qn(nx) + '（' + risk + '）：继续向' + (edge < 0 ? '左' : '右') + '拖动即可。'
-        : nx && endDir === edge ? '继续按住约两秒，将改为' + qn(nx) + '（' + risk + '，最高 ' + pct(nx.hi, true) + '）。'
-          : moved ? moved
-            : nx && !switched ? (ld.name || '此组合') + (edge < 0 ? '最低' : '最高') + '约 ' + pct(edge < 0 ? S.a : S.b, true) + '。按住约两秒可改为' + qn(nx) + '（' + risk + '）。' : '';
-      sub.className = 'k-csub' + (hint ? ' hint' : ''); sub.textContent = hint || (mid ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '') || (r && !rw.hidden ? '拖动上面的回报，下面各事件的结果会相应更改。' : '');
-      if (un) { 
-
-        const on = nx && (endDir === edge || unlocked === edge);
-        if (on) { un.style.left = at(ret); un.style.transitionDuration = HOLD + 'ms'; }
-        const cls = 'k-un' + (!on ? '' : unlocked === edge ? ' on' : ' go'); if (un.className !== cls) { if (on && un.className === 'k-un') void un.offsetWidth; un.className = cls; } 
-
+        if (sub.className !== cls || !sub.firstChild || sub.firstChild.textContent !== txt || sub.firstChild.dataset.id !== String(nx.id)) { sub.className = cls; sub.innerHTML = '<button type="button" class="k-nxb" data-k="next" data-id="' + esc(String(nx.id)) + '" data-d="' + edge + '">' + esc(txt) + '</button>'; }
+      } else {
+        const line = moved || (mid ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '') || (r && !rw.hidden ? '拖动上面的回报，下面各事件的结果会相应更改。' : '');
+        sub.className = 'k-csub' + (moved ? ' hint' : ''); if (sub.firstChild && sub.firstChild.nodeType === 1) sub.innerHTML = ''; if (sub.textContent !== line) sub.textContent = line;
       }
       
 
@@ -3548,67 +3595,53 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       for (let k = -n0; k <= n0; k++) { const d = Math.abs(retAt(ld, k) - x); if (d < d0 - 1e-12) { d0 = d; k0 = k; } }
       toSum(k0);
     }
-     
-    const stop = () => { if (timer != null && w) w.clearTimeout(timer); timer = null; };
-    function hold() {
-      const S = scale(lead()), s = sum(), edge = !n0 ? 0 : s === -n0 ? -1 : s === n0 ? 1 : 0, want = down && !switched && edge && m.onPlan && further(S, edge) ? edge : 0;
-      if (want === endDir) return;
-      stop(); endDir = want; if (unlocked !== want) unlocked = 0;
-      if (want && w) timer = w.setTimeout(() => { timer = null; if (!down || endDir !== want) return; unlocked = want; step(); }, HOLD);
-    }
     
 
-    function step() {
-      if (raw != null) {
-        const S = scale(lead()), slack = (S.hi - S.lo) * 0.02;
-        const past = d => { const o = further(S, d); if (!o) return false; const th = Math.min(slack, Math.max(0, d < 0 ? S.a - o.lo : o.hi - S.b) / 2); return d < 0 ? raw < S.a - th : raw > S.b + th; }; 
+    function next(id) {
+      const S = scale(lead()), nx = S.others.find(o => String(o.id) === String(id)); if (!nx || !m.onPlan) return;
+      const had = sub.contains(doc.activeElement); 
 
-        const dir = past(-1) ? -1 : past(1) ? 1 : 0, nx = dir && unlocked === dir && !switched && m.onPlan ? further(S, dir) : null;
-        if (nx) {
-          stop(); endDir = 0; unlocked = 0; switched = true; busy = true;
-          try { steady(el, () => m.onPlan(nx.id)); } finally { busy = false; } 
+      busy = true; try { steady(el, () => m.onPlan(nx.id)); } finally { busy = false; } 
 
-          moved = (m.moved && m.moved(qn(nx))) || '已改为' + qn(nx) + '。'; if (say) say.textContent = moved;
-        }
-        toReturn(raw);
-      }
-      hold(); show();
+      const S2 = scale(lead()), range = pct(S2.a, true) + ' 至 ' + pct(S2.b, true);
+      moved = '已改为' + qn(nx) + '（' + range + '）' + (m.moved ? '，' + m.moved(qn(nx)) : '。'); if (say) say.textContent = moved;
+      raw = null; show();
+      el.classList.add('k-flash'); if (w && w.clearTimeout) w.clearTimeout(flashT); flashT = w && w.setTimeout ? w.setTimeout(() => el.classList.remove('k-flash'), 1600) : null;
+      if (had && !sub.querySelector('button')) { sub.tabIndex = -1; try { sub.focus({ preventScroll: true }); } catch (_) {   } } 
+
     }
+    function step() { if (raw != null) toReturn(raw); show(); }
+    on(sub, 'click', 'next', e => { const b = e.target.closest('[data-k="next"]'); if (b) next(b.dataset.id); });
+     
+    const pinned = () => { const c = el.querySelector('.k-compass'), v = c && w && w.getComputedStyle ? parseFloat(w.getComputedStyle(c).top) : NaN; return isFinite(v) ? v : undefined; };
     on(road, 'click', 'ev', e => {
       const b = e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
       if (b.classList.contains('k-et')) { 
 
         steady(b, () => { open = open === i ? -1 : i; for (const x of road.children) { const o = Number(x.dataset.e) === open; x.classList.toggle('open', o); x.querySelector('.k-opt').hidden = !o; x.querySelector('.k-et').setAttribute('aria-expanded', String(o)); } });
-      } else if (b.getAttribute('role') === 'radio') { pick[i] = Number(b.dataset.t); raw = null; moved = ''; hold(); steady(b, () => show()); }
+      } else if (b.getAttribute('role') === 'radio') { pick[i] = Number(b.dataset.t); raw = null; moved = ''; steady(b, () => show()); }
     });
     arrows(road, '.k-lt button'); arrows(road, '.k-opt button');
     if (r) {
-      on(r, 'input', 'ret', () => { raw = Number(r.value); step(); });
+      on(r, 'input', 'ret', () => { raw = Number(r.value); if (moved) { moved = ''; if (say) say.textContent = ''; } lift(el, step, pinned()); }); 
+
       
 
-      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(-n0, Math.min(n0, k))); hold(); show(); });
-      grab(r, { down: () => { down = true; switched = false; raw = null; moved = ''; if (say) say.textContent = ''; hold(); show(true); }, up: () => { down = false; switched = false; raw = null; stop(); endDir = 0; unlocked = 0; show(true); }, still: () => endDir !== 0 || unlocked !== 0 });
+      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(-n0, Math.min(n0, k))); show(); });
+      grab(r, { down: () => { raw = null; if (moved) { moved = ''; if (say) say.textContent = ''; show(true); } }, up: () => { if (!pending(el)) { raw = null; show(true); } } }); 
+
     }
-    const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = ev.map(() => 0); raw = null; moved = ''; hold(); steady(reset, () => show()); });
+    const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = ev.map(() => 0); raw = null; moved = ''; steady(reset, () => show()); });
     show(true);
-    return { refresh: () => { if (busy) return; moved = ''; hold(); show(true); }, picks: () => pick.slice() }; 
+    return { refresh: () => { if (busy) return; moved = ''; show(true); }, picks: () => pick.slice() }; 
 
   }
 
   
 
-   
-  function marks(n, lo, span, L) {
-    const ms = IDS.filter(id => n.marks && n.marks[id] > 0).map(id => ({ id, x: Math.max(0, Math.min(100, (n.marks[id] * 100 - lo) / span * 100)) })).sort((a, b) => a.x - b.x);
-    const last = [-99, -99, -99], GAP = 19; 
-
-    ms.forEach(v => { let r = last.findIndex(x => v.x - x >= GAP); if (r < 0) r = last.indexOf(Math.min(...last)); v.row = r; last[r] = v.x; });
-    const rows = Math.max(0, ...ms.map(v => v.row)) + 1;
-    return '<div class="k-marks' + (rows === 2 ? ' two' : rows === 3 ? ' three' : '') + '">' + ms.map(v => '<span class="' + (v.row === 1 ? 'low' : v.row === 2 ? 'low low2' : '') + (v.x < 10 ? ' l' : v.x > 90 ? ' r' : '') + '" style="left:' + v.x.toFixed(1) + '%;--c:var(--' + (v.id === 'worst' ? 'red' : v.id === 'base' ? 'mid' : 'up') + ')">' + L[v.id] + ' ' + Math.round(n.marks[v.id] * 100) + '%</span>').join('') + '</div>';
-  }
   function fcnAtMaturity(el, m) {
     style(el.ownerDocument);
-    const L = m.labels || SHORT;
+    const L = m.labels || SHORT, doc = el.ownerDocument;
     const notes = m.notes || []; if (!notes.length) { el.innerHTML = ''; return null; }
     let k = 0;
     const money = (n, v, signed) => { const t = wan(v, signed), sym = esc(n.sym || ''); return /^[+−]/.test(t) ? t[0] + sym + t.slice(1) : sym + t; };
@@ -3619,8 +3652,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const n = notes[k], lv = [n.strike, n.ko, n.now, ...IDS.map(id => n.marks && n.marks[id])].filter(v => v > 0).map(v => v * 100);
       const lo = Math.max(0, Math.min(20, Math.floor((Math.min(...lv) - 8) / 10) * 10)), hi = Math.max(120, Math.ceil((Math.max(...lv) + 8) / 10) * 10), span = hi - lo;
       const st = Math.round(n.strike * 100), ko = n.ko ? Math.round(n.ko * 100) : null, start = Math.max(lo, Math.min(hi, Math.round((n.marks && n.marks.base || n.now || 1) * 100)));
-      const coupon = n.notional * n.couponPa * n.months / 12, be = n.strike * (1 - n.couponPa * n.months / 12);
-      const zones = [['z1', st - lo, '接货'], ['z2', (ko || hi) - st, '收回本金及票息']].concat(ko ? [['z3', hi - ko, '达敲出价']] : []);
+      const coupon = n.notional * n.couponPa * n.months / 12;
       const whole = v => (Math.abs(v) < YI ? Math.round(v / 1e4) * 1e4 : Math.round(v / 1e7) * 1e7); 
 
       const heads = ['低于行使价：接收股票', '不低于行使价：收回本金及票息'].concat(ko ? ['达到敲出价：收回本金，或已提前赎回'] : []);
@@ -3628,33 +3660,78 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const cp = '<dt>全期票息（' + n.months + '个月，包括已派发部分）</dt><dd class="pos">' + money(n, coupon, true) + '</dd>';
       
 
-      const results = ['<p class="h">接货' + (n.shares ? ' ' + Number(n.shares).toLocaleString('en-US') + ' 股' : '') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '</p><dl class="k-kv"><dt>接货金额（行使价）</dt><dd>' + money(n, n.notional) + '<span class="k-size" aria-hidden="true">约 ' + money(n, n.notional) + '</span></dd><dt>到期时股票市值</dt><dd data-k="mv"></dd>' + cp + '<dt>计入票息后的账面结果</dt><dd data-k="net"></dd></dl>' +
-          '<p style="margin-top:8px">' + (be > 0 ? '计入全期票息后，股价高于初始价约 ' + Math.round(be * 100) + '% 即未有账面亏损。' : '') + '票据本金已于买入时支付，接货毋须另行付款；请预先考虑接货后的安排。</p>' + pd,
+      const results = ['<p class="h">接货' + (n.shares ? ' ' + Number(n.shares).toLocaleString('en-US') + ' 股' : '') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '</p><dl class="k-kv"><dt>接货金额（行使价）</dt><dd>' + money(n, n.notional) + '<span class="k-size" aria-hidden="true">约 ' + money(n, n.notional) + '</span></dd><dt>到期时股票市值</dt><dd data-k="mv"></dd>' + cp + '<dt>计入票息后的账面结果</dt><dd data-k="net"></dd></dl>' + pd, 
+
         '<p class="h">不接货</p><dl class="k-kv"><dt>到期收回本金</dt><dd>' + money(n, n.notional) + '</dd>' + cp + '</dl>' + pd]
         .concat(ko ? ['<p class="h">收回本金</p><dl class="k-kv"><dt>收回本金</dt><dd>' + money(n, n.notional) + '</dd><dt>票息</dt><dd class="pos">计至赎回日或到期日</dd></dl><p style="margin-top:8px">在任何一个观察日，各挂钩股均达到或高于敲出价，票据即提前赎回，之后不再派息；如到期日才达到此水平，则到期收回本金及全期票息。</p>' + pd] : []);
-      host.innerHTML = stack('k-heads', heads.map(h => '<h3 class="k-name" style="margin:0 0 4px;font-size:19px">' + h + '</h3>'), -1) + '<p class="k-sub" style="margin:0 0 8px">请拖动：到期时较弱一只挂钩股的价格（初始价为 100%）</p>' +
+      
+
+      
+
+      const ip = n.ip > 0 ? n.ip : 0, dp = ip >= 100 ? 0 : ip >= 10 ? 1 : ip >= 1 ? 2 : 3, pn = q => (ip * q / 100).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }), px = q => (ip > 0 ? (n.psym || '') + pn(q) : ''); 
+
+      const H = 232, PAD = 12, yOf = q => PAD + (hi - q) / span * (H - 2 * PAD), qOf = y => hi - (y - PAD) / (H - 2 * PAD) * span;
+      
+
+      const refs = [ko ? { q: ko, t: '敲出价', c: 'ko' } : null, { q: 100, t: '初始价', c: 'in' }, n.now > 0 ? { q: Math.round(n.now * 100), t: '现价', c: 'nw' } : null, { q: st, t: '行使价', c: 'st' }].filter(Boolean).reduce((acc, x) => { const y = acc.find(z => z.q === x.q); if (y) y.t += '／' + x.t; else acc.push(Object.assign({}, x)); return acc; }, []);
+      const dots = IDS.filter(id => n.marks && n.marks[id] > 0).map(id => ({ id, q: Math.max(lo, Math.min(hi, Math.round(n.marks[id] * 100))) }));
+       
+      const place = (list, h) => { const o = list.map(x => ({ x, y: yOf(x.q) })).sort((a1, b1) => a1.y - b1.y); let end = -1e9; for (const v of o) { v.top = Math.max(v.y - h / 2, end + 1); end = v.top + h; }
+        let lim = H; for (let i = o.length - 1; i >= 0; i--) { if (o[i].top + h > lim) o[i].top = lim - h; lim = o[i].top - 1; } for (const v of o) v.top = Math.max(0, v.top); return o; };
+      const bands = [['z1', yOf(st), H, '接货'], ['z2', ko ? yOf(ko) : 0, yOf(st), '收回本金及票息']].concat(ko ? [['z3', 0, yOf(ko), '达敲出价']] : []);
+      const chart = '<div class="k-pc" style="height:' + H + 'px">' +
+        '<div class="k-pcl" aria-hidden="true">' + place(refs, 28).map(v => '<span class="' + v.x.c + '" style="top:' + v.top.toFixed(1) + 'px"><b>' + v.x.t + '</b><br>' + v.x.q + '%' + (ip > 0 ? ' · ' + esc(pn(v.x.q)) : '') + '</span>').join('') + '</div>' +
+        '<div class="k-pp" data-k="plot">' + bands.map(z => '<div class="k-pz ' + z[0] + '" aria-hidden="true" style="top:' + z[1].toFixed(1) + 'px;height:' + Math.max(0, z[2] - z[1]).toFixed(1) + 'px"><span>' + (z[2] - z[1] >= 18 ? z[3] : '') + '</span></div>').join('') +
+          refs.map(v => '<i class="k-pl ' + v.c + '" style="top:' + yOf(v.q).toFixed(1) + 'px"></i>').join('') +
+          dots.map(v => '<i class="k-pm" style="top:' + yOf(v.q).toFixed(1) + 'px;--c:var(--' + (v.id === 'worst' ? 'red' : v.id === 'base' ? 'mid' : 'up') + ')"></i>').join('') +
+          '<div class="k-ph" aria-hidden="true"><span></span></div>' +
+          '<input type="range" class="k-pr" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '" aria-label="到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + '的价格，相对初始价"></div>' +
+        '<div class="k-pcr" aria-hidden="true">' + place(dots, 16).map(v => '<span style="top:' + v.top.toFixed(1) + 'px;--c:var(--' + (v.x.id === 'worst' ? 'red' : v.x.id === 'base' ? 'mid' : 'up') + ')">' + L[v.x.id] + ' ' + v.x.q + '%</span>').join('') + '</div></div>';
+      host.innerHTML = '<p class="k-sub" style="margin:0 0 8px">请上下拖动横线：到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '的价格</p>' + chart +
+        '<p class="k-cap">右侧圆点为各情景下本季末的模型估算，并非到期价格。<span class="k-sr">' + dots.map(v => L[v.id] + '情景约为初始价 ' + v.q + '%').join('，') + (dots.length ? '。' : '') + '</span></p>' +
         '<div class="k-val"><button type="button" class="step" data-d="-1" aria-label="调低股价">−</button><output></output><button type="button" class="step" data-d="1" aria-label="调高股价">+</button></div>' +
-        '<input type="range" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '" aria-label="到期时较弱一只挂钩股的价格，相对初始价">' +
-        '<div class="k-zones">' + zones.map(z => '<div class="' + z[0] + '" style="flex:' + Math.max(1, z[1]) + '">' + z[2] + '</div>').join('') + '</div>' +
-        marks(n, lo, span, L) + '<p class="k-cap">圆点为各情景下本季末的模型估算，并非到期价格。</p>' +
+        stack('k-heads', heads.map(h => '<h3 class="k-name" style="margin:0 0 4px;font-size:19px">' + h + '</h3>'), -1) +
         stack('k-res', results, -1) + '<p class="k-sr" data-k="zone" aria-live="polite"></p>' +
-        '<p class="fine">名义金额 ' + money(n, n.notional) + '，挂钩' + n.und.map(esc).join('及') + '，行使价为初始价 ' + st + '%' + (ko ? '，敲出价 ' + ko + '%' : '') + '，年息 ' + Math.round(n.couponPa * 100) + '%。' + (n.now ? '较弱一只（' + esc(n.weak) + '）现价约为初始价 ' + Math.round(n.now * 100) + '%。' : '') + (ko ? '是否提前赎回按各观察日判断，本页以到期价格简化显示。' : '') + '只用于说明您已持有的票据，并非推介。</p>';
-      const r = host.querySelector('input'), out = host.querySelector('output'), res = host.querySelector('.k-res'), heads2 = host.querySelector('.k-heads'), zone = host.querySelector('[data-k="zone"]'), mvEl = res.querySelector('[data-k="mv"]'), netEl = res.querySelector('[data-k="net"]'); let z0 = -1;
+        '<p class="fine">名义金额 ' + money(n, n.notional) + '，挂钩' + n.und.map(esc).join('及') + '，行使价为初始价 ' + st + '%' + (ko ? '，敲出价 ' + ko + '%' : '') + '，年息 ' + Math.round(n.couponPa * 100) + '%。' + (ip > 0 ? esc(n.weak || n.und[0]) + '的初始价为 ' + esc(px(100)) + '。' : '') + (n.now ? '较弱一只（' + esc(n.weak) + '）现价约为初始价 ' + Math.round(n.now * 100) + '%。' : '') + (ko ? '是否提前赎回按各观察日判断，本页以到期价格简化显示。' : '') + '只用于说明您已持有的票据，并非推介。</p>';
+      const r = host.querySelector('input'), out = host.querySelector('output'), res = host.querySelector('.k-res'), heads2 = host.querySelector('.k-heads'), zone = host.querySelector('[data-k="zone"]'), mvEl = res.querySelector('[data-k="mv"]'), netEl = res.querySelector('[data-k="net"]'), plot = host.querySelector('[data-k="plot"]'), ph = host.querySelector('.k-ph'), box = host.querySelector('.k-pc'); let z0 = -1;
+      const zoneOf = q => { const sk = Math.round(n.strike * 1000), kk = n.ko ? Math.round(n.ko * 1000) : 0; return q * 10 < sk ? 0 : kk && q * 10 >= kk ? 2 : 1; }; 
+
+       
+      function line() { const q = Number(r.value), z = zoneOf(q); ph.style.top = yOf(q).toFixed(1) + 'px'; ph.className = 'k-ph z' + (z + 1); ph.firstChild.textContent = (ip > 0 ? px(q) + ' · ' : '') + q + '%'; out.textContent = ip > 0 ? px(q) : q + '%'; } 
+
       function show() {
-        const p = Number(r.value); fill(r); out.textContent = p + '%';
-        const sk = Math.round(n.strike * 1000), kk = n.ko ? Math.round(n.ko * 1000) : 0, z = p * 10 < sk ? 0 : kk && p * 10 >= kk ? 2 : 1; 
-
-        [...host.querySelector('.k-zones').children].forEach((d, i) => d.classList.toggle('on', i === z)); pickOf(heads2, z); pickOf(res, z); 
-
+        const p = Number(r.value), z = zoneOf(p); line();
+        [...plot.querySelectorAll('.k-pz')].forEach((d, i) => d.classList.toggle('on', i === z)); pickOf(heads2, z); pickOf(res, z);
         if (z === 0) { const mv = n.notional * (p / 100) / n.strike, net = whole(mv) + whole(coupon) - whole(n.notional); mvEl.innerHTML = '约 ' + money(n, mv); netEl.className = net < 0 ? 'neg' : 'pos'; netEl.innerHTML = money(n, net, true); }
-        r.setAttribute('aria-valuetext', p + '%，' + heads[z]); if (z !== z0) { z0 = z; zone.textContent = heads[z]; } 
+        r.setAttribute('aria-valuetext', (ip > 0 ? px(p) + '，' : '') + p + '%，' + heads[z]); if (z !== z0) { z0 = z; zone.textContent = heads[z]; } 
 
       }
-      r.addEventListener('input', show); grab(r);
-      host.querySelectorAll('.step').forEach(s => s.addEventListener('click', () => { r.value = Math.max(lo, Math.min(hi, Number(r.value) + Number(s.dataset.d))); show(); }));
+      const set = q => { q = Math.max(lo, Math.min(hi, Math.round(q))); if (q === Number(r.value) && ph.style.top) return; r.value = String(q); line(); lift(box, show); };
+      r.addEventListener('input', () => { line(); lift(box, show); }); 
+
+      host.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => set(Number(r.value) + Number(b.dataset.d))));
+      
+
+      let pid = null, x0 = 0, y0 = 0, q0 = 0, dragging = false, tapY = 0, moved = false;
+      const scale = () => { const h = plot.getBoundingClientRect().height; return h > 0 ? h / H : 1; }, ppx = () => (H - 2 * PAD) / span * scale();
+      const stop = () => { if (pid == null) return; try { plot.releasePointerCapture(pid); } catch (_) {   } pid = null; if (dragging) press(doc, false); dragging = false; };
+      plot.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (pid != null) { if (e.isPrimary !== true) return; stop(); } 
+
+        const b = plot.getBoundingClientRect(), y = (e.clientY - b.top) / scale(); pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; tapY = y; moved = false;
+        dragging = e.pointerType === 'mouse' || Math.abs(y - yOf(Number(r.value))) <= 28;
+        if (dragging) { press(doc, true); try { plot.setPointerCapture(pid); } catch (_) {   } if (e.pointerType === 'mouse') { e.preventDefault(); set(qOf(y)); } }
+        q0 = Number(r.value);
+      });
+      plot.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; if (Math.abs(e.clientY - y0) > 8 || Math.abs(e.clientX - x0) > 8) moved = true; if (dragging) set(q0 - (e.clientY - y0) / ppx()); });
+      plot.addEventListener('pointerup', e => { if (e.pointerId !== pid) return; if (!dragging && !moved) set(qOf(tapY)); stop(); });
+      plot.addEventListener('pointercancel', e => { if (e.pointerId === pid) stop(); });
+      plot.addEventListener('lostpointercapture', e => { if (e.pointerId === pid && dragging) stop(); });
+      plot.addEventListener('touchmove', e => { if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
       show();
     }
-    if (notes.length > 1) radios(el, '[data-n]', b => { k = Number(b.dataset.n); draw(); });
+    if (notes.length > 1) radios(el, '[data-n]', b => lift(el, () => { k = Number(b.dataset.n); draw(); }));
     draw();
     return { draw };
   }
@@ -3680,7 +3757,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     return { set: (key, j) => { const i = T.findIndex(t => t.key === key); if (i >= 0 && (j === null || (j >= 0 && j < T[i].options.length))) { pick[i] = j; show(true); } },   picks: () => pick.slice(), summary: () => T.map((t, i) => (pick[i] == null ? null : t.title + '：' + t.options[pick[i]].label)).filter(Boolean) };
   }
 
-  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
+  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, lift, press, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
 });
 
 ;
@@ -3973,10 +4050,13 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     
 
     rm.onPlan = id => { const k = Number(id); if (levels.includes(k) && k !== st.w) { st.w = k; recompute(); } };
-    rm.moved = name => '已改为按' + name + '试算，上面「方案取舍」的选择已相应更新。';
+    rm.moved = () => '上面「方案取舍」的选择已相应更新。'; 
+
     
 
-    const hold = (el, fn) => (K && K.steady && el ? K.steady(el, fn) : fn());
+    
+
+    const hold = (el, fn) => (K && K.lift && el ? K.lift(el, () => K.steady(el, fn)) : K && K.steady && el ? K.steady(el, fn) : fn());
     if (K) {
       rm.events = (pack.roadmap || []).filter(e => e && e.title && e.outcomes && SCN.every(id => e.outcomes[id])).slice(0, 6).map(e => ({ when: word(e.when), title: word(e.title), o: SCN.map(id => word(e.outcomes[id])) }));
       if (rm.events.length) road = K.roadmap($('rBox'), rm); else $('road').hidden = true;
@@ -4007,16 +4087,22 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     for (const [k, c] of Object.entries(ctl)) {
       c.el.min = c.min; c.el.max = c.max; c.el.step = 1;
       const row = c.el.closest('.ctl');
-      c.el.addEventListener('input', () => hold(row, () => { c.fromSlider(Number(c.el.value)); recompute(); }));
-      for (const b of doc.querySelectorAll('[data-step="' + k + '"]')) b.addEventListener('click', () => hold(row, () => { const nv = Math.max(c.min, Math.min(c.max, Number(c.el.value) + Number(b.dataset.d))); c.el.value = nv; c.fromSlider(nv); recompute(); }));
+      
+
+      const now = () => { c.fromSlider(Number(c.el.value)); c.el.style.setProperty('--p', ((Number(c.el.value) - c.min) / ((c.max - c.min) || 1) * 100).toFixed(1) + '%'); c.out.innerHTML = esc(c.text()).replace('（按模型）', '<small>（按模型）</small>'); };
+      c.el.addEventListener('input', () => { now(); hold(row, recompute); });
+      for (const b of doc.querySelectorAll('[data-step="' + k + '"]')) b.addEventListener('click', () => { c.el.value = Math.max(c.min, Math.min(c.max, Number(c.el.value) + Number(b.dataset.d))); now(); hold(row, recompute); }); 
+
       if (K && K.grab) K.grab(c.el); 
 
     }
     $('cLevel').innerHTML = levels.map(k => '<button type="button" role="radio" data-lv="' + k + '"><b>' + k + '级</b><span>' + esc(S(P.LEVELS[k].name)) + '</span></button>').join('');
-    for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.addEventListener('click', () => hold($('lvCtl'), () => { st.w = Number(b.dataset.lv); recompute(); }));
-    for (const b of doc.querySelectorAll('#cPhase [data-ph]')) b.addEventListener('click', () => hold($('phCtl'), () => { st.ph = b.dataset.ph === '1'; phTouched = true; recompute(); }));
+    for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.addEventListener('click', () => { for (const x of doc.querySelectorAll('#cLevel [data-lv]')) x.setAttribute('aria-checked', String(x === b)); hold($('lvCtl'), () => { st.w = Number(b.dataset.lv); recompute(); }); }); 
+
+    for (const b of doc.querySelectorAll('#cPhase [data-ph]')) b.addEventListener('click', () => { for (const x of doc.querySelectorAll('#cPhase [data-ph]')) x.setAttribute('aria-checked', String(x === b)); hold($('phCtl'), () => { st.ph = b.dataset.ph === '1'; phTouched = true; recompute(); }); });
     const lvChanged = () => st.w !== o.willingness, phChanged = () => st.ph !== ph0, anyChanged = () => lvChanged() || phChanged() || Object.values(ctl).some(c => c.changed());
-    $('reset').addEventListener('click', () => hold($('reset'), reset));
+    $('reset').addEventListener('click', () => (K && K.steady ? K.steady($('reset'), reset) : reset())); 
+
     function reset() { st.age = o.age; st.amount = o.amount; st.years = o.horizonYears; st.w = o.willingness; st.cash = o.cashPct; st.cashTouched = o.cashPct != null; st.ph = ph0; phTouched = false; recompute(); }
     const inputNow = () => ({ age: st.age, amount: st.amount, horizonYears: st.years, willingness: st.w, share: o.share, income: o.income, lossLimit: o.lossLimit, cashPct: st.cashTouched ? st.cash : null });
     for (const b of doc.querySelectorAll('[data-go]')) b.addEventListener('click', () => { const t = $(b.dataset.go); if (t) t.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); });
@@ -4036,17 +4122,21 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const yearAt = e => { const r = fan.getBoundingClientRect(), g = fan.__geo; return g ? Math.max(0, Math.min(g.n, Math.round((e.clientX - r.left - g.l) / g.dx))) : null; };
     const setYear = k => { if (k == null) return; const to = k >= lastYear() ? null : k; if (to === scrubT) return; scrubT = to; drawFan(); }; 
 
+    const toYear = k => (k == null ? null : K && K.lift ? K.lift(fan.parentNode, () => setYear(k)) : setYear(k)); 
+
     const capture = () => { try { fan.setPointerCapture(fp.id); } catch (e) {   } };
-    fan.addEventListener('pointerdown', e => { if ((e.pointerType === 'mouse' && e.button !== 0) || (fp && e.isPrimary !== true)) return; fp = { id: e.pointerId, x: e.clientX, y: e.clientY, drag: e.pointerType === 'mouse' }; if (fp.drag) { capture(); setYear(yearAt(e)); } }); 
+    const press = on => { if (K && K.press) K.press(doc, on); }; 
 
-    fan.addEventListener('pointermove', e => { if (!fp || e.pointerId !== fp.id) return; if (!fp.drag) { const dx = Math.abs(e.clientX - fp.x); if (dx < 6 || dx < Math.abs(e.clientY - fp.y)) return; fp.drag = true; capture(); } setYear(yearAt(e)); });
-    fan.addEventListener('pointerup', e => { if (!fp || e.pointerId !== fp.id) return; if (!fp.drag && Math.abs(e.clientX - fp.x) < 10 && Math.abs(e.clientY - fp.y) < 10) setYear(yearAt(e)); fp = null; }); 
+    fan.addEventListener('pointerdown', e => { if ((e.pointerType === 'mouse' && e.button !== 0) || (fp && e.isPrimary !== true)) return; fp = { id: e.pointerId, x: e.clientX, y: e.clientY, drag: e.pointerType === 'mouse' }; if (fp.drag) { press(true); capture(); toYear(yearAt(e)); } }); 
 
-    fan.addEventListener('pointercancel', e => { if (fp && e.pointerId === fp.id) fp = null; }); 
+    fan.addEventListener('pointermove', e => { if (!fp || e.pointerId !== fp.id) return; if (!fp.drag) { const dx = Math.abs(e.clientX - fp.x); if (dx < 6 || dx < Math.abs(e.clientY - fp.y)) return; fp.drag = true; press(true); capture(); } toYear(yearAt(e)); });
+    fan.addEventListener('pointerup', e => { if (!fp || e.pointerId !== fp.id) return; const was = fp.drag; if (!fp.drag && Math.abs(e.clientX - fp.x) < 10 && Math.abs(e.clientY - fp.y) < 10) toYear(yearAt(e)); fp = null; if (was) press(false); }); 
+
+    fan.addEventListener('pointercancel', e => { if (fp && e.pointerId === fp.id) { const was = fp.drag; fp = null; if (was) press(false); } }); 
 
     
 
-    if (fanYr) fanYr.addEventListener('input', () => setYear(Math.max(0, Math.min(lastYear(), Math.round(Number(fanYr.value) || 0)))));
+    if (fanYr) fanYr.addEventListener('input', () => toYear(Math.max(0, Math.min(lastYear(), Math.round(Number(fanYr.value) || 0)))));
 
     function recompute() {
       try {
@@ -4058,7 +4148,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     function render() {
       for (const c of Object.values(ctl)) {
         c.el.value = c.toSlider(); c.el.style.setProperty('--p', ((Number(c.el.value) - c.min) / ((c.max - c.min) || 1) * 100).toFixed(1) + '%');
-        c.out.innerHTML = esc(c.text()).replace('（按模型）', '<small>（按模型）</small>'); const ch = c.changed(); c.was.textContent = ch ? '原方案 ' + c.orig() : ''; c.el.closest('.ctl').classList.toggle('changed', ch); }
+        c.out.innerHTML = esc(c.text()).replace('（按模型）', '<small>（按模型）</small>'); const ch = c.changed(); c.was.textContent = ch ? '原方案 ' + c.orig().replace(/^HK\$/, '') : '';   c.el.closest('.ctl').classList.toggle('changed', ch); }
       for (const b of doc.querySelectorAll('#cLevel [data-lv]')) b.setAttribute('aria-checked', String(Number(b.dataset.lv) === st.w));
       $('oLevel').textContent = st.w + ' 级'; $('wLevel').textContent = lvChanged() ? '原方案 ' + o.willingness + ' 级' : ''; $('lvCtl').classList.toggle('changed', lvChanged());
       for (const b of doc.querySelectorAll('#cPhase [data-ph]')) b.setAttribute('aria-checked', String((b.dataset.ph === '1') === st.ph));
