@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://clientrequestmessager.19d.workers.dev; base-uri 'none'; form-action 'none'">
 <title>投资组合季度检视</title>
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--k-dock:calc(69px + env(safe-area-inset-bottom));
 --bg:light-dark(#ffffff,#0c1a20);--panel:light-dark(#eff5f5,#132830);--ink:light-dark(#233e48,#dbe7ea);--title:light-dark(#112f3d,#f1f7f8);--muted:light-dark(#4c6670,#9db3ba);--line:light-dark(#c6d5d6,#2a434c);
 --acc:light-dark(#006f68,#5cc8b8);--red:light-dark(#a63730,#f08a7f);--up:light-dark(#006f68,#5cc8b8);--cover:#073340;
 --eq:light-dark(#006f68,#4fb8a8);--bd:light-dark(#355979,#7fa6cf);--gd:light-dark(#a8842f,#d6b45c);--ca:light-dark(#93a7ad,#7d9299)}
@@ -94,7 +94,7 @@ body:not(.adjusted) #reset{visibility:hidden;pointer-events:none}
 .fan text{font-size:13px;fill:var(--muted)}.fan .mid{fill:var(--title);font-weight:700;font-size:14px}.fan .cap{font-size:12px}
 .ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:6px 0 8px}
 .ghead p{margin:0;font-size:14px;font-weight:600;color:var(--title)}.ghint{font-size:12px;color:var(--muted)}
-.gnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
 .gnums div{background:var(--panel);border-radius:10px;padding:9px 10px}
 .gnums span{display:block;font-size:13px;color:var(--muted)}.gnums b{font-size:19px;color:var(--title)}
 .gnums .m{background:light-dark(#d9ecea,#173c40)}
@@ -275,7 +275,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     '.k-seg button b{font-size:16px}.k-seg button span{font-size:12.5px;color:var(--muted)}.k-seg button em{font-style:normal;font-size:15px;font-weight:700;margin-top:1px}.k-seg button.worst em{color:var(--red)}.k-seg button.best em{color:var(--up)}.k-seg button[aria-checked="true"] em{color:inherit}',
     '.k-seg button[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1a20)}.k-seg button[aria-checked="true"] span{color:inherit}',
     '.k-seg button[aria-checked="true"].worst{background:var(--red);border-color:var(--red)}',
-    '.k-tabs{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto}.k-tabs button{flex:1 0 auto;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--title);font-size:14px;font-weight:600}',
+    '.k-tabs{display:flex;gap:8px;margin:14px 0 0;overflow-x:auto}.k-tabs button{flex:1 0 auto;min-height:52px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--title);font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}.k-tabs small{font-size:12px;font-weight:400}',
     '.k-tabs button[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1a20)}',
     '.k-name{margin:14px 0 0;font-size:15px;color:var(--title);font-weight:600;line-height:1.45}.k-name small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}',
     '.k-big{display:flex;align-items:baseline;gap:12px;margin:10px 0 0;flex-wrap:wrap}.k-big b{font-size:44px;line-height:1.1;color:var(--title);letter-spacing:-.5px}.k-big span{font-size:20px;font-weight:700;color:var(--title)}',
@@ -310,7 +310,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     '.k-res ul.w{margin:2px 0 0;padding-left:1.2em;font-size:14px;line-height:1.5}.k-tail{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.k-tail:empty{display:none}.k-wh{font-size:13px!important;color:var(--muted)}',
     '.k-cta{width:100%;min-height:48px;margin:14px 0 0;border-radius:12px;border:0;background:var(--acc);color:light-dark(#fff,#062a2e);font-size:16px;font-weight:700}.k-cta:disabled{background:var(--line);color:var(--muted);cursor:default}',
     '.k-cta.alt{background:transparent;border:1px solid var(--acc);color:var(--acc);min-height:44px;font-size:15px;margin-top:10px}',
-    '.k-compass{position:sticky;top:var(--k-pin,calc(40px + env(safe-area-inset-top)));z-index:3;background:var(--bg);padding:2px 0 10px;margin:0 0 4px;border-bottom:1px solid var(--line)}',
+    '.k-dock{position:sticky;bottom:var(--k-dock,0px);z-index:3;background:var(--bg);margin:10px 0 0;padding:8px 0 6px;border-top:1px solid var(--line)}.k-compass{padding-top:2px}',
     '.k-rv{display:flex;align-items:baseline;gap:10px;margin:6px 0 0}.k-rv span{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--muted)}.k-rv small{display:block;min-height:1.35em;font-size:13px;font-weight:700;color:var(--title)}.k-rv b{font-size:30px;line-height:1.15;color:var(--title);font-variant-numeric:tabular-nums}.k-rv em{font-style:normal;font-size:15px;font-weight:700;color:var(--title);white-space:nowrap}',
     '.k-rv.neg b,.k-rv.neg em{color:var(--red)}.k-rv.pos b,.k-rv.pos em{color:var(--up)}',
     '.k-rw{position:relative}.k-rw[hidden],.k-czl span[hidden]{display:none}.k-rw::after{content:"";position:absolute;left:var(--m,50%);margin-left:-1px;top:11px;height:22px;width:2px;border-radius:1px;background:var(--title);opacity:.45;pointer-events:none}',
@@ -346,12 +346,13 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     '.k-opt{display:grid;gap:6px}.k-opt button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--title);line-height:1.35;display:grid;grid-template-columns:10px minmax(0,1fr);gap:9px;align-items:center;transition:background .15s,transform .1s}',
     '.k-opt button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}.k-opt button[data-t="-1"]{--c:var(--red)}.k-opt button[data-t="0"]{--c:var(--mid)}.k-opt button[data-t="1"]{--c:var(--up)}',
     '.k-opt button[aria-checked="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg);font-weight:700}',
-    '.k-pc{display:grid;grid-template-columns:84px minmax(0,1fr) 64px;gap:6px;margin:0 0 4px}.k-pcl,.k-pcr{position:relative}.k-pcl span{position:absolute;right:0;font-size:11.5px;line-height:14px;color:var(--muted);text-align:right;white-space:nowrap}.k-pcl b{font-weight:700;color:var(--title)}',
-    '.k-pcr span{position:absolute;left:0;display:flex;align-items:center;gap:4px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}.k-pcr span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}',
+    '.k-pc{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px;margin:0 0 4px}.k-pcl{position:relative}.k-pcl span{position:absolute;right:0;font-size:11.5px;line-height:14px;color:var(--muted);text-align:right;white-space:nowrap}.k-pcl b{font-weight:700;color:var(--title)}',
+    '.k-hs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.k-hs path{fill:none;stroke:var(--title);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.k-hs line{vector-effect:non-scaling-stroke}.k-hs .nw{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}.k-hs .to{stroke:var(--title);stroke-width:1.5;stroke-dasharray:4 3}',
+    '.k-pc.hs .k-ph span{left:auto;right:2px;transform:translateY(-50%)}.k-pax{position:relative;height:16px;margin:2px 0 0 90px;font-size:11.5px;line-height:16px;color:var(--muted)}.k-pax span{position:absolute;top:0;white-space:nowrap}.k-pax span:first-child{left:0}.k-pax span:nth-child(2){transform:translateX(-50%)}.k-pax span:last-child{right:0}',
     '.k-pp{position:relative;border-radius:8px;overflow:hidden;background:var(--panel);touch-action:pan-y;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.k-pp:focus-within{outline:2px solid var(--acc);outline-offset:2px}',
     '.k-pz{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;opacity:.45;transition:opacity .2s;pointer-events:none}.k-pz.on{opacity:1}.k-pz span{font-size:12px;font-weight:700;color:var(--title);white-space:nowrap}',
     '.k-pz.z1{background:light-dark(#f1d0cc,#5a2a26)}.k-pz.z2{background:var(--good)}.k-pz.z3{background:light-dark(#d5e1ee,#22384f)}',
-    '.k-pl{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:1.5px dashed var(--muted);pointer-events:none}.k-pm{position:absolute;right:5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg);pointer-events:none}',
+    '.k-pl{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:1.5px dashed var(--muted);pointer-events:none}',
     '.k-ph{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:2.5px solid var(--title);z-index:2;pointer-events:none}.k-ph span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:999px;background:var(--title);color:var(--bg);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.k-ph span::before{content:"↕ "}@media(max-width:359px){.k-ph span{padding:3px 7px}.k-ph span::before{content:none}}',
     '.k-pr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}',
     '.k-cap{margin:4px 0 0;font-size:12.5px;color:var(--muted)}',
@@ -450,46 +451,6 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
   }
   
 
-  
-
-  const LIFT_GAP = 8;
-  function pinTop(doc) { const s = doc.getElementById('sum'), w = doc.defaultView; if (!s || s.hidden || !w || !w.getComputedStyle || w.getComputedStyle(s).display === 'none') return 0; return s.offsetHeight || 0; }
-   
-  function liftBy(box, top) {
-    const doc = box.ownerDocument, w = win(box), se = doc.scrollingElement || doc.documentElement;
-    const want = (top == null ? pinTop(doc) + LIFT_GAP : top), y = w.scrollY || w.pageYOffset || 0, d = box.getBoundingClientRect().top - want;
-    const room = d > 0 ? Math.max(0, (se.scrollHeight || 0) - (w.innerHeight || 0) - y) : y, go = d > 0 ? Math.min(d, room) : Math.max(d, -room); 
-
-    return Math.abs(go) >= 4 ? go : 0;
-  }
-  const pending = box => { const d = box && box.ownerDocument; return !!d && ((d.__kWait && d.__kWait.box === box) || (d.__kLift && d.__kLift.box === box)); };
-  function press(doc, down) {
-    if (!doc) return; doc.__kDown = !!down; if (down) return;
-    const p = doc.__kWait; doc.__kWait = null; if (p) lift(p.box, p.fn, p.top);
-  }
-  function lift(box, fn, top) {
-    const doc = box && box.ownerDocument, w = doc && win(box);
-    if (!w || !box.getBoundingClientRect || !w.scrollBy || box.isConnected === false || !(doc.scrollingElement || doc.documentElement)) return fn();
-    const cur = doc.__kLift;
-    if (cur && cur.box === box) { cur.fn = fn; return; } 
-
-    const go = liftBy(box, top);
-    if (!go) { if (doc.__kWait && doc.__kWait.box === box) doc.__kWait = null; return fn(); }
-    if (doc.__kDown) { doc.__kWait = { box, fn, top }; return; } 
-
-    if (cur) { doc.__kLift = null; cur.dead = true; if (cur.box.isConnected !== false) cur.fn(); } 
-
-    if (still(box)) { try { w.scrollBy({ top: go, left: 0, behavior: 'instant' }); } catch (_) { w.scrollBy(0, go); } return fn(); }
-    const y0 = w.scrollY || w.pageYOffset || 0, job = doc.__kLift = { box, fn, dead: false }, t0 = w.performance.now(); let last = y0, calm = 0, began = false;
-    try { w.scrollBy({ top: go, left: 0, behavior: 'smooth' }); } catch (_) { w.scrollBy(0, go); }
-    (function wait() { 
-
-      if (job.dead) return;
-      const now = w.scrollY || w.pageYOffset || 0, t = w.performance.now() - t0; if (Math.abs(now - y0) >= 1) began = true; calm = Math.abs(now - last) < 0.5 ? calm + 1 : 0; last = now;
-      if ((began && calm >= 4) || (!began && t > 250) || t > 900) { doc.__kLift = null; job.dead = true; if (box.isConnected !== false) job.fn(); return; }
-      w.requestAnimationFrame(wait);
-    })();
-  }
    
   const stack = (cls, variants, at) => '<div class="k-stack ' + cls + '">' + variants.map((h, i) => '<div aria-hidden="' + (i !== at) + '">' + h + '</div>').join('') + '</div>';
   const pickOf = (cell, i) => { if (cell) [...cell.children].forEach((c, k) => c.setAttribute('aria-hidden', String(k !== i))); };
@@ -514,7 +475,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
       v = Math.max(lo, Math.min(hi, v)); if (v === last) return; last = v; r.value = String(v); send('input');
     }
-    const hold = () => { if (!held) { held = true; press(doc, true); if (st.o.down) st.o.down(); } };
+    const hold = () => { if (!held) { held = true; if (st.o.down) st.o.down(); } };
     const start = () => { drag = true; try { box.setPointerCapture(id); } catch (_) {   } focus(); hold(); }; 
 
     function finish(e, cancelled) {
@@ -522,8 +483,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       if (e && !cancelled && !drag && touch && far && Math.abs(e.clientX - x0) < TAP && Math.abs(e.clientY - y0) < TAP) { focus(); hold(); put(e.clientX); } 
 
       try { box.releasePointerCapture(id); } catch (_) {   }
-      const moved = last != null, was = held; id = null; drag = false; held = false; last = null; if (was && st.o.up) st.o.up(); if (moved) send('change'); if (was) press(doc, false); 
-
+      const moved = last != null, was = held; id = null; drag = false; held = false; last = null; if (was && st.o.up) st.o.up(); if (moved) send('change');
     }
     box.addEventListener('pointerdown', e => {
       if (r.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -557,12 +517,12 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     style(el.ownerDocument);
     const L = m.labels || SHORT;
     const rows = m.rows || [];
-    el.innerHTML = '<div class="k-pb" role="img" aria-label="' + IDS.map(id => L[id] + '情景机会 ' + pct(m.scen[id].prob)).join('，') + '">' + IDS.map(id => '<i class="' + id + '" style="flex:' + Math.max(0.04, m.scen[id].prob || 0).toFixed(3) + '"></i>').join('') + '</div>' +
-      '<div class="k-seg" role="radiogroup" aria-label="选择情景">' + IDS.map(id => '<button type="button" role="radio" data-s="' + id + '" class="' + id + '"><b>' + L[id] + '</b><span>机会 ' + pct(m.scen[id].prob) + '</span><em data-r="' + id + '"></em></button>').join('') + '</div>' +
-      stack('k-names', IDS.map(id => '<p class="k-name">' + L[id] + '情景' + (m.scen[id].name ? '「' + esc(m.scen[id].name) + '」' : '') + (m.scen[id].title ? '<small>' + esc(m.scen[id].title) + '</small>' : '') + '</p>'), -1) + '<p class="k-sr" data-k="name" aria-live="polite"></p>' +
+    el.innerHTML = stack('k-names', IDS.map(id => '<p class="k-name">' + L[id] + '情景' + (m.scen[id].name ? '「' + esc(m.scen[id].name) + '」' : '') + (m.scen[id].title ? '<small>' + esc(m.scen[id].title) + '</small>' : '') + '</p>'), -1) + '<p class="k-sr" data-k="name" aria-live="polite"></p>' +
       '<div class="k-big" data-k="big"><b data-k="pct"></b><span data-k="amt"></span></div><p class="k-sub" data-k="net"></p>' +
       (rows.length ? '<ul class="k-hb">' + rows.map((r, i) => '<li><span class="n">' + esc(r.name) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span><div class="k-dv"><i data-b="' + i + '"></i></div><b data-v="' + i + '"></b></li>').join('') + '</ul>' : '') +
-      (m.note ? stack('k-oks', IDS.map(id => { const n = m.note(id); return n ? '<p class="ok' + (n.ok ? '' : ' no') + '"><b>' + (n.ok ? '✓' : '!') + '</b><span>' + esc(n.text) + '</span></p>' : ''; }), -1) : '');
+      (m.note ? stack('k-oks', IDS.map(id => { const n = m.note(id); return n ? '<p class="ok' + (n.ok ? '' : ' no') + '"><b>' + (n.ok ? '✓' : '!') + '</b><span>' + esc(n.text) + '</span></p>' : ''; }), -1) : '') +
+      '<div class="k-dock"><div class="k-pb" role="img" aria-label="' + IDS.map(id => L[id] + '情景机会 ' + pct(m.scen[id].prob)).join('，') + '">' + IDS.map(id => '<i class="' + id + '" style="flex:' + Math.max(0.04, m.scen[id].prob || 0).toFixed(3) + '"></i>').join('') + '</div>' +
+      '<div class="k-seg" role="radiogroup" aria-label="选择情景">' + IDS.map(id => '<button type="button" role="radio" data-s="' + id + '" class="' + id + '"><b>' + L[id] + '</b><span>机会 ' + pct(m.scen[id].prob) + '</span><em data-r="' + id + '"></em></button>').join('') + '</div></div>';
     const q = k => el.querySelector('[data-k="' + k + '"]'); let cur = m.start || 'base', first = true; 
 
     const roll = (e, to, fmt) => { if (first) { e.__v = to; e.textContent = fmt(to); } else tween(e, to, fmt); };
@@ -581,8 +541,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       pickOf(el.querySelector('.k-oks'), IDS.indexOf(id));
       first = false;
     }
-    radios(el, '[data-s]', b => lift(el, () => { show(b.dataset.s); if (m.onPick) m.onPick(b.dataset.s); })); 
+    
 
+    radios(el, '[data-s]', b => steady(b, () => { show(b.dataset.s); if (m.onPick) m.onPick(b.dataset.s); }));
     show(cur);
     return { show, refresh: () => show(cur), current: () => cur };
   }
@@ -621,7 +582,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     const nameOf = p => (p.ref || unit !== '方案' ? p.label : '「' + p.label + '」方案');
     
 
-    const vsOf = p => (now && p !== now ? '<p>与' + esc(now.label) + '比较，一季之内：</p><ul class="k-cmp">' + tile('worst', p.worst, now.worst) + tile('best', p.best, now.best) + '</ul>'
+    const vsOf = p => (now && p !== now ? '<p>与' + esc(now.label) + '比较，一季之内：</p><ul class="k-cmp">' + tile('best', p.best, now.best) + tile('worst', p.worst, now.worst) + '</ul>'
       : '<p class="k-base">这是比较的基准。请' + (kind === 'slider' ? '拖动拉杆' : '点选其他' + unit) + '，查看不同风险水平下的结果。</p>');
     const tailOf = p => (p.lines && p.lines.length ? '<p class="k-wh">主要调整</p><ul class="w">' + p.lines.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       (p.note && p.note.text ? '<p class="k-lim' + (p.note.ok ? '' : ' no') + '">' + esc(p.note.text) + '</p>' : '');
@@ -650,7 +611,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
       if (sr) sr.textContent = name + '：' + L.base + '情景 ' + wan(p.base, true) + '，' + L.worst + '情景 ' + wan(p.worst, true) + '，' + L.best + '情景 ' + wan(p.best, true) + '。';
       fresh = false;
-      if (!silent && m.onPick) steady(el, () => m.onPick(p, !!byHand)); 
+      if (!silent && m.onPick) { const d = el.querySelector('.k-dock') || el; steady(d, () => m.onPick(p, !!byHand)); } 
 
     }
     
@@ -667,15 +628,16 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       else {
         keys = ks; shape = sh; fresh = true; const ends = m.ends || ['较低风险', '较高风险'];
         const head = n > 1 ? '<div class="k-ends" aria-hidden="true"><span>' + esc(ends[0]) + '</span><span>' + esc(ends[1]) + '</span></div>' : '';
-        el.innerHTML = (kind === 'slider' ? head + '<input type="range" min="0" max="' + (n - 1) + '" step="1" value="' + at + '" aria-label="拖动选择愿意承受的风险水平"><div class="k-stops k-st" role="radiogroup" aria-label="选择' + unit + '" style="grid-template-columns:1fr repeat(' + (n - 2) + ',2fr) 1fr">' + stops() + '</div>'
-          : kind === 'buttons' ? head + '<div class="k-pick k-st" role="radiogroup" aria-label="选择' + unit + '" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + stops() + '</div>' : '') +
-          '<div class="k-res"><p class="h"></p><div class="k-stack k-vs"></div>' + span('was') + span('cur') + '<div class="k-axis" aria-hidden="true"><span>' + L.worst + '情景</span><span>' + L.best + '情景</span></div>' +
+        
+
+        const ctl = kind === 'slider' ? head + '<input type="range" min="0" max="' + (n - 1) + '" step="1" value="' + at + '" aria-label="拖动选择愿意承受的风险水平"><div class="k-stops k-st" role="radiogroup" aria-label="选择' + unit + '" style="grid-template-columns:1fr repeat(' + (n - 2) + ',2fr) 1fr">' + stops() + '</div>'
+          : kind === 'buttons' ? head + '<div class="k-pick k-st" role="radiogroup" aria-label="选择' + unit + '" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + stops() + '</div>' : '';
+        el.innerHTML = '<div class="k-res"><p class="h"></p><div class="k-stack k-vs"></div>' + span('was') + span('cur') + '<div class="k-axis" aria-hidden="true"><span>' + L.worst + '情景</span><span>' + L.best + '情景</span></div>' +
           '<div class="k-lead"><span></span><b><i></i><small></small></b></div><ul class="k-two"><li class="worst"><span></span><b><i></i><small></small></b></li><li class="best"><span></span><b><i></i><small></small></b></li></ul>' +
           '<div class="k-al" hidden><p class="k-alh"></p><div class="k-alb" aria-hidden="true">' + keys.map(k => '<i data-k="' + k + '" style="background:' + ALLOC_COLOR[k] + ';width:0"></i>').join('') + '</div><ul class="k-all">' + keys.map(k => '<li data-k="' + k + '"><i style="background:' + ALLOC_COLOR[k] + '"></i><span>' + esc(lab[k]) + '</span><b></b><small></small></li>').join('') + '</ul></div>' +
-          '<div class="k-stack k-tail"></div><p class="k-same"></p></div><p class="k-sr" aria-live="polite"></p>';
+          '<div class="k-stack k-tail"></div><p class="k-same"></p></div>' + (ctl ? '<div class="k-dock">' + ctl + '</div>' : '') + '<p class="k-sr" aria-live="polite"></p>';
         r = el.querySelector('input'); res = el.querySelector('.k-res'); sr = el.querySelector('.k-sr');
-        if (r) { r.addEventListener('input', () => { fill(r); const k0 = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); for (const x of el.querySelectorAll('.k-st button')) x.setAttribute('aria-checked', String(Number(x.dataset.i) === k0)); lift(el, () => { const k = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); if (k !== at) { at = k; show(false, true); } else { r.value = at; fill(r); } }); }); grab(r); } 
-
+        if (r) { r.addEventListener('input', () => { fill(r); const k = Math.max(0, Math.min(n - 1, Math.round(Number(r.value)))); if (k !== at) { at = k; steady(r, () => show(false, true)); } }); grab(r); }
       }
       
 
@@ -684,8 +646,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       tail.innerHTML = tails.some(Boolean) ? tails.map(h => '<div aria-hidden="true">' + h + '</div>').join('') : '';
       show(true);
     }
-    on(el, 'click', 'stops', ev => { const b = ev.target.closest('.k-st button'); if (b && el.contains(b)) { const k = Number(b.dataset.i); for (const x of el.querySelectorAll('.k-st button')) x.setAttribute('aria-checked', String(x === b)); if (r) { r.value = String(k); fill(r); } lift(el, () => { if (k !== at) { at = k; show(false, true); } }); } }); 
-
+    on(el, 'click', 'stops', ev => { const b = ev.target.closest('.k-st button'); if (b && el.contains(b)) { const k = Number(b.dataset.i); if (k !== at) { at = k; steady(b, () => show(false, true)); } } });
     arrows(el, '.k-st button');
     set(m);
     return { set, pick: id => { const k = plans.findIndex(p => p.id === id); if (k >= 0) { at = k; show(true); } }, current: () => plans[at] || null, control: () => kind };
@@ -703,15 +664,17 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     let raw = null, moved = '', busy = false, flashT = null; 
 
     const tone = t => (t < 0 ? 'worst' : t > 0 ? 'best' : 'base'), fin = v => typeof v === 'number' && isFinite(v), qn = o => (/[「」]/.test(o.name) ? o.name : '「' + o.name + '」');
-    el.innerHTML = '<div class="k-compass"><div class="k-rv"><span>假设的一季回报<small></small></span><b></b><em></em></div>' +
-      (n0 ? '<div class="k-rw k-grab"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，下面各事件的结果会相应更改"></div>' : '') +
-      '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><div class="k-csub"></div></div><p class="k-sr" data-k="say" aria-live="polite"></p>' +
-      (n0 ? '<div class="k-eh" aria-hidden="true"><span>事件 · 点选圆点可更改结果</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
+    
+
+    const compass = '<div class="k-dock k-compass"><div class="k-rv"><span>假设的一季回报<small></small></span><b></b><em></em></div>' +
+      (n0 ? '<div class="k-rw k-grab"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，上面各事件的结果会相应更改"></div>' : '') +
+      '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><div class="k-csub"></div></div><p class="k-sr" data-k="say" aria-live="polite"></p>';
+    el.innerHTML = (n0 ? '<div class="k-eh" aria-hidden="true"><span>事件 · 点选圆点可更改结果</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
       '<ol class="k-road">' + ev.map((e, i) => '<li data-e="' + i + '"><div class="k-er"><button type="button" class="k-et" aria-expanded="false" aria-controls="' + uid + i + '"><span class="q">' + esc(e.title) + '</span><em class="k-eo">' + (e.when ? '<small>' + esc(e.when) + '</small>' : '') + '<span></span></em></button>' +
         '<div class="k-lt" role="radiogroup" aria-label="' + esc(e.title) + '的结果">' + LT.map(t => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + t + '" aria-label="' + L[tone(t)] + '结果：' + esc(e.o[1 - t]) + '"></button>').join('') + '</div></div>' +
         '<div class="k-opt" id="' + uid + i + '" role="radiogroup" aria-label="' + esc(e.title) + '的结果（文字，由' + L.best + '至' + L.worst + '）" hidden>' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div></li>').join('') + '</ol>' +
       '<div class="k-ra" hidden><div class="k-rab"><span>仓位</span><div class="k-alb" aria-hidden="true"></div></div><ul class="k-ral"></ul></div>' +
-      (n0 ? '<button type="button" class="k-rst" data-k="reset">回到' + L.base + '情景</button>' : '');
+      (n0 ? '<button type="button" class="k-rst" data-k="reset">回到' + L.base + '情景</button>' : '') + compass;
     const rv = el.querySelector('.k-rv'), rw = el.querySelector('.k-rw'), r = el.querySelector('.k-ret'), ends = el.querySelectorAll('.k-czl span'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road'), ra = el.querySelector('.k-ra'), say = el.querySelector('[data-k="say"]');
     const sum = () => pick.reduce((a, b) => a + b, 0);
     const lead = () => (m.lead && m.lead()) || { name: '', worst: m.scen.worst, base: m.scen.base, best: m.scen.best };
@@ -777,7 +740,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
         if (sub.className !== cls || !sub.firstChild || sub.firstChild.textContent !== txt || sub.firstChild.dataset.id !== String(nx.id)) { sub.className = cls; sub.innerHTML = '<button type="button" class="k-nxb" data-k="next" data-id="' + esc(String(nx.id)) + '" data-d="' + edge + '">' + esc(txt) + '</button>'; }
       } else {
-        const line = moved || (mid ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '') || (r && !rw.hidden ? '拖动上面的回报，下面各事件的结果会相应更改。' : '');
+        const line = moved || (mid ? '按各事件等权比例估算，未反映个别持仓的敏感度。' : '') + (m.tail ? m.tail(est, t, about) || '' : '') || (r && !rw.hidden ? '拖动回报，上面各事件的结果会相应更改。' : '');
         sub.className = 'k-csub' + (moved ? ' hint' : ''); if (sub.firstChild && sub.firstChild.nodeType === 1) sub.innerHTML = ''; if (sub.textContent !== line) sub.textContent = line;
       }
       
@@ -813,8 +776,6 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     }
     function step() { if (raw != null) toReturn(raw); show(); }
     on(sub, 'click', 'next', e => { const b = e.target.closest('[data-k="next"]'); if (b) next(b.dataset.id); });
-     
-    const pinned = () => { const c = el.querySelector('.k-compass'), v = c && w && w.getComputedStyle ? parseFloat(w.getComputedStyle(c).top) : NaN; return isFinite(v) ? v : undefined; };
     on(road, 'click', 'ev', e => {
       const b = e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
       if (b.classList.contains('k-et')) { 
@@ -824,12 +785,12 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     });
     arrows(road, '.k-lt button'); arrows(road, '.k-opt button');
     if (r) {
-      on(r, 'input', 'ret', () => { raw = Number(r.value); if (moved) { moved = ''; if (say) say.textContent = ''; } lift(el, step, pinned()); }); 
+      on(r, 'input', 'ret', () => { raw = Number(r.value); if (moved) { moved = ''; if (say) say.textContent = ''; } step(); }); 
 
       
 
       on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(-n0, Math.min(n0, k))); show(); });
-      grab(r, { down: () => { raw = null; if (moved) { moved = ''; if (say) say.textContent = ''; show(true); } }, up: () => { if (!pending(el)) { raw = null; show(true); } } }); 
+      grab(r, { down: () => { raw = null; if (moved) { moved = ''; if (say) say.textContent = ''; show(true); } }, up: () => { raw = null; show(true); } }); 
 
     }
     const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = ev.map(() => 0); raw = null; moved = ''; steady(reset, () => show()); });
@@ -846,13 +807,17 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     const notes = m.notes || []; if (!notes.length) { el.innerHTML = ''; return null; }
     let k = 0;
     const money = (n, v, signed) => { const t = wan(v, signed), sym = esc(n.sym || ''); return /^[+−]/.test(t) ? t[0] + sym + t.slice(1) : sym + t; };
-    el.innerHTML = (notes.length > 1 ? '<div class="k-tabs" role="radiogroup" aria-label="选择票据">' + notes.map((n, i) => '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-n="' + i + '">' + esc(n.maturity) + '到期</button>').join('') + '</div>' : '') + '<div data-k="note"></div>' +
+    el.innerHTML = '<div data-k="note"></div>' + (notes.length > 1 ? '<div class="k-tabs" role="radiogroup" aria-label="选择票据">' + notes.map((n, i) => '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-n="' + i + '"><b>' + esc(n.und.join('+')) + '</b><small>' + esc(n.maturity) + '到期</small></button>').join('') + '</div>' : '') +
       (m.more ? '<p class="fine">另有 ' + Number(m.more) + ' 张票据未在此列出，详情请向客户经理查询。</p>' : '');
     const host = el.querySelector('[data-k="note"]');
     function draw() {
-      const n = notes[k], lv = [n.strike, n.ko, n.now, ...IDS.map(id => n.marks && n.marks[id])].filter(v => v > 0).map(v => v * 100);
-      const lo = Math.max(0, Math.min(20, Math.floor((Math.min(...lv) - 8) / 10) * 10)), hi = Math.max(120, Math.ceil((Math.max(...lv) + 8) / 10) * 10), span = hi - lo;
-      const st = Math.round(n.strike * 100), ko = n.ko ? Math.round(n.ko * 100) : null, start = Math.max(lo, Math.min(hi, Math.round((n.marks && n.marks.base || n.now || 1) * 100)));
+      const n = notes[k], hist = Array.isArray(n.hist) && n.hist.some(v => v > 0) ? n.hist : null, hv = hist ? hist.filter(v => v > 0) : [];
+      const nowQ = n.now > 0 ? n.now * 100 : 0, floorQ = Math.min(40, nowQ > 0 ? Math.floor(nowQ * 0.9) : 40); 
+
+      const lv = [n.strike * 100, n.ko ? n.ko * 100 : 0, nowQ, 100].concat(hv).filter(v => v > 0);
+      const lo = Math.max(0, Math.min(floorQ, Math.floor((Math.min(...lv) - 4) / 10) * 10)), hi = Math.max(120, Math.ceil((Math.max(...lv) + 8) / 10) * 10), span = hi - lo;
+      const st = Math.round(n.strike * 100), ko = n.ko ? Math.round(n.ko * 100) : null, start = Math.max(floorQ, Math.min(hi, Math.round(nowQ || 100))); 
+
       const coupon = n.notional * n.couponPa * n.months / 12;
       const whole = v => (Math.abs(v) < YI ? Math.round(v / 1e4) * 1e4 : Math.round(v / 1e7) * 1e7); 
 
@@ -861,44 +826,46 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       const cp = '<dt>全期票息（' + n.months + '个月，包括已派发部分）</dt><dd class="pos">' + money(n, coupon, true) + '</dd>';
       
 
-      const results = ['<p class="h">接货' + (n.shares ? ' ' + Number(n.shares).toLocaleString('en-US') + ' 股' : '') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '</p><dl class="k-kv"><dt>接货金额（行使价）</dt><dd>' + money(n, n.notional) + '<span class="k-size" aria-hidden="true">约 ' + money(n, n.notional) + '</span></dd><dt>到期时股票市值</dt><dd data-k="mv"></dd>' + cp + '<dt>计入票息后的账面结果</dt><dd data-k="net"></dd></dl>' + pd, 
-
+      const results = ['<p class="h">接货' + (n.shares ? ' ' + Number(n.shares).toLocaleString('en-US') + ' 股' : '') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '</p><dl class="k-kv"><dt>接货金额（行使价）</dt><dd>' + money(n, n.notional) + '<span class="k-size" aria-hidden="true">约 ' + money(n, n.notional) + '</span></dd><dt>到期时股票市值</dt><dd data-k="mv"></dd>' + cp + '<dt>计入票息后的账面结果</dt><dd data-k="net"></dd></dl>' + pd,
         '<p class="h">不接货</p><dl class="k-kv"><dt>到期收回本金</dt><dd>' + money(n, n.notional) + '</dd>' + cp + '</dl>' + pd]
         .concat(ko ? ['<p class="h">收回本金</p><dl class="k-kv"><dt>收回本金</dt><dd>' + money(n, n.notional) + '</dd><dt>票息</dt><dd class="pos">计至赎回日或到期日</dd></dl><p style="margin-top:8px">在任何一个观察日，各挂钩股均达到或高于敲出价，票据即提前赎回，之后不再派息；如到期日才达到此水平，则到期收回本金及全期票息。</p>' + pd] : []);
       
 
-      
-
       const ip = n.ip > 0 ? n.ip : 0, dp = ip >= 100 ? 0 : ip >= 10 ? 1 : ip >= 1 ? 2 : 3, pn = q => (ip * q / 100).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }), px = q => (ip > 0 ? (n.psym || '') + pn(q) : ''); 
 
-      const H = 232, PAD = 12, yOf = q => PAD + (hi - q) / span * (H - 2 * PAD), qOf = y => hi - (y - PAD) / (H - 2 * PAD) * span;
+      const H = 248, PAD = 12, yOf = q => PAD + (hi - q) / span * (H - 2 * PAD), qOf = y => hi - (y - PAD) / (H - 2 * PAD) * span;
+      const HX = hist ? 68 : 0; 
+
       
 
-      const refs = [ko ? { q: ko, t: '敲出价', c: 'ko' } : null, { q: 100, t: '初始价', c: 'in' }, n.now > 0 ? { q: Math.round(n.now * 100), t: '现价', c: 'nw' } : null, { q: st, t: '行使价', c: 'st' }].filter(Boolean).reduce((acc, x) => { const y = acc.find(z => z.q === x.q); if (y) y.t += '／' + x.t; else acc.push(Object.assign({}, x)); return acc; }, []);
-      const dots = IDS.filter(id => n.marks && n.marks[id] > 0).map(id => ({ id, q: Math.max(lo, Math.min(hi, Math.round(n.marks[id] * 100))) }));
+      const refs = [ko ? { q: ko, t: '敲出价', c: 'ko' } : null, { q: 100, t: '初始价', c: 'in' }, nowQ > 0 ? { q: Math.round(nowQ), t: '现价', c: 'nw' } : null, { q: st, t: '行使价', c: 'st' }].filter(Boolean).reduce((acc, x) => { const y = acc.find(z => z.q === x.q); if (y) y.t += '／' + x.t; else acc.push(Object.assign({}, x)); return acc; }, []);
        
       const place = (list, h) => { const o = list.map(x => ({ x, y: yOf(x.q) })).sort((a1, b1) => a1.y - b1.y); let end = -1e9; for (const v of o) { v.top = Math.max(v.y - h / 2, end + 1); end = v.top + h; }
         let lim = H; for (let i = o.length - 1; i >= 0; i--) { if (o[i].top + h > lim) o[i].top = lim - h; lim = o[i].top - 1; } for (const v of o) v.top = Math.max(0, v.top); return o; };
       const bands = [['z1', yOf(st), H, '接货'], ['z2', ko ? yOf(ko) : 0, yOf(st), '收回本金及票息']].concat(ko ? [['z3', 0, yOf(ko), '达敲出价']] : []);
-      const chart = '<div class="k-pc" style="height:' + H + 'px">' +
+      
+
+      let path = '', last = null;
+      if (hist) { const N = hist.length; let pen = false; hist.forEach((v, i) => { if (v > 0) { const x = (N > 1 ? i / (N - 1) : 1) * HX, y = yOf(Math.max(lo, Math.min(hi, v))); path += (pen ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(1); pen = true; last = { x, y }; } else pen = false; }); }
+      const ed = /^\d{4}-(\d{2})-(\d{2})$/.exec(n.histEnd || ''), endTxt = ed ? Number(ed[1]) + '月' + Number(ed[2]) + '日' : '现在';
+      const chart = '<div class="k-pc' + (hist ? ' hs' : '') + '" style="height:' + H + 'px">' +
         '<div class="k-pcl" aria-hidden="true">' + place(refs, 28).map(v => '<span class="' + v.x.c + '" style="top:' + v.top.toFixed(1) + 'px"><b>' + v.x.t + '</b><br>' + v.x.q + '%' + (ip > 0 ? ' · ' + esc(pn(v.x.q)) : '') + '</span>').join('') + '</div>' +
         '<div class="k-pp" data-k="plot">' + bands.map(z => '<div class="k-pz ' + z[0] + '" aria-hidden="true" style="top:' + z[1].toFixed(1) + 'px;height:' + Math.max(0, z[2] - z[1]).toFixed(1) + 'px"><span>' + (z[2] - z[1] >= 18 ? z[3] : '') + '</span></div>').join('') +
           refs.map(v => '<i class="k-pl ' + v.c + '" style="top:' + yOf(v.q).toFixed(1) + 'px"></i>').join('') +
-          dots.map(v => '<i class="k-pm" style="top:' + yOf(v.q).toFixed(1) + 'px;--c:var(--' + (v.id === 'worst' ? 'red' : v.id === 'base' ? 'mid' : 'up') + ')"></i>').join('') +
+          (hist ? '<svg class="k-hs" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><line class="nw" x1="' + HX + '" x2="' + HX + '" y1="0" y2="' + H + '"></line><path d="' + path + '"></path>' + (last ? '<line class="to" x1="' + last.x.toFixed(2) + '" y1="' + last.y.toFixed(1) + '" x2="100" y2="' + last.y.toFixed(1) + '"></line>' : '') + '</svg>' : '') +
           '<div class="k-ph" aria-hidden="true"><span></span></div>' +
-          '<input type="range" class="k-pr" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '" aria-label="到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + '的价格，相对初始价"></div>' +
-        '<div class="k-pcr" aria-hidden="true">' + place(dots, 16).map(v => '<span style="top:' + v.top.toFixed(1) + 'px;--c:var(--' + (v.x.id === 'worst' ? 'red' : v.x.id === 'base' ? 'mid' : 'up') + ')">' + L[v.x.id] + ' ' + v.x.q + '%</span>').join('') + '</div></div>';
-      host.innerHTML = '<p class="k-sub" style="margin:0 0 8px">请上下拖动横线：到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '的价格</p>' + chart +
-        '<p class="k-cap">右侧圆点为各情景下本季末的模型估算，并非到期价格。<span class="k-sr">' + dots.map(v => L[v.id] + '情景约为初始价 ' + v.q + '%').join('，') + (dots.length ? '。' : '') + '</span></p>' +
-        '<div class="k-val"><button type="button" class="step" data-d="-1" aria-label="调低股价">−</button><output></output><button type="button" class="step" data-d="1" aria-label="调高股价">+</button></div>' +
-        stack('k-heads', heads.map(h => '<h3 class="k-name" style="margin:0 0 4px;font-size:19px">' + h + '</h3>'), -1) +
+          '<input type="range" class="k-pr" min="' + floorQ + '" max="' + hi + '" step="1" value="' + start + '" aria-label="到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + '的价格，相对初始价"></div></div>' +
+        (hist ? '<div class="k-pax" aria-hidden="true"><span>一年前</span><span style="left:' + HX + '%">' + endTxt + '</span><span>到期</span></div>' : '');
+      host.innerHTML = stack('k-heads', heads.map(h => '<h3 class="k-name" style="margin:0 0 4px;font-size:19px">' + h + '</h3>'), -1) +
         stack('k-res', results, -1) + '<p class="k-sr" data-k="zone" aria-live="polite"></p>' +
+        '<p class="k-sub" style="margin:12px 0 8px">请上下拖动下面的横线：到期时' + (n.und.length > 1 ? '较弱一只挂钩股' : '挂钩股') + (n.weak ? '（' + esc(n.weak) + '）' : '') + '的价格</p>' + chart +
+        (hist ? '<p class="k-cap">左边是过去一年每周收市价，只供参考，并非预测。</p>' : '') +
+        '<div class="k-val"><button type="button" class="step" data-d="-1" aria-label="调低股价">−</button><output></output><button type="button" class="step" data-d="1" aria-label="调高股价">+</button></div>' +
         '<p class="fine">名义金额 ' + money(n, n.notional) + '，挂钩' + n.und.map(esc).join('及') + '，行使价为初始价 ' + st + '%' + (ko ? '，敲出价 ' + ko + '%' : '') + '，年息 ' + Math.round(n.couponPa * 100) + '%。' + (ip > 0 ? esc(n.weak || n.und[0]) + '的初始价为 ' + esc(px(100)) + '。' : '') + (n.now ? '较弱一只（' + esc(n.weak) + '）现价约为初始价 ' + Math.round(n.now * 100) + '%。' : '') + (ko ? '是否提前赎回按各观察日判断，本页以到期价格简化显示。' : '') + '只用于说明您已持有的票据，并非推介。</p>';
-      const r = host.querySelector('input'), out = host.querySelector('output'), res = host.querySelector('.k-res'), heads2 = host.querySelector('.k-heads'), zone = host.querySelector('[data-k="zone"]'), mvEl = res.querySelector('[data-k="mv"]'), netEl = res.querySelector('[data-k="net"]'), plot = host.querySelector('[data-k="plot"]'), ph = host.querySelector('.k-ph'), box = host.querySelector('.k-pc'); let z0 = -1;
+      const r = host.querySelector('input'), out = host.querySelector('output'), res = host.querySelector('.k-res'), heads2 = host.querySelector('.k-heads'), zone = host.querySelector('[data-k="zone"]'), mvEl = res.querySelector('[data-k="mv"]'), netEl = res.querySelector('[data-k="net"]'), plot = host.querySelector('[data-k="plot"]'), ph = host.querySelector('.k-ph'), to = host.querySelector('.k-hs .to'); let z0 = -1;
       const zoneOf = q => { const sk = Math.round(n.strike * 1000), kk = n.ko ? Math.round(n.ko * 1000) : 0; return q * 10 < sk ? 0 : kk && q * 10 >= kk ? 2 : 1; }; 
 
-       
-      function line() { const q = Number(r.value), z = zoneOf(q); ph.style.top = yOf(q).toFixed(1) + 'px'; ph.className = 'k-ph z' + (z + 1); ph.firstChild.textContent = (ip > 0 ? px(q) + ' · ' : '') + q + '%'; out.textContent = ip > 0 ? px(q) : q + '%'; } 
+      function line() { const q = Number(r.value), z = zoneOf(q); ph.style.top = yOf(q).toFixed(1) + 'px'; ph.className = 'k-ph z' + (z + 1); ph.firstChild.textContent = (ip > 0 ? px(q) + ' · ' : '') + q + '%'; out.textContent = ip > 0 ? px(q) : q + '%'; if (to) to.setAttribute('y2', yOf(q).toFixed(1)); } 
 
       function show() {
         const p = Number(r.value), z = zoneOf(p); line();
@@ -907,22 +874,22 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
         r.setAttribute('aria-valuetext', (ip > 0 ? px(p) + '，' : '') + p + '%，' + heads[z]); if (z !== z0) { z0 = z; zone.textContent = heads[z]; } 
 
       }
-      const set = q => { q = Math.max(lo, Math.min(hi, Math.round(q))); if (q === Number(r.value) && ph.style.top) return; r.value = String(q); line(); lift(box, show); };
-      r.addEventListener('input', () => { line(); lift(box, show); }); 
+      const set = q => { q = Math.max(floorQ, Math.min(hi, Math.round(q))); if (q === Number(r.value) && ph.style.top) return; r.value = String(q); show(); };
+      r.addEventListener('input', show); 
 
       host.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => set(Number(r.value) + Number(b.dataset.d))));
       
 
       let pid = null, x0 = 0, y0 = 0, q0 = 0, dragging = false, tapY = 0, moved = false;
       const scale = () => { const h = plot.getBoundingClientRect().height; return h > 0 ? h / H : 1; }, ppx = () => (H - 2 * PAD) / span * scale();
-      const stop = () => { if (pid == null) return; try { plot.releasePointerCapture(pid); } catch (_) {   } pid = null; if (dragging) press(doc, false); dragging = false; };
+      const stop = () => { if (pid == null) return; try { plot.releasePointerCapture(pid); } catch (_) {   } pid = null; dragging = false; };
       plot.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (pid != null) { if (e.isPrimary !== true) return; stop(); } 
 
         const b = plot.getBoundingClientRect(), y = (e.clientY - b.top) / scale(); pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; tapY = y; moved = false;
         dragging = e.pointerType === 'mouse' || Math.abs(y - yOf(Number(r.value))) <= 28;
-        if (dragging) { press(doc, true); try { plot.setPointerCapture(pid); } catch (_) {   } if (e.pointerType === 'mouse') { e.preventDefault(); set(qOf(y)); } }
+        if (dragging) { try { plot.setPointerCapture(pid); } catch (_) {   } if (e.pointerType === 'mouse') { e.preventDefault(); set(qOf(y)); } }
         q0 = Number(r.value);
       });
       plot.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; if (Math.abs(e.clientY - y0) > 8 || Math.abs(e.clientX - x0) > 8) moved = true; if (dragging) set(q0 - (e.clientY - y0) / ppx()); });
@@ -932,7 +899,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       plot.addEventListener('touchmove', e => { if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
       show();
     }
-    if (notes.length > 1) radios(el, '[data-n]', b => lift(el, () => { k = Number(b.dataset.n); draw(); }));
+    if (notes.length > 1) radios(el, '[data-n]', b => steady(b, () => { k = Number(b.dataset.n); draw(); })); 
+
     draw();
     return { draw };
   }
@@ -958,7 +926,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     return { set: (key, j) => { const i = T.findIndex(t => t.key === key); if (i >= 0 && (j === null || (j >= 0 && j < T[i].options.length))) { pick[i] = j; show(true); } },   picks: () => pick.slice(), summary: () => T.map((t, i) => (pick[i] == null ? null : t.title + '：' + t.options[pick[i]].label)).filter(Boolean) };
   }
 
-  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, lift, press, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
+  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
 });
 
 ;
@@ -1155,14 +1123,24 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
   const ALLOC_KEYS = ['eq', 'st', 'mx', 'gd', 'ot', 'hy', 'ig', 'cash'];
   const ALLOC_SHOW = [['eq', '股票', ['eq']], ['ot', '结构性产品及其他', ['st', 'mx', 'ot']], ['bd', '债券', ['ig', 'hy']], ['gd', '黄金', ['gd']], ['ca', '现金类', ['cash']]];
   const MAX_SELLS = 40, MAX_BUYS = 20;
+  
+
+  function hist(wk, u) {
+    if (!wk || !Array.isArray(wk.c) || !(u && u.initial > 0)) return [];
+    const c = wk.c.slice(-53), last = c.filter(v => v > 0).pop(); if (!last || (u.price > 0 && Math.abs(last / u.price - 1) > 0.25)) return [];
+    return [c.map(v => (v > 0 ? Math.round(v / u.initial * 1000) : null)), String(wk.end)];
+  }
   function payload(r, pack, opts = {}) {
     if (!core || !a4) throw new Error('payload needs the engine');
     const book = a4.build(r, pack, { traditional: true }), F = book.facts, sc = Object.fromEntries(r.scenarios.map(v => [v.id, v])), P = Object.fromEntries(pack.scenarios.map(v => [v.id, v]));
     const den = sc.worst.ret ? sc.worst.pnl / sc.worst.ret : r.equityBase;
     
 
-    const hs = (r.holdings || []).filter(h => h.results).map(h => ({ h, name: shortName(h), v: BMW.map(id => (h.results[id] && h.results[id].pnl) || 0) })).sort((x, y) => Math.max(...y.v.map(Math.abs)) - Math.max(...x.v.map(Math.abs)));
-    const top = hs.slice(0, TOP), rest = hs.slice(TOP), rows = top.map(x => [x.name, k2(x.h.mv), ...x.v.map(k2)]);
+    
+
+    const fcnName = h => { const u = h.fcn && h.fcn.show; return u && u.length ? shortName({ name: u.map(x => x.name).join('+') }) : null; };
+    const hs = (r.holdings || []).filter(h => h.results).map(h => ({ h, name: fcnName(h) || shortName(h), f: !!fcnName(h), v: BMW.map(id => (h.results[id] && h.results[id].pnl) || 0) })).sort((x, y) => Math.max(...y.v.map(Math.abs)) - Math.max(...x.v.map(Math.abs)));
+    const top = hs.slice(0, TOP), rest = hs.slice(TOP), rows = top.map(x => [x.name, k2(x.h.mv), ...x.v.map(k2)].concat(x.f ? ['f'] : []));
     if (rest.length) rows.push([1, rest.length, ...BMW.map((id, i) => k2(rest.reduce((t, x) => t + x.v[i], 0)))]);
     const carry = BMW.map((id, i) => sc[id].pnl - hs.reduce((t, x) => t + x.v[i], 0));
     if (carry.some(v => Math.abs(v) >= 5000)) rows.push([F.loan > 0 ? 2 : 3, k2(F.loan > 0 ? F.loan : F.cash), ...carry.map(k2)]);
@@ -1188,7 +1166,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     });
     const notes = ((r.fcn && r.fcn.rows) || []).filter(x => x.note && x.note.maturityDate && x.outcomes && x.outcomes.base).sort((p, q) => String(p.note.maturityDate).localeCompare(String(q.note.maturityDate)));
     const fcn = notes.slice(0, MAX_FCN).map(x => {
-      const n = x.note, o = x.outcomes, und = n.underlyings.map(u => S(u.name)), weakName = o.base.worstNowName || o.base.worst || (n.underlyings[0] || {}).name;
+      const n = x.note, o = x.outcomes, und = n.underlyings.map((u, i) => S((x.show && x.show[i] && x.show[i].name) || u.name)), weakName = o.base.worstNowName || o.base.worst || (n.underlyings[0] || {}).name;
       const wi = Math.max(0, n.underlyings.findIndex(u => u.name === weakName)), wu = n.underlyings[wi] || {};
       const months = n.tenorMonths || Math.max(1, Math.round((Date.parse(n.maturityDate) - Date.parse(n.valueDate || n.tradeDate || n.maturityDate)) / 2629800000));
       const cpa = n.couponPa != null ? n.couponPa : n.couponAbs != null && n.notional > 0 ? n.couponAbs / n.notional * 12 / months : 0;
@@ -1197,7 +1175,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
       return [und, Math.round(n.strikePct * 1000), n.koPct ? Math.round(n.koPct * 1000) : 0, Math.round(cpa * 1000), months, n.maturityDate, String(n.ccy || 'HKD'), k2(n.notional), wi, Math.round((o.base.worstNow || 0) * 100), BMW.map(id => Math.round(((o[id] && o[id].worstLevel) || 0) * 100)), pd.every(v => v != null) ? pd : 0, shares,
         
 
-        wu.initial > 0 && /^[A-Z]{3}$/.test(wu.ccy || '') ? Math.round(wu.initial * 1000) : 0, wu.initial > 0 && /^[A-Z]{3}$/.test(wu.ccy || '') ? wu.ccy : 0];
+        wu.initial > 0 && /^[A-Z]{3}$/.test(wu.ccy || '') ? Math.round(wu.initial * 1000) : 0, wu.initial > 0 && /^[A-Z]{3}$/.test(wu.ccy || '') ? wu.ccy : 0].concat(hist(x.show && x.show[wi] && x.show[wi].weekly, wu));
     });
     
 
@@ -1272,7 +1250,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     const names = [];
     const rows = arr(p[6], TOP + 2).map(x => {
       const a = arr(x, 5), v = tri(a.slice(2));
-      if (typeof a[0] === 'string') { const n = name(a[0]) || '持仓'; names.push(n); return Object.assign({ name: n, sub: '市值 ' + wan(num(a[1], 0) * 100) }, v); }
+      if (typeof a[0] === 'string') { const n = name(a[0]) || '持仓'; names.push(n); return Object.assign({ name: n, sub: (x[5] === 'f' ? 'FCN ' : '') + '市值 ' + wan(num(a[1], 0) * 100) }, v); }
       if (a[0] === 1) return Object.assign({ name: '其他持仓', sub: num(a[1], 0, 999) + ' 项' }, v);
       if (a[0] === 2) return Object.assign({ name: '孖展利息', sub: '借款 ' + wan(num(a[1], 0) * 100) }, v);
       return Object.assign({ name: '现金及其他', sub: '' }, v);
@@ -1314,10 +1292,13 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     for (const x of plans) if (x.alloc) x.alloc = x.alloc.map(y => ({ key: y.key, label: y.key === 'ot' ? otName : y.label, share: y.share }));
     const now = plans.find(x => x.ref) || null, same = x => now && !x.ref && BMW.every(id => Math.abs(x[id] - now[id]) < 1500);
     const fcn = arr(p[9], MAX_FCN).map(x => {
-      const a = arr(x, 15), und = arr(a[0], 4).map(s => name(s, 24)).filter(Boolean), lv = arr(a[10], 3).map(v => num(v, 0, 400) / 100), pd = Array.isArray(a[11]) ? arr(a[11], 3).map(v => num(v, 0, 100) / 100) : null, ccy = typeof a[6] === 'string' && /^[A-Z]{3}$/.test(a[6]) ? a[6] : 'HKD', strike = num(a[1], 100, 2000) / 1000, ko = num(a[2], 0, 3000) / 1000;
+      const a = arr(x, 17), und = arr(a[0], 4).map(s => name(s, 24)).filter(Boolean), lv = arr(a[10], 3).map(v => num(v, 0, 400) / 100), pd = Array.isArray(a[11]) ? arr(a[11], 3).map(v => num(v, 0, 100) / 100) : null, ccy = typeof a[6] === 'string' && /^[A-Z]{3}$/.test(a[6]) ? a[6] : 'HKD', strike = num(a[1], 100, 2000) / 1000, ko = num(a[2], 0, 3000) / 1000;
       return { und, weak: und[int(a[8], 0, 3)] || und[0] || '', strike, ko: ko > strike ? ko : null, couponPa: num(a[3], 0, 2000) / 1000, months: int(a[4], 1, 120), date: str(a[5], 10), maturity: md(str(a[5], 10)), sym: CCY[ccy] || ccy + ' ', notional: num(a[7], 0) * 100, now: num(a[9], 0, 400) / 100,
         marks: { best: lv[0] || 0, base: lv[1] || 0, worst: lv[2] || 0 }, pd: pd ? { best: pd[0], base: pd[1], worst: pd[2] } : null, shares: int(a[12], 0, 1e9),
-        ip: typeof a[14] === 'string' && /^[A-Z]{3}$/.test(a[14]) ? num(a[13], 0, 1e12) / 1000 : 0, psym: typeof a[14] === 'string' && /^[A-Z]{3}$/.test(a[14]) ? CCY[a[14]] || a[14] + ' ' : '' };
+        ip: typeof a[14] === 'string' && /^[A-Z]{3}$/.test(a[14]) ? num(a[13], 0, 1e12) / 1000 : 0, psym: typeof a[14] === 'string' && /^[A-Z]{3}$/.test(a[14]) ? CCY[a[14]] || a[14] + ' ' : '',
+        
+
+        hist: Array.isArray(a[15]) && /^\d{4}-\d{2}-\d{2}$/.test(str(a[16], 10)) && a[15].filter(v => typeof v === 'number' && v > 0).length >= 8 ? arr(a[15], 53).map(v => (typeof v === 'number' && v > 0 ? num(v, 1, 1e5) / 10 : null)) : null, histEnd: str(a[16], 10) };
     }).filter(n => n.und.length && n.strike > 0 && n.notional > 0);
     const th = arr(p[11], 2), code = v => (v === 1 || (typeof v === 'string' && own(PLAN_ZH, v.toLowerCase()) && v.toLowerCase() !== 'n') ? v : 0);
     const kept = plans.filter(x => !same(x)), date = typeof p[2] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p[2]) ? p[2] : '';
