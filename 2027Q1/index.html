@@ -58,9 +58,9 @@ h2{font-size:23px;font-weight:700;margin-bottom:14px}
 .tile.up b{color:#9de3ce}.tile.dn b{color:#ffb4a8}.tile.main{background:#0f5161;border-color:rgba(157,227,206,.32)}.tile.main b{font-size:28px}
 .tile em{font-style:normal;font-size:13px;color:#cfe5e7}
 .pnote{margin:12px 0 0;font-size:13px;color:#bcd6d8}
-.was{font-size:13px;color:#9fc3c6;margin-top:4px}.was:empty{display:none}.was s{text-decoration:line-through}
+.was{display:block;min-height:17px;line-height:17px;font-size:13px;color:#9fc3c6;margin-top:4px}/* v1.12.89→90 (「4級改3級/5級畫面都係會跳一下」): the line keeps its room while empty, so the figures above the plan do not grow when another level is chosen */.was s{text-decoration:line-through}
 /* adjusted note */
-.chip{margin-left:8px;padding:1px 8px;border-radius:6px;background:#e9c46a;color:#3a2a00;font-size:13px;font-weight:700}
+.chip{margin-left:8px;padding:0 8px;line-height:20px;display:inline-block;vertical-align:top;border-radius:6px;background:#e9c46a;color:#3a2a00;font-size:13px;font-weight:700}
 /* controls */
 .ctl{padding:8px 0 6px;border-bottom:1px solid var(--line)}
 .ctl-h{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.89';
+  const ENGINE_VERSION = '1.12.90';
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -3179,7 +3179,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '.k-pz{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;opacity:.45;transition:opacity .2s;pointer-events:none}.k-pz.on{opacity:1}.k-pz span{font-size:12px;font-weight:700;color:var(--title);white-space:nowrap}',
     '.k-pz.z1{background:light-dark(#f1d0cc,#5a2a26)}.k-pz.z2{background:var(--good)}.k-pz.z3{background:light-dark(#d5e1ee,#22384f)}',
     '.k-pl{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:1.5px dashed var(--muted);pointer-events:none}',
-    '.k-ph{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:2.5px solid var(--title);z-index:2;pointer-events:none}.k-ph span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:999px;background:var(--title);background:color-mix(in srgb,var(--title) 66%,transparent);color:var(--bg);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.k-ph span::before{content:"↕ "}@media(max-width:359px){.k-ph span{padding:3px 7px}.k-ph span::before{content:none}}',
+    
+
+    '.k-ph{position:absolute;left:0;right:0;height:0;margin-top:-1px;border-top:2.5px solid var(--title);z-index:2;pointer-events:none}.k-ph span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;padding:3px 9px;border-radius:999px;background:var(--title);background:color-mix(in srgb,var(--title) 42%,transparent);color:var(--bg);color:color-mix(in srgb,var(--bg) 72%,transparent);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.k-ph span::before{content:"↕\uFE0E "}@media(max-width:359px){.k-ph span{padding:3px 7px}.k-ph span::before{content:none}}',
     '.k-pr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}',
     '.k-cap{margin:4px 0 0;font-size:12.5px;color:var(--muted)}',
      
@@ -3316,10 +3318,36 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   const THUMB = 34, NEAR = 60, SLOP = 6, TAP = 10; 
 
+  
+
+  function touchKit(w) {
+    if (w.__kTouch) return w.__kTouch;
+    const T = w.__kTouch = { all: [], on: null, down: false, at: null };
+    const pt = e => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+    const onRow = (g, x, y) => { if (!g.box.isConnected) return false; const b = g.box.getBoundingClientRect(); return b.width > 0 && x >= b.left && x <= b.right && y >= b.top - 16 && y <= b.bottom + 16; };
+    w.addEventListener('touchstart', e => { T.down = true; const p = pt(e); T.at = p && e.touches.length === 1 ? { x: p.clientX, y: p.clientY, t: e.target, tried: false } : null; }, { capture: true, passive: true });
+    w.addEventListener('touchmove', e => {
+      const p = pt(e); if (!p) return;
+      let g = T.on && T.on.live() ? T.on : null;
+      if (!g && T.at && !T.at.tried) { 
+
+        T.at.tried = true; const t = T.at.t, own = t && t.closest && (t.closest('.k-grab') || (t.closest('button, a, input, select, textarea, [role=radio]') && t.closest('.k-dock'))); 
+
+        if (!own) { const hit = T.all.find(x => onRow(x, T.at.x, T.at.y)); if (hit && hit.adopt(T.at.x, T.at.y)) g = hit; }
+      }
+      if (!g) return;
+      if (g.viaTouch()) g.move(p.clientX, p.clientY);
+      if (g.holding() && e.cancelable) e.preventDefault();
+    }, { capture: true, passive: false });
+    const up = cancelled => e => { if (!e.touches || e.touches.length === 0) { T.down = false; T.at = null; } const g = T.on; if (g && g.live() && g.viaTouch()) { const p = pt(e); g.end(p ? p.clientX : 0, p ? p.clientY : 0, cancelled); } };
+    w.addEventListener('touchend', up(false), { capture: true, passive: true }); w.addEventListener('touchcancel', up(true), { capture: true, passive: true });
+    return T;
+  }
   function grab(r, o) {
     o = o || {}; const doc = r.ownerDocument, w = win(r); if (!w || !r.parentNode) return; if (r.__grab) { r.__grab.o = o; return; }
     let box = r.parentNode; if (!box.classList.contains('k-grab')) { box = doc.createElement('span'); box.className = 'k-grab'; r.parentNode.insertBefore(box, r); box.appendChild(r); }
-    const st = r.__grab = { o }; let id = null, x0 = 0, y0 = 0, t0 = 0, far = false, drag = false, touch = false, held = false, last = null;
+    const st = r.__grab = { o }; let id = null, x0 = 0, y0 = 0, t0 = 0, far = false, drag = false, touch = false, held = false, last = null, viaTouch = false;
+    const T = touchKit(w);
     const lim = () => { const lo = Number(r.min) || 0, hi = r.max === '' ? 100 : Number(r.max); return [lo, hi > lo ? hi : lo]; };
     const send = t => r.dispatchEvent(new w.Event(t, { bubbles: true }));
     const focus = () => { r.setAttribute('data-pt', ''); try { r.focus({ preventScroll: true }); } catch (_) {   } }; 
@@ -3337,34 +3365,47 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }
     const hold = () => { if (!held) { held = true; if (st.o.down) st.o.down(); const dk = r.closest && r.closest('.k-dock'); if (dk) sink(dk); } }; 
 
-    const start = () => { drag = true; try { box.setPointerCapture(id); } catch (_) {   } focus(); hold(); }; 
+    const start = () => { drag = true; if (typeof id === 'number') try { box.setPointerCapture(id); } catch (_) {   } focus(); hold(); }; 
 
     function finish(e, cancelled) {
       if (id == null) return;
       if (e && !cancelled && !drag && touch && far && Math.abs(e.clientX - x0) < TAP && Math.abs(e.clientY - y0) < TAP) { focus(); hold(); put(e.clientX); } 
 
-      try { box.releasePointerCapture(id); } catch (_) {   }
-      const moved = last != null, was = held; id = null; drag = false; held = false; last = null; if (was && st.o.up) st.o.up(); if (moved) send('change');
+      if (typeof id === 'number') try { box.releasePointerCapture(id); } catch (_) {   }
+      const moved = last != null, was = held; id = null; drag = false; held = false; last = null; viaTouch = false; if (T.on === st) T.on = null; if (was && st.o.up) st.o.up(); if (moved) send('change');
+    }
+    function begin(pid, isTouch, x, y) {
+      id = pid; touch = isTouch; x0 = x; y0 = y; last = null; drag = false; held = false; t0 = centre(); far = Math.abs(x0 - t0) > NEAR; viaTouch = false;
+      if (touch) T.on = st;
+    }
+    function move(x, y) {
+      if (r.disabled) { finish(null, true); return; }
+      if (!drag) { const dx = Math.abs(x - x0); if (dx < SLOP || dx < Math.abs(y - y0)) return; start(); } 
+
+      put(x);
     }
     box.addEventListener('pointerdown', e => {
       if (r.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
       if (id != null) { if (e.isPrimary !== true) return; finish(null, true); } 
 
-      id = e.pointerId; touch = e.pointerType !== 'mouse'; x0 = e.clientX; y0 = e.clientY; last = null; drag = false; held = false; t0 = centre(); far = Math.abs(x0 - t0) > NEAR;
+      begin(e.pointerId, e.pointerType !== 'mouse', e.clientX, e.clientY);
       if (!touch) { start(); put(x0); e.preventDefault(); } 
 
       else if (!far) hold();
     });
-    box.addEventListener('pointermove', e => {
-      if (e.pointerId !== id) return;
-      if (r.disabled) { finish(null, true); return; }
-      if (!drag) { const dx = Math.abs(e.clientX - x0); if (dx < SLOP || dx < Math.abs(e.clientY - y0)) return; start(); } 
+    box.addEventListener('pointermove', e => { if (e.pointerId === id && !viaTouch) move(e.clientX, e.clientY); });
+    box.addEventListener('pointerup', e => { if (e.pointerId === id && !viaTouch) finish(e, false); });
+    
 
-      put(e.clientX);
-    });
-    box.addEventListener('pointerup', e => { if (e.pointerId === id) finish(e, false); }); box.addEventListener('pointercancel', e => { if (e.pointerId === id) finish(e, true); });
+    box.addEventListener('pointercancel', e => { if (e.pointerId !== id) return; if (touch && (drag || held) && T.down) { viaTouch = true; return; } finish(e, true); });
     box.addEventListener('lostpointercapture', e => { if (e.pointerId === id && drag) finish(null, true); }); 
 
+    Object.assign(st, { box, r, live: () => id != null, holding: () => id != null && (drag || held), viaTouch: () => viaTouch,
+      
+
+      adopt: (x, y) => { if (id != null || r.disabled) return false; begin('T', true, x, y); viaTouch = true; if (!far) hold(); return true; },
+      move, end: (x, y, cancelled) => finish(cancelled ? null : { clientX: x, clientY: y }, cancelled) });
+    T.all.push(st);
     box.addEventListener('touchmove', e => {
       if (id == null || !e.cancelable) return;
       if (drag || held) { e.preventDefault(); return; } 
