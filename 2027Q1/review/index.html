@@ -242,7 +242,7 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08","quarter":"2027年第一季","scen":{"best":{"name":"休战延长通胀降温","title":"通胀降温、休战延长、AI盈利获确认"},"base":{"name":"高息拉锯","title":"高息拉锯、休战滚动延长、油价缓降"},"worst":{"name":"AI修正关税重燃","title":"AI估值修正、加息超预期、休战破裂及油价再升"}},"roadmap":[{"when":"1月10日","title":"中美贸易休战到期","o":["延长6个月或以上","延长2至6个月","休战失效，关税回升"]},{"when":"1月及3月议息","title":"联储局加息路径","o":["1月加息后表明加息周期结束","1月及3月各加25 个基点后观望","通胀未退，累计加息75 个基点或以上"]},{"when":"1月底科技业绩","title":"大型科技公司的AI资本开支","o":["维持资本开支计划","股价波动，开支未大幅削减","大型云端商下调资本开支"]},{"when":"季内","title":"油价（布兰特）","o":["回落至80美元以下","在75至85美元区间上落","升至105美元以上"]}],"watch":{"worst":["1月10日休战失效、关税回升","FOMC累计加息≥75 个基点"],"best":["休战延长≥6个月","核心PCE按月≤0.2%"]},"decideBy":"1月10日休战到期前"},"sample":null,"relay":"https://clientrequestmessager.19d.workers.dev"};
+window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261219","asOf":"2026-12-08","quarter":"2027年第一季","scen":{"best":{"name":"休战延长通胀降温","title":"通胀降温、休战延长、AI盈利获确认"},"base":{"name":"高息拉锯","title":"高息拉锯、休战滚动延长、油价缓降"},"worst":{"name":"AI修正关税重燃","title":"AI估值修正、加息超预期、休战破裂及油价再升"}},"roadmap":[{"when":"1月10日","title":"中美贸易休战到期","o":["延长6个月或以上","延长2至6个月","休战失效，关税回升"]},{"when":"1月及3月议息","title":"联储局加息路径","o":["1月加息后表明加息周期结束","1月及3月各加25 个基点后观望","通胀未退，累计加息75 个基点或以上"]},{"when":"1月底科技业绩","title":"大型科技公司的AI资本开支","o":["维持资本开支计划","股价波动，开支未大幅削减","大型云端商下调资本开支"]},{"when":"季内","title":"油价（布兰特）","o":["回落至80美元以下","在75至85美元区间上落","升至105美元以上"]}],"watch":{"worst":["1月10日休战失效、关税回升","FOMC累计加息≥75 个基点"],"best":["休战延长≥6个月","核心PCE按月≤0.2%"]},"decideBy":"1月10日休战到期前"},"sample":null,"relay":"https://clientrequestmessager.19d.workers.dev"};
 ;
 
 
@@ -296,8 +296,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
      
     '.k-stack{display:grid}.k-stack>*{grid-area:1/1;min-width:0}.k-stack>[aria-hidden=true]{visibility:hidden}',
     '.k-base{align-self:stretch;display:flex;align-items:center;margin:8px 0 10px!important;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}',
-     
-    '.k-grab{position:relative;display:block;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.k-grab::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}.k-grab>input[type=range]{pointer-events:none;display:block;position:relative}',
+    
+
+    '.k-grab{position:relative;display:block;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.k-grab::before{content:"";position:absolute;left:0;right:0;top:-16px;bottom:-16px}.k-dock button,.ctl-r button{position:relative;z-index:1}.k-grab>input[type=range]{pointer-events:none;display:block;position:relative}',
     '.k-cmp{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.k-cmp li{display:flex;flex-direction:column;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}',
     '.k-cmp span{font-size:13px;color:var(--muted);line-height:1.35}.k-cmp b{font-size:20px;color:var(--title);line-height:1.35}.k-cmp .good{border-color:var(--up)}.k-cmp .bad{border-color:var(--red)}',
     '.k-span{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--title);margin:5px 0}.k-span.was{color:var(--muted)}.k-span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
@@ -462,32 +463,17 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
   
 
-  let revealing = null;
-  function reveal(el) {
-    const w = el && win(el), doc = el && el.ownerDocument; if (!w || !w.scrollTo || !el.getBoundingClientRect || el.isConnected === false) return;
-    const H = w.innerHeight || 0; if (!(H > 0)) return;
-    const dk = el.querySelector && el.querySelector('.k-dock'), b = el.getBoundingClientRect();
-    if (b.bottom < H - 1 || (dk && dk.getBoundingClientRect().bottom < H - 2)) return; 
-
-    const bar = doc.querySelector('.sum.on'), top = bar ? bar.getBoundingClientRect().bottom : 0;
-    const y = w.scrollY || w.pageYOffset || 0, d = Math.min(b.top - top - 8, b.bottom - H), to = Math.max(0, Math.round(y + d)); 
-
-    if (Math.abs(to - y) < 8) return;
-    if (revealing) revealing();
-    const calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches, raf = w.requestAnimationFrame && w.requestAnimationFrame.bind(w);
-    if (calm || !raf) { w.scrollTo(0, to); return; }
-    let t0 = null, live = true; const opts = { passive: true, capture: true }, evs = ['touchstart', 'pointerdown', 'wheel'];
-    const stop = () => { if (!live) return; live = false; revealing = null; for (const e of evs) w.removeEventListener(e, stop, opts); };
-    for (const e of evs) w.addEventListener(e, stop, opts); revealing = stop;
-    const step = t => { if (!live) return; if (t0 == null) t0 = t; const k = Math.min(1, (t - t0) / 280), e = 1 - Math.pow(1 - k, 3); w.scrollTo(0, Math.round(y + (to - y) * e)); if (k < 1) raf(step); else stop(); };
-    raf(step);
-  }
   
 
+  let revealing = null;
   function sink(dk) {
-    const w = dk && win(dk); if (!w || !w.scrollTo || !dk.getBoundingClientRect || dk.isConnected === false) return;
-    const H = w.innerHeight || 0, gap = H - dk.getBoundingClientRect().bottom; if (!(H > 0) || gap < 2) return;
-    const y = w.scrollY || w.pageYOffset || 0, to = Math.max(0, Math.round(y - gap)); if (to === Math.round(y)) return;
+    const w = dk && win(dk), doc = dk && dk.ownerDocument; if (!w || !w.scrollTo || !dk.getBoundingClientRect || dk.isConnected === false) return;
+    const H = w.innerHeight || 0; if (!(H > 0)) return;
+    
+
+    const was = dk.style.position; dk.style.position = 'static'; const nb = dk.getBoundingClientRect().bottom; dk.style.position = was;
+    const y = w.scrollY || w.pageYOffset || 0, se = doc && doc.scrollingElement, max = se && se.scrollHeight > H ? se.scrollHeight - H : Infinity;
+    const to = Math.max(0, Math.min(max, Math.round(y + nb - H))); if (Math.abs(to - y) < 2) return;
     if (revealing) revealing();
     const calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches, raf = w.requestAnimationFrame && w.requestAnimationFrame.bind(w);
     if (calm || !raf) { w.scrollTo(0, to); return; }
@@ -498,13 +484,15 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
     raf(step);
   }
    
+  function reveal(el) { const dk = el && (el.querySelector && el.querySelector('.k-dock') || el.closest && el.closest('.k-dock')); if (dk) sink(dk); }
+   
   const stack = (cls, variants, at) => '<div class="k-stack ' + cls + '">' + variants.map((h, i) => '<div aria-hidden="' + (i !== at) + '">' + h + '</div>').join('') + '</div>';
   const pickOf = (cell, i) => { if (cell) [...cell.children].forEach((c, k) => c.setAttribute('aria-hidden', String(k !== i))); };
   
 
   const WAVE = 0.04; 
 
-  const THUMB = 34, NEAR = 40, SLOP = 6, TAP = 10; 
+  const THUMB = 34, NEAR = 60, SLOP = 6, TAP = 10; 
 
   function grab(r, o) {
     o = o || {}; const doc = r.ownerDocument, w = win(r); if (!w || !r.parentNode) return; if (r.__grab) { r.__grab.o = o; return; }
@@ -525,7 +513,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
       v = Math.max(lo, Math.min(hi, v)); if (v === last) return; last = v; r.value = String(v); send('input');
     }
-    const hold = () => { if (!held) { held = true; if (st.o.down) st.o.down(); } };
+    const hold = () => { if (!held) { held = true; if (st.o.down) st.o.down(); const dk = r.closest && r.closest('.k-dock'); if (dk) sink(dk); } }; 
+
     const start = () => { drag = true; try { box.setPointerCapture(id); } catch (_) {   } focus(); hold(); }; 
 
     function finish(e, cancelled) {
@@ -968,7 +957,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261217","asOf":"2026-12-08
 
       const dk = host.querySelector('.k-fd'), down = () => sink(dk); 
 
-      r2.addEventListener('input', () => set(Number(r2.value))); grab(r2, { down }); 
+      r2.addEventListener('input', () => set(Number(r2.value))); grab(r2); 
 
       host.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { set(Number(r.value) + Number(b.dataset.d)); down(); }));
       
