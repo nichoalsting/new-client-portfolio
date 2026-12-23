@@ -3317,7 +3317,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   let revealing = null;
   function sink(dk) {
     const w = dk && win(dk), doc = dk && dk.ownerDocument; if (!w || !w.scrollTo || !dk.getBoundingClientRect || dk.isConnected === false) return;
-    const H = w.innerHeight || 0; if (!(H > 0)) return;
+    const H = (w.innerHeight || 0) - (parseFloat(doc.documentElement.style.getPropertyValue('--k-dock')) || 0); if (!(H > 0)) return; 
+
     
 
     const was = dk.style.position; dk.style.position = 'static'; const nb = dk.getBoundingClientRect().bottom; dk.style.position = was;
@@ -3770,7 +3771,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }
     const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = start.slice(); raw = null; moved = ''; steady(reset, () => show()); });
     show(true);
-    return { refresh: () => { if (busy) return; moved = ''; show(true); }, picks: () => pick.slice() }; 
+    return { refresh: () => { if (busy) return; moved = ''; show(true); }, picks: () => pick.slice(), restore: a => { pick = start.map((v, i) => (!fixed[i] && a && T.includes(a[i]) ? a[i] : v)); raw = null; moved = ''; show(true); } }; 
 
   }
 
@@ -4047,9 +4048,230 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
 
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./proposal-core.js'), require('./zh-convert.js'), require('./play-kit.js'), require('./relay-client.js'));
-  else root.GcrmProposalMobile = factory(root.GcrmProposal, root.GcrmZh, root.GcrmPlayKit, root.GcrmRelay);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (P, zh, K, R) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./play-kit.js'));
+  else root.GcrmIntro = factory(root.GcrmPlayKit);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (K) {
+  'use strict';
+  const { esc, wan, pct } = K;
+  const COLOR = { eq: '#4fb8a8', ot: '#e0915c', bd: '#7fa6cf', gd: '#d6b45c', ca: '#b9c9cd' }, ORDER = Object.keys(COLOR), CN = ['零', '一', '两', '三', '四', '五', '六'];
+  const CSS = [
+    '.in-ov{position:fixed;inset:0;z-index:50;background:#073340;color:#e6f1f2;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:opacity .45s ease,transform .45s ease}',
+    '.in-ov.out{opacity:0;transform:scale(1.04);pointer-events:none}',
+    '.in-ov .in-top{position:absolute;left:0;right:0;top:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) 16px 0;max-width:560px;margin:0 auto}',
+    '.in-ov .in-seg{display:flex;gap:5px}',
+    '.in-ov .in-seg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}',
+    '.in-ov .in-seg i::before{content:"";display:block;height:100%;width:100%;background:#9de3ce;transform-origin:0 50%;transform:scaleX(var(--v,0))}',
+    '.in-ov .in-skip{display:block;margin:6px -8px 0 auto;min-height:44px;padding:0 12px;border:0;background:none;color:#cfe5e7;font-size:16px}',
+    '.in-ov .in-track{position:absolute;inset:0;display:flex;transition:transform .5s cubic-bezier(.3,.7,.2,1)}',
+    '.in-sc{flex:0 0 100%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,4vh,36px);padding:calc(84px + env(safe-area-inset-top)) 26px calc(36px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}',
+    '@media(min-width:561px){.in-sc{padding-left:max(26px,calc(50vw - 230px));padding-right:max(26px,calc(50vw - 230px));max-width:none}}',
+    '.in-sc h2{color:#fff;font-size:29px;line-height:1.3;margin:0;text-wrap:balance}',
+    '.in-sc .in-sub{margin:10px 0 0;font-size:17px;line-height:1.55;color:#bcd6d8}',
+    '.in-sc .in-note{margin:0;font-size:13px;color:#9fc3c6}',
+    '.in-don{display:grid;justify-items:center;gap:20px}',
+    '.in-don svg{width:min(62vw,34vh,260px);height:auto;aspect-ratio:1;display:block}',
+    '.in-don circle{fill:none;stroke-width:22}',
+    '.in-don text{text-anchor:middle;fill:#fff}',
+    '.in-don .t1{font-size:14px;fill:#bcd6d8}.in-don .t2{font-size:25px;font-weight:700}',
+    '.in-keys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:15px}',
+    '.in-keys li{display:flex;align-items:center;gap:7px}.in-keys i{width:11px;height:11px;border-radius:3px}.in-keys b{color:#fff}',
+    '.in-way{position:relative;height:min(46vh,380px)}',
+    '.in-way svg{position:absolute;left:0;top:0;width:92px;height:100%;overflow:visible}',
+    '.in-way path{fill:none;stroke-linecap:round}',
+    '.in-way .r0{stroke:#134a59;stroke-width:14}.in-way .r1{stroke:#5cc8b8;stroke-width:4}',
+    '.in-way .lamp{fill:#fff}.in-way .halo{fill:#9de3ce;opacity:.28}',
+    '.in-way .nd{fill:#073340;stroke:#3a6d78;stroke-width:3}.in-way .nd.on{fill:#e9c46a;stroke:#e9c46a}',
+    '.in-way .ring{fill:none;stroke:#e9c46a;stroke-width:2}',
+    '.in-way ol{list-style:none;margin:0;padding:0;position:absolute;left:104px;right:0;top:0;height:100%}',
+    '.in-way li{position:absolute;left:0;right:0;transform:translateY(-50%)}',
+    '.in-way li span{display:block;font-size:14px;color:#e9c46a;line-height:1.35}.in-way li b{display:block;font-size:18px;line-height:1.35;color:#fff}',
+    '.in-cols{display:grid;gap:14px 16px;align-items:end;max-width:360px;width:100%;margin:0 auto}',
+    '.in-col{display:flex;flex-direction:column;align-items:center;gap:8px}',
+    '.in-col .in-st{width:100%;max-width:84px;height:min(34vh,270px);display:flex;flex-direction:column;justify-content:flex-end}',
+    '.in-col .in-st>div{height:100%;display:flex;flex-direction:column-reverse;gap:2px;transform-origin:50% 100%;border-radius:10px 10px 4px 4px;overflow:hidden}',
+    '.in-col .in-st i{display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;color:#073340}',
+    '.in-col b{font-size:19px;color:#fff}',
+    '.in-cap{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#073340;color:#fff;padding:0 16px env(safe-area-inset-bottom);transform:translateY(105%);transition:transform .35s ease;box-shadow:0 -4px 18px rgba(7,51,64,.25)}',
+    '.in-cap.on{transform:none}',
+    '.in-cap .in-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;height:76px;max-width:560px;margin:0 auto}',
+    '.in-cap p{margin:0;font-size:17px;font-weight:700;line-height:1.35}.in-cap p small{display:block;font-size:13px;font-weight:400;color:#9fc3c6}',
+    '.in-cap button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #5d8c91;background:none;color:#e6f1f2;font-size:15px}',
+    '.in-cap .in-pg{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.14)}.in-cap .in-pg i{display:block;height:100%;background:#9de3ce;transform-origin:0 50%;transform:scaleX(0)}',
+    '.in-hand{position:fixed;left:0;top:0;z-index:45;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .25s}',
+    '.in-hand.on{opacity:1}',
+    '.in-hand svg{position:absolute;left:-23px;top:-5px;width:68px;height:80px;transform-origin:23px 5px;transition:transform .16s;filter:drop-shadow(0 4px 8px rgba(7,51,64,.4))}',
+    '.in-hand.dn svg{transform:scale(.88)}',
+    '.in-hand u{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:#e9c46a;opacity:0;transform:scale(.3)}',
+    '.in-hand.dn u{opacity:.5;transform:scale(1);transition:transform .2s,opacity .2s}',
+    '.in-hand.tap u{animation:in-rip .55s ease-out}',
+    '@keyframes in-rip{0%{opacity:.7;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}',
+    '@keyframes in-glow{0%,100%{background-color:transparent}35%{background-color:rgba(233,196,106,.42)}}',
+    '.in-lit{animation:in-glow .9s ease;border-radius:8px}',
+    '@media(max-width:379px){.in-cap p{font-size:15.5px}.in-way li b{font-size:16.5px}}',
+    '@media(max-height:520px){.in-sc{gap:12px;padding-top:calc(60px + env(safe-area-inset-top));padding-bottom:12px}.in-sc h2{font-size:22px}}',
+    '.in-again{display:block;min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;color:var(--acc);font-size:15px;font-weight:600}'
+  ].join('\n');
+  const HAND = '<svg viewBox="0 0 68 80" aria-hidden="true"><path d="M17 11a6.5 6.5 0 0 1 13 0v24.5c1-2.6 3.2-4 5.7-4 3 0 5.2 1.9 5.9 4.5 1-1.6 2.8-2.6 4.9-2.6 3 0 5.3 2 5.9 4.7.9-.9 2.3-1.5 3.9-1.5 3.5 0 6 2.6 6 6.2V55c0 13-8 22-20.5 22-9 0-14.7-3.6-19.3-10.6L8.2 47.8c-1.9-3-1.3-6.4 1.3-8.1 2.5-1.6 5.5-.9 7.5 1.5z" fill="#fff" fill-opacity=".86" stroke="#073340" stroke-width="2.4" stroke-linejoin="round"/><path d="M41.6 36v9M52.4 38.5V46M30 35.5V46" stroke="#073340" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>';
+  const out3 = k => 1 - Math.pow(1 - k, 3), part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), inOut = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const shown = alloc => (alloc || []).filter(x => COLOR[x.key] && Math.round(x.share * 100) > 0).sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key)); 
+
+  const dot = key => '<i style="background:' + COLOR[key] + '"></i>';
+  const heading = (lines, sub) => '<div class="in-hd"><h2>' + lines.map(esc).join('<br>') + '</h2>' + (sub ? '<p class="in-sub">' + esc(sub) + '</p>' : '') + '</div>';
+  const rise = (el, q, px) => { el.style.opacity = String(q); el.style.transform = 'translateY(' + ((1 - q) * px).toFixed(1) + 'px)'; };
+
+   
+  function ringScene(s) { 
+
+    const list = shown(s.alloc), C = 2 * Math.PI * 88; if (!list.length) return null;
+    let a = 0; const arcs = list.map(x => { const o = { x, a }; a += x.share; return o; });
+    return { ms: 3000,
+      html: '<div class="in-don"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="88" stroke="#134a59"/><g transform="rotate(-90 110 110)">' + arcs.map(o => '<circle class="arc" cx="110" cy="110" r="88" stroke="' + COLOR[o.x.key] + '" stroke-dasharray="0 999" stroke-dashoffset="' + (-o.a * C).toFixed(1) + '"/>').join('') + '</g><text class="t1" x="110" y="98">' + esc(s.label) + '</text><text class="t2" x="110" y="128"></text></svg>' +
+        '<ul class="in-keys">' + arcs.map(o => '<li>' + dot(o.x.key) + esc(o.x.label) + ' <b></b></li>').join('') + '</ul></div>' + heading(s.title, s.sub),
+      draw(el, t) {
+        const k = inOut(part(t, 250, 1700));
+        el.querySelectorAll('.arc').forEach((c, i) => { const len = Math.max(0, Math.min(arcs[i].x.share, k - arcs[i].a)) * C; c.setAttribute('stroke-dasharray', Math.max(0, len - (len > 6 && arcs.length > 1 ? 2 : 0)).toFixed(1) + ' 999'); });
+        el.querySelector('.t2').textContent = 'HK$' + wan(s.amount * k);
+        el.querySelectorAll('.in-keys li').forEach((li, i) => { const q = out3(part(t, 500 + i * 220, 1000 + i * 220)); rise(li, q, 10); li.querySelector('b').textContent = pct(arcs[i].x.share * q); });
+        rise(el.querySelector('.in-hd'), out3(part(t, 80, 600)), 16);
+      } };
+  }
+  function roadScene(s) { 
+
+    const list = (s.events || []).slice(0, 6), n = list.length; if (!n) return null;
+    const ys = list.map((_, i) => (i + 0.5) / n * 100), X = i => (i % 2 ? 66 : 26), seg = []; let px = 46, py = -6;
+    ys.concat([100]).forEach((y, i) => { const x = i < n ? X(i) : 46, c = (py + y) / 2; seg.push([px, c, x, c, x, y]); px = x; py = y; });
+    let H = 0, P = null, L = 0, at = [];
+    return { ms: 3400,
+      html: '<div class="in-way"><svg aria-hidden="true"><path class="r0"/><path class="r1"/>' + list.map((_, i) => '<circle class="ring" cx="' + X(i) + '" r="0"/><circle class="nd" cx="' + X(i) + '" r="8"/>').join('') + '<circle class="halo" r="15"/><circle class="lamp" r="6"/></svg><ol>' + list.map((e, i) => '<li style="top:' + ys[i].toFixed(2) + '%"><span>' + esc(e.done ? e.done.date + ' 已发生' : e.when) + '</span><b>' + esc(e.title) + '</b></li>').join('') + '</ol></div>' + heading(['未来一季，', CN[n] + '件大事值得留意'], s.sub),
+      draw(el, t) {
+        rise(el.querySelector('.in-hd'), out3(part(t, 80, 600)), 16);
+        const h = el.querySelector('.in-way').clientHeight; if (!h) return; const Y = y => (y * h / 100).toFixed(1);
+        if (h !== H) { 
+
+          H = h; const d = 'M46 ' + Y(-6) + seg.map(g => 'C' + g.map((v, i) => (i % 2 ? Y(v) : v)).join(' ')).join(''); el.querySelectorAll('path').forEach(p => p.setAttribute('d', d)); P = el.querySelector('.r1'); L = P.getTotalLength();
+          at = ys.map(y => { let lo = 0, hi = L; for (let i = 0; i < 20; i++) { const q = (lo + hi) / 2; if (P.getPointAtLength(q).y < y * h / 100) lo = q; else hi = q; } return L ? lo / L : 0; });
+          for (const c of ['.nd', '.ring']) el.querySelectorAll(c).forEach((x, i) => x.setAttribute('cy', Y(ys[i])));
+        }
+        const T0 = 350, T1 = 2500, k = part(t, T0, T1), p = P.getPointAtLength(k * L), nodes = el.querySelectorAll('.nd'), rings = el.querySelectorAll('.ring'); P.style.strokeDasharray = String(L); P.style.strokeDashoffset = String(L * (1 - k));
+        for (const c of ['.lamp', '.halo']) { const x = el.querySelector(c); x.setAttribute('cx', p.x); x.setAttribute('cy', p.y); x.style.display = k > 0 && k < 1 ? '' : 'none'; }
+        el.querySelectorAll('li').forEach((li, i) => { const t0 = T0 + at[i] * (T1 - T0), q = out3(part(t, t0 - 60, t0 + 360)), r = part(t, t0, t0 + 650);
+          li.style.opacity = (0.16 + 0.84 * q).toFixed(3); li.querySelector('b').style.transform = 'translateX(' + ((1 - q) * 14).toFixed(1) + 'px)'; nodes[i].classList.toggle('on', t >= t0); rings[i].setAttribute('r', (8 + r * 20).toFixed(1)); rings[i].style.opacity = r > 0 && r < 1 ? (1 - r).toFixed(3) : '0'; });
+      } };
+  }
+  function planScene(s) { 
+
+    const list = (s.plans || []).map(p => ({ label: p.label, alloc: shown(p.alloc) })).filter(p => p.alloc.length).slice(0, 4), n = list.length; if (!n) return null;
+    const keys = []; for (const p of list) for (const x of p.alloc) if (!keys.some(k => k.key === x.key)) keys.push(x); keys.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+    return { ms: 3400,
+      html: '<div><div class="in-cols" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + list.map(p => '<div class="in-col"><div class="in-st"><div>' + p.alloc.map(x => '<i style="background:' + COLOR[x.key] + ';flex:' + x.share.toFixed(3) + ' 1 0">' + (x.share >= 0.1 ? pct(x.share) : '') + '</i>').join('') + '</div></div><b>' + esc(p.label) + '</b></div>').join('') + '</div><ul class="in-keys" style="margin-top:16px">' + keys.map(x => '<li>' + dot(x.key) + esc(x.label) + '</li>').join('') + '</ul></div>' +
+        heading(s.title(CN[n]), s.sub) + '<p class="in-note">' + esc(s.note) + '</p>',
+      draw(el, t) {
+        el.querySelectorAll('.in-col').forEach((c, i) => { const k = part(t, 300 + i * 380, 1150 + i * 380), y = k < 1 ? 1 + 1.9 * Math.pow(k - 1, 3) + 0.9 * Math.pow(k - 1, 2) : 1; c.querySelector('.in-st>div').style.transform = 'scaleY(' + Math.max(0, y).toFixed(4) + ')'; c.querySelector('b').style.opacity = part(k, 0.3, 0.8).toFixed(3); });
+        const q = part(t, 1500, 1900).toFixed(3); el.querySelector('.in-keys').style.opacity = q; el.querySelector('.in-note').style.opacity = q; rise(el.querySelector('.in-hd'), out3(part(t, 80, 600)), 16);
+      } };
+  }
+
+  const SPEED = 1.25; 
+
+  function playScenes(doc, scenes, done) {
+    const w = doc.defaultView, root = doc.documentElement, ov = doc.createElement('div'); ov.className = 'in-ov'; ov.tabIndex = -1; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '本页简介');
+    ov.innerHTML = '<div class="in-top"><div class="in-seg">' + scenes.map(() => '<i></i>').join('') + '</div><button type="button" class="in-skip">跳过</button></div><div class="in-track">' + scenes.map(s => '<div class="in-sc">' + s.html + '</div>').join('') + '</div>';
+    doc.body.appendChild(ov); const over = root.style.overflow; root.style.overflow = 'hidden'; try { ov.focus({ preventScroll: true }); } catch (e) {   }
+    const els = [...ov.querySelectorAll('.in-sc')], segs = [...ov.querySelectorAll('.in-seg i')], track = ov.querySelector('.in-track'); let i = 0, t = 0, last = null, live = true, press = null;
+    const paint = () => { scenes[i].draw(els[i], t); segs.forEach((s, j) => s.style.setProperty('--v', String(j < i ? 1 : j > i ? 0 : Math.min(1, t / scenes[i].ms)))); els.forEach((e, j) => e.setAttribute('aria-hidden', String(j !== i))); };
+    const go = k => { if (k >= scenes.length) return end(true); i = Math.max(0, k); t = 0; track.style.transform = 'translateX(' + (-100 * i) + '%)'; paint(); };
+    function end(whole) { if (!live) return; live = false; w.removeEventListener('keydown', key); root.style.overflow = over; ov.classList.add('out'); w.setTimeout(() => ov.remove(), 460); done(whole); }
+    const frame = x => { if (!live) return; try { if (last != null && !press) t += Math.min(60, x - last) * SPEED; last = x; paint(); if (t >= scenes[i].ms) go(i + 1); } catch (e) { end(false); return; } if (live) w.requestAnimationFrame(frame); };
+    const key = e => { if (e.key === 'Escape') end(false); else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); };
+    
+
+    ov.addEventListener('pointerdown', e => { if (!e.target.closest('.in-skip')) press = { x: e.clientX, t: w.performance.now() }; });
+    ov.addEventListener('pointerup', e => { if (!press) return; const dx = e.clientX - press.x, ms = w.performance.now() - press.t; press = null; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); else if (ms < 280) go(i + (e.clientX < w.innerWidth * 0.3 ? -1 : 1)); });
+    ov.addEventListener('pointercancel', () => { press = null; });
+    ov.querySelector('.in-skip').addEventListener('click', () => end(false)); w.addEventListener('keydown', key);
+    scenes.forEach((s, j) => s.draw(els[j], 0)); w.requestAnimationFrame(frame);
+  }
+
+  
+
+  const DEMO_MS = 9200;
+  function playDemo(doc, d, done) {
+    const w = doc.defaultView, root = doc.documentElement, cap = doc.createElement('div'), hand = doc.createElement('div'), put = d.save(), END = new Error('end'); let live = true, spent = 0;
+    cap.className = 'in-cap'; cap.innerHTML = '<div class="in-pg"><i></i></div><div class="in-row"><p role="status"></p><button type="button">跳过</button></div>'; hand.className = 'in-hand'; hand.innerHTML = '<u></u>' + HAND;
+    doc.body.append(cap, hand); const capH = cap.offsetHeight || 76, dockWas = root.style.getPropertyValue('--k-dock'); root.style.setProperty('--k-dock', capH + 'px'); cap.classList.add('on'); 
+
+    const bar = cap.querySelector('.in-pg i'), btn = cap.querySelector('button'), say = (t, s) => { cap.querySelector('p').innerHTML = esc(t) + '<small>' + esc(s || '操作示范，并非预测或建议') + '</small>'; };
+    const run = (ms, fn) => new Promise((ok, no) => { let t = 0, last = null; const f = x => { if (!live) return no(END); try { if (last != null) { const dt = Math.min(60, x - last); t += dt; spent += dt; } last = x; const k = Math.min(1, t / ms); bar.style.transform = 'scaleX(' + Math.min(1, spent / DEMO_MS).toFixed(4) + ')'; if (fn) fn(k); if (k < 1) w.requestAnimationFrame(f); else ok(); } catch (e) { no(e); } }; w.requestAnimationFrame(f); });
+    let hx = 0, hy = 0; const place = (x, y) => { hx = x; hy = y; hand.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; };
+    const mid = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+    const move = (to, ms) => { const a = hx, b = hy; return run(ms, k => { const e = inOut(k); place(a + (to[0] - a) * e, b + (to[1] - b) * e); }); };
+    const scroll = (to, ms) => { const a = w.scrollY || 0, max = doc.scrollingElement ? doc.scrollingElement.scrollHeight - w.innerHeight : to; to = Math.max(0, Math.min(to, max)); return run(ms, k => w.scrollTo(0, a + (to - a) * inOut(k))); };
+    const dockAt = box => { const s = box.querySelector('.k-dock') || box, was = s.style.position; s.style.position = 'static'; const b = s.getBoundingClientRect().bottom; s.style.position = was; return (w.scrollY || 0) + b - w.innerHeight + capH; }; 
+
+    const glow = (box, q) => box.querySelectorAll(q).forEach(el => { el.classList.remove('in-lit'); void el.offsetWidth; el.classList.add('in-lit'); });
+    const tap = async el => { hand.classList.remove('tap'); hand.classList.add('dn'); await run(130); el.click(); hand.classList.remove('dn'); hand.classList.add('tap'); await run(420); hand.classList.remove('tap'); };
+    const cut = e => { if (!(e.target && e.target.closest && e.target.closest('.in-cap'))) end(false); }, quiet = { capture: true, passive: true };
+    function end(whole) {
+      if (!live) return; live = false; for (const n of ['pointerdown', 'wheel', 'keydown']) w.removeEventListener(n, cut, quiet);
+      try { put(); } finally { hand.classList.remove('on'); cap.classList.remove('on'); if (dockWas) root.style.setProperty('--k-dock', dockWas); else root.style.removeProperty('--k-dock'); doc.querySelectorAll('.in-lit').forEach(x => x.classList.remove('in-lit')); w.setTimeout(() => { cap.remove(); hand.remove(); }, 400); done(whole); }
+    }
+    btn.addEventListener('click', () => { end(false); w.scrollTo(0, 0); }); for (const n of ['pointerdown', 'wheel', 'keydown']) w.addEventListener(n, cut, quiet); 
+
+    (async () => {
+      d.base();
+      
+
+      const box = d.plan, btns = () => [...box.querySelectorAll('.k-st button')], n = box && !box.closest('[hidden]') ? btns().length : 0;
+      if (n > 1) {
+        const r = box.querySelector('input[type=range]'), start = Math.max(0, btns().findIndex(b => b.getAttribute('aria-checked') === 'true')), stops = [...new Set(start > 0 ? (r ? [0] : [start - 1, 0]) : [n - 1])], figs = () => glow(box, '.k-lead,.k-two li');
+        say((r ? '拖动' : '点选') + '试试，看看' + d.what + '会怎样变化'); await scroll(dockAt(box), 800);
+        if (r) {
+          const at = v => { const b = r.getBoundingClientRect(), T = 34; return [b.left + T / 2 + (b.width - T) * (v - r.min) / ((r.max - r.min) || 1), b.top + b.height / 2]; }, step = r.step; let v = start, seen = start;
+          r.step = 'any'; 
+
+          try {
+            const p = at(v); place(p[0] + 26, p[1] + 50); hand.classList.add('on'); await move(p, 320); hand.classList.add('dn'); await run(140);
+            for (const to of stops) { const a = v; await run(1300, k => { v = a + (to - a) * inOut(k); r.value = String(v); r.dispatchEvent(new w.Event('input', { bubbles: true })); r.value = String(v); r.style.setProperty('--p', ((v - r.min) / ((r.max - r.min) || 1) * 100).toFixed(1) + '%'); place(...at(v)); if (Math.round(v) !== seen) { seen = Math.round(v); figs(); } }); await run(800); }
+          } finally { r.step = step; hand.classList.remove('dn'); }
+        } else { const on = k => { const b = btns()[k].getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height * 0.25]; }, p = on(stops[0]);   place(p[0] + 26, p[1] + 50); hand.classList.add('on'); for (const k of stops) { await move(on(k), 380); await tap(btns()[k]); figs(); await run(700); } }
+        hand.classList.remove('on'); await run(200);
+      }
+      
+
+      const road = d.road && !d.road.closest('[hidden]') ? d.road : null, lights = road ? [...road.querySelectorAll('.k-lt button[data-t="1"]')] : [];
+      if (lights.length) {
+        d.base(); say('点选事件结果，预计回报随之更新'); await scroll(dockAt(road), 800);
+        const seen = lights.filter(b => { const y = b.getBoundingClientRect(); return y.top > 56 && y.bottom < w.innerHeight - capH - 60; }), use = seen.length ? seen : lights, list = [use[0], use[2] || use[1]].filter(Boolean), p = mid(list[0]); place(p[0] - 30, p[1] + 60); hand.classList.add('on');
+        for (const b of list) { await move(mid(b), 380); await tap(b); glow(road, '.k-rv'); await run(450); }
+        hand.classList.remove('on'); await run(350);
+      }
+      d.base(); say('示范完毕，请您亲手试试', '向下滑动，即可开始'); btn.textContent = '开始'; await scroll(0, 650); await run(800); end(true);
+    })().catch(() => end(false));
+  }
+
+  
+
+  const MARK = 'gcrm-intro-';
+  function open(doc, o) {
+    const w = doc && doc.defaultView; if (!w || !w.requestAnimationFrame || !w.matchMedia || !w.performance || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    if (!doc.getElementById('in-style')) { const s = doc.createElement('style'); s.id = 'in-style'; s.textContent = CSS; doc.head.appendChild(s); }
+    const make = () => [ringScene(o.scenes.ring), roadScene(o.scenes.road), planScene(o.scenes.plans)].filter(Boolean); let busy = false;
+    function play() { if (busy) return false; busy = true; const off = () => { busy = false; }, list = make(), demo = () => playDemo(doc, o.demo, off); if (list.length) playScenes(doc, list, whole => (whole ? w.setTimeout(demo, 350) : off())); else demo(); return true; }
+    if (o.again) { const b = doc.createElement('button'); b.type = 'button'; b.className = 'in-again'; b.textContent = '重看操作示范'; b.addEventListener('click', () => { w.scrollTo(0, 0); play(); }); o.again.appendChild(b); }
+    let seen = false; try { seen = w.localStorage.getItem(MARK + o.key) === '1'; w.localStorage.setItem(MARK + o.key, '1'); } catch (e) {   }
+    if (!seen) play();
+    return { play, first: !seen };
+  }
+  return { CSS, open, ringScene, roadScene, planScene, MARK };
+});
+
+;
+
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./proposal-core.js'), require('./zh-convert.js'), require('./play-kit.js'), require('./relay-client.js'), require('./intro.js'));
+  else root.GcrmProposalMobile = factory(root.GcrmProposal, root.GcrmZh, root.GcrmPlayKit, root.GcrmRelay, root.GcrmIntro);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (P, zh, K, R, I) {
   'use strict';
   const S = t => (t == null ? '' : zh && zh.toSimplified ? zh.toSimplified(String(t)) : String(t));
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4243,7 +4465,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     const SCN = ['best', 'base', 'worst'], word = t => S(String(t == null ? '' : t).replace(/([\d.]+)\s*[點点]子/g, '$1 個基點').replace(/[點点]子/g, '基點'));
     const scenMap = vv => Object.fromEntries(vv.scen.map(s => [s.id, { name: s.name, title: '', prob: s.prob, ret: s.ret, pnl: s.pnl }]));
-    let scenSel = null, road = null, todo = null, risk = null, phTouched = false; const rm = { events: [], scen: scenMap(v0), span: null };
+    let scenSel = null, road = null, todo = null, risk = null, riskPlans = [], phTouched = false; const rm = { events: [], scen: scenMap(v0), span: null };
     
 
     rm.lead = () => Object.assign({ name: rm.name || '', alloc: rm.alloc || null }, rm.scen); rm.range = () => rm.span;
@@ -4376,7 +4598,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       const allocKeys = []; for (const x of plans) for (const y of x.alloc) if (!allocKeys.some(z => z.key === y.key)) allocKeys.push({ key: y.key, label: y.label });
       rm.name = mine ? mine.label : ''; rm.alloc = mine ? mine.alloc : null;
       rm.span = plans.length ? { lo: Math.min(...plans.map(x => x.lo)), hi: Math.max(...plans.map(x => x.hi)), all: '各等级', keys: allocKeys, others: plans.filter(x => x !== mine).map(x => ({ id: x.id, name: x.label, lo: x.lo, hi: x.hi, worst: x.ret, scen: x.scen })) } : null;
-      $('risk').hidden = !plans.length; if (!plans.length) return;
+      riskPlans = plans; $('risk').hidden = !plans.length; if (!plans.length) return;
       $('kTitle').textContent = K.planTitle(plans);
       if ($('kFine')) $('kFine').textContent = (plans.length > 1 ? (K.planControl(plans) === 'slider' ? '拉杆的每一格' : '每个选项') + '是一个问卷等级的模型方案，并非任意比例。' : '') + '各等级的数字为一季的模型估算，并非实际损失或收益的上限。' + (plans.length > 1 ? '选择等级即按该等级试算，不改变您的风险评估结果。' : '');
       const m = { probs: Object.fromEntries(v.scen.map(s => [s.id, s.prob])), den: v.amount, plans, unit: '等级', nowTag: '原等级', start: mine ? mine.id : null, onPick: (pl, byHand) => { if (byHand && pl && pl.k !== st.w) { st.w = pl.k; recompute(); } } };
@@ -4478,6 +4700,18 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     function toast(t, ms) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), ms || 3200); }
     function reduced() { return win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches; }
     if (from) { recompute(); if (!$('calcErr').hidden) reset(); } else render();
+    
+
+    if (I && K && !from) {
+      const own = Object.assign({}, st), word2 = n => (n === '一' ? ['条件可以调整，', '方案即时更新'] : ['条件可以调整，', n + '个风险等级可以比较']);
+      const back = s => { Object.assign(st, s); recompute(); };
+      I.open(doc, { key: 'proposal-' + quarterOf(pack), again: $('next'),
+        scenes: { ring: { alloc: v.groups.map(g => ({ key: { equity: 'eq', bond: 'bd', gold: 'gd', cash: 'ca' }[g.cls] || 'ot', label: g.label, share: g.weight })), amount: v.amount, label: '投资金额', title: [meta.salutation ? '这是为' + meta.salutation : '这是为您', '编制的投资方案'], sub: v.levelName + '组合，投资期 ' + v.years + ' 年' },
+          road: { events: rm.events, sub: '点选不同结果，查看对方案的影响' },
+          plans: { plans: riskPlans, title: word2, sub: '金额、投资期及风险等级，均可亲手试算', note: '图示为各等级的仓位分配，只供讨论。' } },
+        demo: { plan: $('kBox'), road: $('rBox'), what: '方案', base: () => { back(own); if (road) road.restore(null); },
+          save: () => { const s = Object.assign({}, st), touched = phTouched, year = scrubT, picks = todo ? todo.picks() : [], ro = road && road.picks(); return () => { phTouched = touched; scrubT = year; back(s); if (todo) ['plan', 'entry', 'contact'].forEach((k, i) => todo.set(k, picks[i])); if (road) road.restore(ro); }; } } });
+    }
   }
   function fmtDate(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日' : ''; }
   function donut(groups) {
