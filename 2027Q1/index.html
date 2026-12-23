@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.99';
+  const ENGINE_VERSION = '1.13.2';
   const ISO_DAY = t => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t));
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
@@ -1859,7 +1859,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const u = str(m.underlying); return u && !/\+/.test(u) ? ltKey(u) : null;
   }
   function structName(h) { const m = h && h.model || {}; if (h && h.fcn) { const us = h.fcn.note.underlyings || []; return us.length === 1 ? us[0].name || us[0].bbg : h.name; } return m.uName || m.underlying || (h && h.name) || ''; }
-  function adjustmentIdeas(r, pack) {
+  
+
+  const CORE_TRIM_MAX = 0.5;
+  function adjustmentIdeas(r, pack, o = {}) {
     const rules = (pack.adjustments && pack.adjustments.rules) || []; if (!rules.length) return [];
     const ev = Object.fromEntries((pack.events || []).map(e => [e.id, e]));
     const worstOf = h => h.results ? h.results.worst : null;
@@ -1961,8 +1964,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
           
 
           let amt = want, imp = Math.max(0, -trim * sumWorst(hs));
-          if (fund) { const sell = dropCore(fund.sell, kept, keptE); if (kept.length || keptE.length) { if (!sell.length) break; fund = Object.assign({}, fund, { sell }); amt = sell.reduce((t, x) => t + x.frac * x.h.mv, 0); imp = sell.reduce((t, x) => t + Math.max(0, -x.frac * x.h.mv * worstOf(x.h).r), 0); } }
-          hit = { fact: (rule.label || '相關持倉') + '佔持倉市值 ' + P(share) + '（' + names(hs) + ' 等），最差情景下合共損益 ' + S(sumWorst(hs)) + '。' + keptWhy(kept, keptE, '，不在減持之列。'), amount: amt, improvement: imp, weight: -sumWorst(hs), vars: { pct: P(share), names: names(hs) }, fund }; break;
+          const freed = o.coreTrim && fund && rule.trigger === 'market' ? fund.sell.filter(x => isCore(x.h)).map(x => Object.assign({}, x, { frac: Math.min(x.frac, CORE_TRIM_MAX), core: true })) : [];
+          if (fund) { const rest = freed.length ? fund.sell.filter(x => !isCore(x.h)) : fund.sell, sell = freed.concat(dropCore(rest, kept, keptE)); if (freed.length || kept.length || keptE.length) { if (!sell.length) break; fund = Object.assign({}, fund, { sell }); amt = sell.reduce((t, x) => t + x.frac * x.h.mv, 0); imp = sell.reduce((t, x) => t + Math.max(0, -x.frac * x.h.mv * worstOf(x.h).r), 0); } }
+          hit = { fact: (rule.label || '相關持倉') + '佔持倉市值 ' + P(share) + '（' + names(hs) + ' 等），最差情景下合共損益 ' + S(sumWorst(hs)) + '。' + (freed.length ? freed.map(x => x.h.name).filter((n, i, L) => L.indexOf(n) === i).join('、') + ' 屬高流通指數核心持股，未必需要減持；「均衡」為分散單一市場風險而減持部分，只供參考。' : '') + keptWhy(kept, keptE, '，不在減持之列。'), amount: amt, improvement: imp, weight: -sumWorst(hs), vars: { pct: P(share), names: names(hs) }, fund }; break;
         }
         case 'fcn_delivery': {
           if (!r.fcn) break; const w = r.fcn.summary.find(x => x.id === 'worst'); if (!w || !w.deliver) break;
@@ -2048,7 +2052,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
       
 
-      if (hit.fund) idea.fund = Object.assign({ label: hit.fund.label, cash: hit.fund.cash || 0, sell: (hit.fund.sell || []).map(({ h, frac, keep }) => Object.assign({ i: r.holdings.indexOf(h), frac }, keep != null ? { keep } : {})).filter(x => x.i >= 0 && x.frac > 0) },
+      if (hit.fund) idea.fund = Object.assign({ label: hit.fund.label, cash: hit.fund.cash || 0, sell: (hit.fund.sell || []).map(({ h, frac, keep, core }) => Object.assign({ i: r.holdings.indexOf(h), frac }, keep != null ? { keep } : {}, core ? { core } : {})).filter(x => x.i >= 0 && x.frac > 0) },
         hit.fund.pick ? { pick: hit.fund.pick, amount: hit.fund.amount, more: (hit.fund.more || []).map(h => r.holdings.indexOf(h)).filter(i => i >= 0) } : {});
       out.push(idea);
       
@@ -2451,6 +2455,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     report.cies = ciesRegime(acc.account, pack); 
 
     report.ideas = adjustmentIdeas(report, packFor(report, pack));
+    
+
+    if (coreStocks(pack) && pack.coreStocks.balancedTrim !== false) { const alt = adjustmentIdeas(report, packFor(report, pack), { coreTrim: true }); if (alt.some(i => i.fund && i.fund.sell.some(x => x.core))) report.ideasCore = alt; }
     return report;
   }
   
