@@ -1135,9 +1135,20 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf"
   const ID = /^[A-Za-z0-9_-]{16,32}$/, KEY = /^[A-Za-z0-9_-]{43}$/;
   const newId = () => b64u(subtle().getRandomValues(new Uint8Array(12)));
   const aad = id => new TextEncoder().encode('gcrm-link-1|' + id);
+  
+
+  const SECRET = /^[A-Za-z0-9_-]{21}[AQgw]$/;
+  const newSecret = () => b64u(subtle().getRandomValues(new Uint8Array(16)));
+  async function derive(secret) {
+    if (!SECRET.test(String(secret || ''))) throw new Error('sealed');
+    const c = subtle(), text = new TextEncoder(), k = await c.subtle.importKey('raw', unb64u(secret), 'HKDF', false, ['deriveBits']);
+    const part = async (label, bytes) => b64u(new Uint8Array(await c.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: text.encode('gcrm-link-2'), info: text.encode(label) }, k, bytes * 8)));
+    const [id, key] = await Promise.all([part('id', 12), part('key', 32)]); return { id, key };
+  }
    
-  async function seal(bytes, id) {
-    const c = subtle(), raw = c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
+  async function seal(bytes, id, given) {
+    if (given != null && !KEY.test(given)) throw new Error('sealed');
+    const c = subtle(), raw = given != null ? unb64u(given) : c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
     const key = await c.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']);
     const ct = new Uint8Array(await c.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(id) }, key, bytes));
     const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
@@ -1149,8 +1160,11 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf"
     const k = await c.subtle.importKey('raw', unb64u(key), { name: 'AES-GCM' }, false, ['decrypt']);
     return new Uint8Array(await c.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: aad(id) }, k, u.slice(12)));
   }
+  
+
+  function parse(hash) { const h = String(hash || ''), n = /^#?([A-Za-z0-9_-]{21}[AQgw])(?![A-Za-z0-9_-])/.exec(h); if (n) return { secret: n[1] }; const m = /(?:^|[#&])s=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(h); return m ? { id: m[1], key: m[2] } : null; }
    
-  function parse(hash) { const m = /(?:^|[#&])s=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(String(hash || '')); return m ? { id: m[1], key: m[2] } : null; }
+  const damaged = hash => !parse(hash) && (/(?:^|[#&])s=/.test(String(hash || '')) || /^#[A-Za-z0-9_-]{8,}[^=&]*$/.test(String(hash || '')));
   function ticket(hash) { const m = /(?:^|[#&])k=([A-Za-z0-9_-]{16,32})(?:&|$)/.exec(String(hash || '')); return m ? m[1] : null; }
 
    
@@ -1194,7 +1208,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf"
   const newCode = () => { const r = subtle().getRandomValues(new Uint32Array(1))[0]; return String(10000000 + (r % 90000000)); }; 
 
 
-  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, keepUntil, keep, put, del, ping, list, telegram, get, notify, newToken, newCode };
+  return { ID, origin, b64u, unb64u, newId, newSecret, derive, seal, open, parse, damaged, ticket, call, keepUntil, keep, put, del, ping, list, telegram, get, notify, newToken, newCode };
 });
 
 ;
@@ -1406,10 +1420,13 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf"
 
   async function shortLink(r, pack, cfg, opts = {}) {
     if (!R) throw new Error('unsupported');
-    let id, sealed; try { id = R.newId(); sealed = await R.seal(await packItem(payload(r, pack, { full: true })), id); } catch (e) { throw new Error(e && e.message === 'crypto' ? 'crypto' : 'build'); }
+    let secret, id, sealed; try { secret = R.newSecret(); const d = await R.derive(secret); id = d.id; sealed = await R.seal(await packItem(payload(r, pack, { full: true })), id, d.key); } catch (e) { throw new Error(e && e.message === 'crypto' ? 'crypto' : 'build'); }
     const until = R.keepUntil(pack.horizon && pack.horizon.end), res = await R.put(cfg, id, sealed.blob, { kind: 'r', alias: opts.alias || '', until, quarter: quarterOf(pack) });
     if (!res.ok) throw new Error(res.status === 0 ? 'network' : res.status === 401 ? 'unauthorized' : res.status === 503 ? 'not-configured' : res.status === 413 ? 'too-large' : 'refused');
-    return { url: (opts.base || BASE) + quarterOf(pack) + '/review/#s=' + id + '.' + sealed.key, id, expires: (res.json && res.json.expires) || 0, until, bytes: sealed.blob.length };
+    
+
+    const base = opts.base || BASE, q = quarterOf(pack), brief = !!(res.json && res.json.brief) && /^20\d\dQ[1-4]$/.test(q) && base === R.origin(cfg.url) + '/';
+    return { url: base + (brief ? q.slice(2) + '/#' : q + '/review/#') + secret, id, expires: (res.json && res.json.expires) || 0, until, bytes: sealed.blob.length };
   }
 
    
@@ -1542,6 +1559,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf"
   async function load(doc, data, ref) {
     const $ = id => doc.getElementById(id);
     doc.documentElement.classList.add('loading'); if ($('wait')) $('wait').hidden = false;
+    if (ref.secret) { try { ref = await R.derive(ref.secret); } catch (e) { failPage(doc, BAD); return null; } }
     let res; try { res = await R.get(data.relay, ref.id); } catch (e) { res = { status: 0 }; }
     if (res.status === 404 || res.status === 204) { failPage(doc, GONE, true); return null; }
     if (res.status !== 200 || !res.bytes) { failPage(doc, OFFLINE, true); return null; }
@@ -1552,7 +1570,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf"
    
   function mount(doc, data) {
     const win = doc.defaultView, hash = win && win.location ? win.location.hash : '', short = !data.payload && !data.meeting && data.relay && R, ref = short ? R.parse(hash) : null;
-    if (short && !ref && /(?:^|[#&])s=/.test(hash)) { failPage(doc, BAD); return null; } 
+    if (short && !ref && R.damaged(hash)) { failPage(doc, BAD); return null; } 
 
     return ref ? load(doc, data, ref) : show(doc, data, null);
   }
