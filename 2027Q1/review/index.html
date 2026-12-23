@@ -169,6 +169,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 .rules li{padding:10px 12px;border-radius:10px;background:var(--panel);border-left:3px solid var(--acc);font-size:15px;line-height:1.5;display:grid;gap:2px}
 .rules li.worst{border-left-color:var(--red)}
 .rules li b{color:var(--title)}
+.news h2{font-size:22px;margin-bottom:10px}.news #nText p{margin:0 0 10px;font-size:15.5px;line-height:1.6}
+.news .rules li>span{font-size:13px;color:var(--muted)}.news .rules li em{font-style:normal}
+.news .rules li.best{border-left-color:var(--up)}.news .rules li.base{border-left-color:var(--mid)}
 section h2+.lead{margin-top:-6px}
 .adj{margin:14px 0 4px}
 .adj h3{margin:0 0 8px;font-size:16px;color:var(--title)}
@@ -197,6 +200,14 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  <p id="heroLine" class="hline"></p>
  <p id="packNote" class="pnote" hidden></p>
 </div></header>
+<section id="news" class="news" hidden>
+ <p class="kick" id="nKick">本季最新进展</p>
+ <h2 id="nHead"></h2>
+ <div id="nText"></div>
+ <ul id="nList" class="rules"></ul>
+ <p id="nFine" class="fine"></p>
+ <button type="button" id="nGo" class="ghost" data-go="road">查看本季路线图</button>
+</section>
 <section id="find" class="find">
  <p class="kick">本季发现</p>
  <h2 id="fHead"></h2>
@@ -205,11 +216,13 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 <section id="scen">
  <p class="kick">短期波动测试 · 未来一季</p>
  <h2>点选情景，查看组合的变化</h2>
+ <p id="scNote" class="fine" hidden></p>
  <div id="sBox"></div>
 </section>
 <section id="plans">
  <p class="kick">方案取舍</p>
  <h2 id="pTitle"></h2>
+ <p id="plNote" class="fine" hidden></p>
  <div id="pBox"></div>
  <div id="pAdj" class="adj" hidden></div>
  <p id="pFine" class="fine"></p>
@@ -242,7 +255,7 @@ html.meeting .dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08","quarter":"2027年第一季","scen":{"best":{"name":"休战延长通胀降温","title":"通胀降温、休战延长、AI盈利获确认"},"base":{"name":"高息拉锯","title":"高息拉锯、休战滚动延长、油价缓降"},"worst":{"name":"AI修正关税重燃","title":"AI估值修正、加息超预期、休战破裂及油价再升"}},"roadmap":[{"when":"1月10日","title":"中美贸易休战到期","o":["延长6个月或以上","延长2至6个月","休战失效，关税回升"]},{"when":"1月及3月议息","title":"联储局加息路径","o":["1月加息后表明加息周期结束","1月及3月各加25 个基点后观望","通胀未退，累计加息75 个基点或以上"]},{"when":"1月底科技业绩","title":"大型科技公司的AI资本开支","o":["维持资本开支计划","股价波动，开支未大幅削减","大型云端商下调资本开支"]},{"when":"季内","title":"油价（布兰特）","o":["回落至80美元以下","在75至85美元区间上落","升至105美元以上"]}],"watch":{"worst":["1月10日休战失效、关税回升","FOMC累计加息≥75 个基点"],"best":["休战延长≥6个月","核心PCE按月≤0.2%"]},"decideBy":"1月10日休战到期前"},"sample":null,"relay":"https://portfolionote.com"};
+window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223","asOf":"2026-12-08","end":"2027-03-31","quarter":"2027年第一季","scen":{"best":{"name":"休战延长通胀降温","title":"通胀降温、休战延长、AI盈利获确认"},"base":{"name":"高息拉锯","title":"高息拉锯、休战滚动延长、油价缓降"},"worst":{"name":"AI修正关税重燃","title":"AI估值修正、加息超预期、休战破裂及油价再升"}},"roadmap":[{"when":"1月10日","title":"中美贸易休战到期","o":["延长6个月或以上","延长2至6个月","休战失效，关税回升"]},{"when":"1月及3月议息","title":"联储局加息路径","o":["1月加息后表明加息周期结束","1月及3月各加25 个基点后观望","通胀未退，累计加息75 个基点或以上"]},{"when":"1月底科技业绩","title":"大型科技公司的AI资本开支","o":["维持资本开支计划","股价波动，开支未大幅削减","大型云端商下调资本开支"]},{"when":"季内","title":"油价（布兰特）","o":["回落至80美元以下","在75至85美元区间上落","升至105美元以上"]}],"watch":{"worst":["1月10日休战失效、关税回升","FOMC累计加息≥75 个基点"],"best":["休战延长≥6个月","核心PCE按月≤0.2%"]},"decideBy":"1月10日休战到期前"},"sample":null,"relay":"https://portfolionote.com"};
 ;
 
 
@@ -343,6 +356,8 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
     '.k-road li.open .q,.k-road li.open .k-eo{white-space:normal}.k-road li.open .k-eo::before{transform:rotate(45deg);margin-bottom:3px}',
     '.k-lt{display:grid;grid-template-columns:repeat(3,36px)}.k-lt button{min-height:50px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}',
     '.k-lt button::before{content:"";box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:2px solid var(--c);opacity:.5;transition:transform .15s,opacity .15s,background .15s}.k-lt button[data-t="-1"]{--c:var(--red)}.k-lt button[data-t="0"]{--c:var(--mid)}.k-lt button[data-t="1"]{--c:var(--up)}',
+    '.k-ltd i{display:flex;align-items:center;justify-content:center}.k-ltd i::before{content:"";box-sizing:border-box;width:8px;height:8px;border-radius:50%;background:var(--line)}.k-ltd i.on::before{width:19px;height:19px;background:var(--c)}.k-ltd i[data-t="-1"]{--c:var(--red)}.k-ltd i[data-t="0"]{--c:var(--mid)}.k-ltd i[data-t="1"]{--c:var(--up)}',
+    '.k-dn{font-style:normal;font-size:12px;font-weight:700;color:var(--bg);background:var(--title);border-radius:5px;padding:1px 5px;margin-right:6px}.k-dn.nw{color:var(--acc);background:transparent;box-shadow:inset 0 0 0 1px var(--acc)}.k-nws{padding:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink)}.k-nws[hidden]{display:none}.k-nws p{margin:0 0 4px}.k-nws b{color:var(--title)}',
     '.k-lt button[aria-checked=true]::before{background:var(--c);opacity:1;transform:scale(1.35)}.k-road .k-opt{padding:0 0 10px}.k-road .k-opt[hidden]{display:none}',
     '.k-ra{margin:10px 0 0}.k-ra[hidden]{display:none}.k-rab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}.k-rab .k-alb{height:10px;margin:0}',
     '.k-ral{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 12px;font-size:12.5px;color:var(--ink)}.k-ral li{display:flex;align-items:center;gap:5px;white-space:nowrap}.k-ral i{width:8px;height:8px;border-radius:2px}.k-ral b{min-width:2.4em;text-align:right;color:var(--title);font-variant-numeric:tabular-nums}',
@@ -734,57 +749,96 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
 
   
 
+   
+  
+
+  function resultOf(e, S) {
+    const r = e.result, p = e.progress, t = r ? { best: 1, base: 0, worst: -1 }[r.outcome] : undefined;
+    return t !== undefined ? { done: { t, date: String(r.date || ''), note: S(r.note || '') } } : p && p.note ? { news: { date: String(p.date || ''), note: S(p.note) } } : {};
+  }
+   
+  const mdOf = iso => { const x = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || '')); return x ? Number(x[1]) + '月' + Number(x[2]) + '日' : ''; };
+  const eventsFor = (road, day) => (road || []).map(e => Object.assign({}, e, e.done ? { done: Object.assign({}, e.done, { iso: e.done.date, date: mdOf(e.done.date), priced: !!(day && e.done.date && e.done.date <= day) }) } : {},
+    e.news ? { news: { iso: e.news.date, date: mdOf(e.news.date), note: e.news.note } } : {}));
+  const doneWeight = e => (e && e.done && !e.done.priced ? e.done.t : 0);
+   
+  const mixOf = (events, picks) => { const n = events.filter(e => !(e.done && e.done.priced)).length || 1; return { u: picks.filter(x => x > 0).length / n, d: picks.filter(x => x < 0).length / n }; };
+   
+  function progress(events) {
+    const ev = events || [], done = ev.filter(e => e.done).length, priced = ev.filter(e => e.done && e.done.priced).length;
+    return { done, priced, counted: done - priced, open: ev.length - done, mix: mixOf(ev, ev.map(doneWeight)) };
+  }
+   
+  function roadTexts(section, events) {
+    const p = progress(events), h = section.querySelector('h2'), f = section.querySelector('.fine'); if (!p.done) return;
+    if (!p.open) { h.textContent = '本季各事件的结果'; f.textContent = '各事件比重相同，按比例估算，并非预测，只供参考。事件均已有结果，不代表最差情景不会出现。'; return; }
+    f.append(p.counted ? '已有结果的事件不再变动，较粗一段只计其余事件仍可带来的变化；这不代表最差情景不会出现。' : '已反映在市价的事件不再计算。');
+  }
+  const gradeOf = (v, x) => v.base + (v.best - v.base) * x.u + (v.worst - v.base) * x.d;
   let seq = 0; 
 
   function roadmap(el, m) {
     style(el.ownerDocument);
     const L = m.labels || SHORT, w = win(el), doc = el.ownerDocument;
     const ev = m.events || [], T = [1, 0, -1], LT = [-1, 0, 1], n0 = ev.length, uid = 'k-ev' + (++seq) + '-';
-    let pick = ev.map(() => 0), open = -1;
+    const start = ev.map(doneWeight), fixed = ev.map(e => !!e.done), nDone = fixed.filter(Boolean).length, nPriced = ev.filter(e => e.done && e.done.priced).length, nOpen = n0 - nDone, s0 = start.reduce((a, b) => a + b, 0), kLo = s0 - nOpen, kHi = s0 + nOpen; 
+
+    const lastOf = v => { for (let i = n0 - 1; i >= 0; i--) if (!fixed[i] && pick[i] === v) return i; return -1; }, firstOf = v => pick.findIndex((x, i) => !fixed[i] && x === v);
+    let pick = start.slice(), open = -1;
     let raw = null, moved = '', busy = false, flashT = null; 
 
     const tone = t => (t < 0 ? 'worst' : t > 0 ? 'best' : 'base'), fin = v => typeof v === 'number' && isFinite(v), qn = o => (/[「」]/.test(o.name) ? o.name : '「' + o.name + '」');
     
 
+    const noteOf = x => '<p>' + (x.date ? '<b>' + esc(x.date) + '</b>　' : '') + esc(x.note || '') + '</p>';
+     
+    const fact = (e, i) => '<div class="k-lt k-ltd" role="img" aria-label="已发生，' + L[tone(e.done.t)] + '结果">' + LT.map(t => '<i data-t="' + t + '"' + (t === e.done.t ? ' class="on"' : '') + '></i>').join('') + '</div></div>' +
+      '<div class="k-nws" id="' + uid + i + '" hidden><p><b>' + esc(e.done.date) + '</b>　' + esc(e.o[1 - e.done.t]) + '</p>' + noteOf({ note: e.done.note }) + (e.done.priced ? '<p>此结果已反映在市价，不再重复计算。</p>' : '') + '</div>';
     const compass = '<div class="k-dock k-compass"><div class="k-rv"><span>假设的一季回报<small></small></span><b></b><em></em></div>' +
       (n0 ? '<div class="k-rw k-grab"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，上面各事件的结果会相应更改"></div>' : '') +
       '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><div class="k-csub"></div></div><p class="k-sr" data-k="say" aria-live="polite"></p>';
-    el.innerHTML = (n0 ? '<div class="k-eh" aria-hidden="true"><span>事件 · 点选圆点可更改结果</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
-      '<ol class="k-road">' + ev.map((e, i) => '<li data-e="' + i + '"><div class="k-er"><button type="button" class="k-et" aria-expanded="false" aria-controls="' + uid + i + '"><span class="q">' + esc(e.title) + '</span><em class="k-eo">' + (e.when ? '<small>' + esc(e.when) + '</small>' : '') + '<span></span></em></button>' +
+    el.innerHTML = (n0 ? '<div class="k-eh" aria-hidden="true"><span>' + (!nDone ? '事件 · 点选圆点可更改结果' : nOpen ? '已有 ' + nDone + ' 项结果 · 其余可点选更改' : '本季事件均已有结果') + '</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
+      '<ol class="k-road">' + ev.map((e, i) => '<li data-e="' + i + '"' + (e.done ? ' class="done"' : '') + '><div class="k-er"><button type="button" class="k-et" aria-expanded="false" aria-controls="' + uid + i + '"><span class="q">' + esc(e.title) + '</span><em class="k-eo">' + (e.done ? '<i class="k-dn">已发生</i>' : e.news ? '<i class="k-dn nw">有进展</i>' : '') + (e.when && !e.done ? '<small>' + esc(e.when) + '</small>' : '') + '<span></span></em></button>' +
+        (e.done ? fact(e, i) :
         '<div class="k-lt" role="radiogroup" aria-label="' + esc(e.title) + '的结果">' + LT.map(t => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + t + '" aria-label="' + L[tone(t)] + '结果：' + esc(e.o[1 - t]) + '"></button>').join('') + '</div></div>' +
-        '<div class="k-opt" id="' + uid + i + '" role="radiogroup" aria-label="' + esc(e.title) + '的结果（文字，由' + L.best + '至' + L.worst + '）" hidden>' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div></li>').join('') + '</ol>' +
+        (e.news ? '<div class="k-nws" hidden>' + noteOf(e.news) + '</div>' : '') +
+        '<div class="k-opt" id="' + uid + i + '" role="radiogroup" aria-label="' + esc(e.title) + '的结果（文字，由' + L.best + '至' + L.worst + '）" hidden>' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div>') + '</li>').join('') + '</ol>' +
       '<div class="k-ra" hidden><div class="k-rab"><span>仓位</span><div class="k-alb" aria-hidden="true"></div></div><ul class="k-ral"></ul></div>' +
-      (n0 ? '<button type="button" class="k-rst" data-k="reset">回到' + L.base + '情景</button>' : '') + compass;
+      (nOpen ? '<button type="button" class="k-rst" data-k="reset">' + (nDone ? '其余事件回到' + L.base : '回到' + L.base + '情景') + '</button>' : '') + compass;
     const rv = el.querySelector('.k-rv'), rw = el.querySelector('.k-rw'), r = el.querySelector('.k-ret'), ends = el.querySelectorAll('.k-czl span'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road'), ra = el.querySelector('.k-ra'), say = el.querySelector('[data-k="say"]');
     const sum = () => pick.reduce((a, b) => a + b, 0);
     const lead = () => (m.lead && m.lead()) || { name: '', worst: m.scen.worst, base: m.scen.base, best: m.scen.best };
-    const grade = (v, t) => (t < 0 ? v.base + (v.worst - v.base) * -t : v.base + (v.best - v.base) * t);
-    const retAt = (ld, k) => grade({ worst: ld.worst.ret || 0, base: ld.base.ret || 0, best: ld.best.ret || 0 }, n0 ? k / n0 : 0);
+    const retAt = (ld, picks) => gradeOf({ worst: ld.worst.ret || 0, base: ld.base.ret || 0, best: ld.best.ret || 0 }, mixOf(ev, picks)), allOpen = t => mixOf(ev, start.map((v, i) => (fixed[i] ? v : t)));
      
     function scale(ld) {
-      const x = (m.range && m.range()) || {}, mine = [ld.worst.ret || 0, ld.base.ret || 0, ld.best.ret || 0], a = Math.min(...mine), b = Math.max(...mine);
-      return { lo: fin(x.lo) ? Math.min(a, x.lo) : a, hi: fin(x.hi) ? Math.max(b, x.hi) : b, a, b, all: x.all || '各方案', others: (x.others || []).filter(o => o && o.name && fin(o.lo) && fin(o.hi)), keys: x.keys || null };
+      const x = (m.range && m.range()) || {}, mine = [ld.worst.ret || 0, ld.base.ret || 0, ld.best.ret || 0], full = [Math.min(...mine), Math.max(...mine)];
+      
+
+      const still = v => [gradeOf(v, allOpen(-1)), gradeOf(v, allOpen(1))], reach = nDone ? still({ worst: mine[0], base: mine[1], best: mine[2] }) : full, a = Math.min(...reach), b = Math.max(...reach);
+      const others = (x.others || []).filter(o => o && o.name && fin(o.lo) && fin(o.hi)).map(o => { if (!nDone || !o.scen) return o; const y = still(o.scen); return Object.assign({}, o, { lo: Math.min(...y), hi: Math.max(...y) }); });
+      return { lo: fin(x.lo) ? Math.min(full[0], x.lo) : full[0], hi: fin(x.hi) ? Math.max(full[1], x.hi) : full[1], a, b, all: x.all || '各方案', others, keys: x.keys || null };
     }
     
 
     const cent = v => Math.round(v * 100);
     const further = (S, dir) => (dir < 0 ? S.others.filter(o => cent(o.lo) < cent(S.a)).sort((x, y) => y.lo - x.lo || x.hi - y.hi) : S.others.filter(o => cent(o.hi) > cent(S.b)).sort((x, y) => x.hi - y.hi || y.lo - x.lo))[0] || null;
      
-    function toSum(k) {
-      for (let s = sum(), i; s > k; s--) { i = pick.lastIndexOf(1); if (i < 0) i = pick.indexOf(0); if (i < 0) break; pick[i] -= 1; }
-      for (let s = sum(), i; s < k; s++) { i = pick.lastIndexOf(-1); if (i < 0) i = pick.indexOf(0); if (i < 0) break; pick[i] += 1; }
-    }
+    const down = () => { let i = lastOf(1); if (i < 0) i = firstOf(0); if (i < 0) return false; pick[i] -= 1; return true; }, up = () => { let i = lastOf(-1); if (i < 0) i = firstOf(0); if (i < 0) return false; pick[i] += 1; return true; };
+     
+    function toSum(k) { while (sum() > k && down()); while (sum() < k && up()); }
     function show(silent) {
-      const ld = lead(), s = sum(), t = n0 ? s / n0 : 0, est = v => grade(v, t);
+      const ld = lead(), s = sum(), x0 = mixOf(ev, pick), both = x0.u > 0 && x0.d > 0, est = v => gradeOf(v, x0);
       const of = k => est({ worst: ld.worst[k] || 0, base: ld.base[k] || 0, best: ld.best[k] || 0 });
-      const side = t < 0 ? 'worst' : 'best', a = Math.abs(t), end = a > 1 - 1e-9 ? side : null, mid = a < 1 - 1e-9 && a > 1e-9;
+      const t = both ? Math.sign(of('ret') - (ld.base.ret || 0)) * 1e-6 : x0.u - x0.d; 
+
+      const side = t < 0 ? 'worst' : 'best', a = Math.abs(t), end = a > 1 - 1e-9 ? side : null, mid = both || (a < 1 - 1e-9 && a > 1e-9);
       const about = v => (Math.abs(v) < 5000 ? '变动不足1万' : '约 ' + wan(v, true)); 
 
       const ret = of('ret'), pnl = of('pnl'), S = scale(ld), W = S.hi - S.lo, wide = S.others.length > 0;
       const at = v => 'calc(' + (THUMB / 2) + 'px + (100% - ' + THUMB + 'px) * ' + Math.max(0, Math.min(1, W > 0 ? (v - S.lo) / W : 0)).toFixed(4) + ')';
-      rv.className = 'k-rv' + (Math.round(ret * 100) < 0 ? ' neg' : Math.round(ret * 100) > 0 ? ' pos' : ''); rv.querySelector('small').textContent = ld.name || ''; rv.querySelector('b').textContent = pct(ret, true); rv.querySelector('em').textContent = about(pnl);
+      rv.className = 'k-rv' + (Math.round(ret * 100) < 0 ? ' neg' : Math.round(ret * 100) > 0 ? ' pos' : ''); if (nDone > nPriced) rv.querySelector('span').firstChild.nodeValue = pick.every((v, i) => v === start[i]) ? '最新估算的一季回报' : '假设的一季回报'; rv.querySelector('small').textContent = ld.name || ''; rv.querySelector('b').textContent = pct(ret, true); rv.querySelector('em').textContent = about(pnl);
       if (r) {
-        rw.hidden = !(W > 1e-6); 
+        rw.hidden = !(W > 1e-6) || !nOpen; 
 
         if (!rw.hidden) {
           const base = ld.base.ret || 0;
@@ -802,7 +856,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
       
 
       for (const li of road.children) {
-        const i = Number(li.dataset.e), v = pick[i], eo = li.querySelector('.k-eo span');
+        const i = Number(li.dataset.e), v = fixed[i] ? ev[i].done.t : pick[i], eo = li.querySelector('.k-eo span');
         for (const b of li.querySelectorAll('[role=radio]')) { const on = Number(b.dataset.t) === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; } 
 
         if (eo.textContent !== ev[i].o[1 - v]) eo.textContent = ev[i].o[1 - v];
@@ -810,14 +864,17 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
 
       }
       const chance = id => L[id] + '情景（机会 ' + pct(m.scen[id].prob) + '）。';
-      msg.textContent = end ? '各事件均取' + L[end] + '结果，即' + chance(end)
-        : a < 1e-9 ? (pick.every(v => v === 0) ? '各事件均取' + L.base + '结果，即' + chance('base') : '有利与不利的结果各半，估算接近' + L.base + '情景。')
+      const nCount = nDone - nPriced;
+      msg.textContent = nDone ? '已发生的 ' + [nCount ? nCount + ' 项按实际结果' + (nOpen ? '' : '估算') : '', nPriced ? nPriced + ' 项已反映在市价' : ''].filter(Boolean).join('，另 ') + (nOpen ? '，其余按' + (pick.every((v, i) => fixed[i] || v === 0) ? L.base + '结果' : '所选假设') + '估算' : '') + '。'
+        : both ? '有利与不利的结果并存，按各自幅度合计。'
+        : end ? '各事件均取' + L[end] + '结果，即' + chance(end)
+        : a < 1e-9 ? '各事件均取' + L.base + '结果，即' + chance('base')
           : '介乎' + L.base + '与' + L[side] + '情景之间' + (a < 0.5 - 1e-9 ? '，较接近' + L.base : a > 0.5 + 1e-9 ? '，较接近' + L[side] : '') + '。';
       
 
-      const edge = n0 && end ? (t < 0 ? -1 : 1) : 0, nx = edge && m.onPlan && !moved ? further(S, edge) : null;
+      const edge = nOpen && s <= kLo ? -1 : nOpen && s >= kHi ? 1 : 0, nx = edge && m.onPlan && !moved ? further(S, edge) : null;
       if (nx) {
-        const worst = fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + '（机会 ' + pct(m.scen.worst.prob) + '）' : '最低 ' + pct(nx.lo, true), high = '最高 ' + pct(nx.hi, true);
+        const worst = fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + '（机会 ' + pct(m.scen.worst.prob) + '）' : '最低 ' + pct(nx.lo, true), high = (nDone > nPriced ? '其余事件最高可达 ' : '最高 ') + pct(nx.hi, true);
         
 
         const txt = '改为' + qn(nx), fig = edge > 0 ? high + '，' + worst : worst + '，' + high, cls = 'k-csub nx'; 
@@ -840,9 +897,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
     }
      
     function toReturn(x) {
-      const ld = lead(); let k0 = 0, d0 = Infinity;
-      for (let k = -n0; k <= n0; k++) { const d = Math.abs(retAt(ld, k) - x); if (d < d0 - 1e-12) { d0 = d; k0 = k; } }
-      toSum(k0);
+      const ld = lead(), from = pick.slice(); let best = from, d0 = Math.abs(retAt(ld, from) - x);
+      for (const go of [down, up]) { pick = from.slice(); while (go()) { const d = Math.abs(retAt(ld, pick) - x); if (d < d0 - 1e-12) { d0 = d; best = pick.slice(); } } }
+      pick = best;
     }
     
 
@@ -862,10 +919,10 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
     function step() { if (raw != null) toReturn(raw); show(); }
     on(sub, 'click', 'next', e => { const b = e.target.closest('[data-k="next"]'); if (b) { next(b.dataset.id); reveal(el); } });
     on(road, 'click', 'ev', e => {
-      const b = e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
+      const lamp = e.target.closest('.k-ltd'), b = lamp ? lamp.closest('li').querySelector('.k-et') : e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
       if (b.classList.contains('k-et')) { 
 
-        steady(b, () => { open = open === i ? -1 : i; for (const x of road.children) { const o = Number(x.dataset.e) === open; x.classList.toggle('open', o); x.querySelector('.k-opt').hidden = !o; x.querySelector('.k-et').setAttribute('aria-expanded', String(o)); } });
+        steady(b, () => { open = open === i ? -1 : i; for (const x of road.children) { const o = Number(x.dataset.e) === open; x.classList.toggle('open', o); for (const y of x.querySelectorAll('.k-opt,.k-nws')) y.hidden = !o; x.querySelector('.k-et').setAttribute('aria-expanded', String(o)); } });
       } else if (b.getAttribute('role') === 'radio') { pick[i] = Number(b.dataset.t); raw = null; moved = ''; steady(b, () => show()); }
     });
     arrows(road, '.k-lt button'); arrows(road, '.k-opt button');
@@ -874,12 +931,12 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
 
       
 
-      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(-n0, Math.min(n0, k))); show(); });
+      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: kLo, End: kHi }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(kLo, Math.min(kHi, k))); show(); });
       on(r, 'change', 'reveal', () => reveal(el));
       grab(r, { down: () => { raw = null; if (moved) { moved = ''; if (say) say.textContent = ''; show(true); } }, up: () => { raw = null; show(true); } }); 
 
     }
-    const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = ev.map(() => 0); raw = null; moved = ''; steady(reset, () => show()); });
+    const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = start.slice(); raw = null; moved = ''; steady(reset, () => show()); });
     show(true);
     return { refresh: () => { if (busy) return; moved = ''; show(true); }, picks: () => pick.slice() }; 
 
@@ -1049,7 +1106,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
     return { set: (key, j) => { const i = T.findIndex(t => t.key === key); if (i >= 0 && (j === null || (j >= 0 && j < T[i].options.length))) { pick[i] = j; show(true); } },   picks: () => pick.slice(), summary: () => T.map((t, i) => (pick[i] == null ? null : t.title + '：' + t.options[pick[i]].label)).filter(Boolean) };
   }
 
-  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, sink, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
+  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, sink, grab, scenarioSwitch, planSlider, planTitle, planControl, resultOf, eventsFor, mdOf, progress, roadTexts, gradeOf, roadmap, fcnAtMaturity, checklist };
 });
 
 ;
@@ -1118,7 +1175,12 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
   }
   const auth = cfg => ({ authorization: 'Bearer ' + String(cfg.token || '') });
    
-  const put = (cfg, id, blob, o = {}) => call(cfg.url, '/v1/s/' + id, { method: 'PUT', headers: Object.assign(auth(cfg), { 'content-type': 'application/octet-stream', 'x-kind': o.kind || 'r' }, o.alias ? { 'x-alias': encodeURIComponent(o.alias) } : {}), body: blob || undefined, timeout: 15000 });
+  
+
+  const keepUntil = (end, at, floor = 14) => { const now = Math.floor((at == null ? Date.now() : at) / 1000), e = /^\d{4}-\d{2}-\d{2}$/.test(String(end || '')) ? Math.floor(Date.parse(end + 'T16:00:00Z') / 1000) + 14 * 86400 : 0; return Math.max(e || 0, floor ? now + floor * 86400 : 0); };
+  const q = (until, quarter) => (until > 0 ? '?until=' + Math.floor(until) + (quarter ? '&q=' + quarter : '') : '');
+  const keep = (cfg, id, until) => call(cfg.url, '/v1/s/' + id + q(until), { method: 'POST', headers: auth(cfg), timeout: 15000 });
+  const put = (cfg, id, blob, o = {}) => call(cfg.url, '/v1/s/' + id + q(o.until, o.quarter), { method: 'PUT', headers: Object.assign(auth(cfg), { 'content-type': 'application/octet-stream', 'x-kind': o.kind || 'r' }, o.alias ? { 'x-alias': encodeURIComponent(o.alias) } : {}), body: blob || undefined, timeout: 15000 });
   const del = (cfg, id) => call(cfg.url, '/v1/s/' + id, { method: 'DELETE', headers: auth(cfg) });
   const ping = cfg => call(cfg.url, '/v1/admin/ping', { headers: auth(cfg) });
   const list = cfg => call(cfg.url, '/v1/admin/list', { headers: auth(cfg) });
@@ -1132,7 +1194,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
   const newCode = () => { const r = subtle().getRandomValues(new Uint32Array(1))[0]; return String(10000000 + (r % 90000000)); }; 
 
 
-  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, put, del, ping, list, telegram, get, notify, newToken, newCode };
+  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, keepUntil, keep, put, del, ping, list, telegram, get, notify, newToken, newCode };
 });
 
 ;
@@ -1319,8 +1381,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
 
   function packInfo(pack) {
     const P = Object.fromEntries((pack.scenarios || []).map(v => [v.id, v])), t = (pack.adjustments && pack.adjustments.tiers) || {}, w = t.watch || {};
-    const road = (pack.roadmap || []).filter(e => e && e.title && e.outcomes && BMW.every(id => e.outcomes[id])).slice(0, 6).map(e => ({ when: S(e.when || ''), title: S(e.title), o: BMW.map(id => S(e.outcomes[id])) }));
-    return { packId: String(pack.packId || ''), asOf: String(pack.asOf || ''), quarter: S(pack.horizon && pack.horizon.label || ''),
+    const road = (pack.roadmap || []).filter(e => e && e.title && e.outcomes && BMW.every(id => e.outcomes[id])).slice(0, 6).map(e => Object.assign({ when: S(e.when || ''), title: S(e.title), o: BMW.map(id => S(e.outcomes[id])) }, K.resultOf(e, S)));
+    const mu = pack.marketUpdate;
+    return { news: mu && mu.title && mu.text ? { date: String(mu.date || ''), title: S(mu.title), text: S(mu.text) } : null, packId: String(pack.packId || ''), asOf: String(pack.asOf || ''), end: String((pack.horizon && pack.horizon.end) || ''), quarter: S(pack.horizon && pack.horizon.label || ''),
       scen: Object.fromEntries(BMW.map(id => [id, { name: S((P[id] && P[id].name) || ''), title: S((P[id] && P[id].title) || '') }])), roadmap: road,
       watch: { worst: (w.worst || (P.worst && P.worst.triggers) || []).slice(0, 2).map(S), best: (w.best || (P.best && P.best.triggers) || []).slice(0, 2).map(S) }, decideBy: S(t.decideBy || '') };
   }
@@ -1344,9 +1407,9 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
   async function shortLink(r, pack, cfg, opts = {}) {
     if (!R) throw new Error('unsupported');
     let id, sealed; try { id = R.newId(); sealed = await R.seal(await packItem(payload(r, pack, { full: true })), id); } catch (e) { throw new Error(e && e.message === 'crypto' ? 'crypto' : 'build'); }
-    const res = await R.put(cfg, id, sealed.blob, { kind: 'r', alias: opts.alias || '' });
+    const until = R.keepUntil(pack.horizon && pack.horizon.end), res = await R.put(cfg, id, sealed.blob, { kind: 'r', alias: opts.alias || '', until, quarter: quarterOf(pack) });
     if (!res.ok) throw new Error(res.status === 0 ? 'network' : res.status === 401 ? 'unauthorized' : res.status === 503 ? 'not-configured' : res.status === 413 ? 'too-large' : 'refused');
-    return { url: (opts.base || BASE) + quarterOf(pack) + '/review/#s=' + id + '.' + sealed.key, id, expires: (res.json && res.json.expires) || 0, bytes: sealed.blob.length };
+    return { url: (opts.base || BASE) + quarterOf(pack) + '/review/#s=' + id + '.' + sealed.key, id, expires: (res.json && res.json.expires) || 0, until, bytes: sealed.blob.length };
   }
 
    
@@ -1517,18 +1580,48 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
     m.quarter = (sameQuarter && info.quarter) || quarterZh(m.packId);
     const top = likely(m.scen), lk = m.scen[top], fix = fixPlan(m), worstNow = m.scen.worst;
     const state = { plan: null };
+    
+
+    const ev = sameQuarter ? K.eventsFor(info.roadmap, m.date) : [], pr = K.progress(ev), moved = pr.counted > 0 && top === 'base';
+    const at = of => K.gradeOf({ worst: of('worst'), base: of('base'), best: of('best') }, pr.mix), nowRet = at(id => m.scen[id].ret), nowPnl = at(id => m.scen[id].pnl);
 
     
 
     $('when').textContent = [m.quarter, m.date ? '持仓日期 ' + ymd(m.date) : ''].filter(Boolean).join(' · ');
     if (sample) $('sampleTag').hidden = false;
     $('tiles').innerHTML = [
+      moved ? { k: '本季 最新估算', n: pct(nowRet, true), s: '原 ' + pct(lk.ret, true) + ' · 未计市价变动', cls: 'main ' + (nowRet >= 0 ? 'up' : 'dn') } :
       { k: '未来一季 较可能', n: pct(lk.ret, true), s: (top === 'base' ? '' : SHORT[top] + ' · ') + '机会 ' + pct(lk.prob) + ' · ' + wan(lk.pnl, true), cls: 'main ' + (lk.ret >= 0 ? 'up' : 'dn') },
       { k: '总资产', n: hk(m.total), s: m.loan > 0 ? '孖展借款 ' + wan(m.loan) : m.cash > 0 ? '现金 ' + wan(m.cash) : '', cls: '' }
     ].map(t => '<div class="tile ' + t.cls + '"><span>' + t.k + '</span><b>' + t.n + '</b><em>' + esc(t.s) + '</em></div>').join('');
     const within = m.lim ? -worstNow.ret <= m.lim.pct + 1e-9 : null;
     $('heroLine').textContent = '最差情景（机会 ' + pct(worstNow.prob) + '）一季约 ' + pct(worstNow.ret, true) + '（' + wan(worstNow.pnl, true) + '）' + (within == null ? '' : within ? '，在参考跌幅上限之内' : fix ? '，高于参考上限；' + fix.label + '方案可降至上限内' : '，高于参考跌幅上限');
     if (m.finding) { $('fHead').textContent = m.finding.head; $('fQ').textContent = m.finding.q; $('fQBox').hidden = !m.finding.q; } else $('find').hidden = true;
+
+    
+
+    const mk = sameQuarter && info.news && !(m.date && info.news.date && info.news.date < m.date) ? info.news : null, latest = ev.filter(e => (e.done ? !e.done.priced : e.news && !(m.date && e.news.iso && e.news.iso <= m.date))).sort((x, y) => ((y.done || y.news).iso > (x.done || x.news).iso ? 1 : -1)); 
+
+    if ($('news')) {
+      $('news').hidden = !mk && !latest.length;
+      if (!$('news').hidden) {
+        const day = [mk && mk.date].concat(latest.map(e => (e.done || e.news).iso)).filter(Boolean).sort().pop(), from = pct(m.scen.base.ret, true), to = pct(nowRet, true);
+        const est = !moved ? '' : to === from ? '预计一季回报维持约 ' + to : '预计一季回报由 ' + from + ' 更新为 ' + to;
+        $('nKick').textContent = '本季最新进展' + (day ? ' · 截至' + K.mdOf(day) : ''); $('nHead').textContent = mk ? mk.title : est || (pr.counted ? '本季事件已有结果' : '本季事件有新进展，预计回报暂时不变');
+        $('nText').innerHTML = (mk ? '<p>' + esc(mk.text) + '</p>' : '') + (mk && est ? '<p><b>' + est + '。</b></p>' : '') +
+          '<p>' + (est ? '约 ' + wan(nowPnl, true) + '，' : '') + '按' + (m.date ? K.mdOf(m.date) : '制作本页时') + '的持仓估算，未计其后的市价变动及买卖。</p>' +
+          
+
+          (mk && (within === false || m.loan > 0) ? '<p>您的组合' + [within === false ? '在最差情景下高于参考跌幅上限' : '', m.loan > 0 ? '设有孖展借款' : ''].filter(Boolean).join('，并') + '，建议与客户经理检视。</p>' : '');
+        $('nList').innerHTML = latest.slice(0, 2).map(e => { const d = e.done, x = d || e.news; return '<li class="' + (d ? ['worst', 'base', 'best'][d.t + 1] : 'going') + '"><span>' + (d ? '已发生' : '有进展') + (x.date ? ' · ' + esc(x.date) : '') + '</span><b>' + esc(e.title) + (d ? '：' + SHORT[['worst', 'base', 'best'][d.t + 1]] + '结果' : '') + '</b>' + (x.note ? '<em>' + esc(x.note) + '</em>' : '') + '</li>'; }).join('') + (latest.length > 2 ? '<li class="going"><span>其余 ' + (latest.length - 2) + ' 项见本季路线图</span></li>' : '');
+        $('nFine').textContent = (est ? '已发生的事件按实际结果' + (pr.open ? '，其余按中性结果' : '') + (pr.priced ? '；持仓日或之前的结果已反映在市价，不再重复计算' : '') + '。' : '') + '最差情景（机会 ' + pct(worstNow.prob) + '）仍有可能出现。';
+        $('nGo').hidden = !ev.length;
+      }
+    }
+
+    
+
+    if (moved) for (const [id, t] of [['scNote', '以下是原来的三个情景，数字未随已发生的事件更改。'], ['plNote', '以下按原来的三个情景比较，未随已发生的事件更改；顶部横条的「最新估算」已计入事件结果。']]) if ($(id)) { $(id).textContent = t; $(id).hidden = false; }
 
     
 
@@ -1577,8 +1670,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
 
     
 
-    let road = null; const ev = sameQuarter ? info.roadmap || [] : []; 
-
+    let road = null;
     if (ev.length) {
       
 
@@ -1587,7 +1679,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
       const allocKeys = []; for (const x of m.plans) for (const y of x.alloc || []) if (!allocKeys.some(k => k.key === y.key)) allocKeys.push({ key: y.key, label: y.label });
       road = K.roadmap($('rBox'), { labels: SHORT, events: ev, scen: m.scen,
         lead: () => { const p = planInView(); return p ? Object.assign({ name: nameOf(p), alloc: p.alloc }, Object.fromEntries(IDS.map(id => [id, { ret: p[id] / m.den, pnl: p[id] }]))) : nowScen; },
-        range: () => { const p = planInView() || m.now, rows = (m.den > 0 ? byRisk : byRisk.filter(x => x.ref)).map(x => { const s = span(x); return { x, id: x.id, name: nameOf(x), lo: Math.min(...s), hi: Math.max(...s), worst: s[0] }; }); 
+        range: () => { const p = planInView() || m.now, rows = (m.den > 0 ? byRisk : byRisk.filter(x => x.ref)).map(x => { const s = span(x); return { x, id: x.id, name: nameOf(x), lo: Math.min(...s), hi: Math.max(...s), worst: s[0], scen: Object.fromEntries(IDS.map((id, i) => [id, s[i]])) }; }); 
 
           return rows.length ? { lo: Math.min(...rows.map(y => y.lo)), hi: Math.max(...rows.map(y => y.hi)), all: '各方案', others: rows.filter(y => y.x !== p), keys: allocKeys } : null; },
         onPlan: id => { const p = m.plans.find(x => x.id === id); if (p) { choose(p); slider.pick(id); } },
@@ -1597,6 +1689,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
         tail: (est, t, about) => {
           if (planInView()) return nowScen.name + '在相同假设下' + about(est({ worst: m.scen.worst.pnl, base: m.scen.base.pnl, best: m.scen.best.pnl })) + '。';
           const pl = !state.plan && t < 0 ? fix : null; return pl ? '「' + pl.label + '」方案在相同假设下' + about(est({ worst: pl.worst, base: pl.base, best: pl.best })) + '。' : ''; } });
+      K.roadTexts($('road'), ev);
     } else $('road').hidden = true;
 
     
@@ -1647,7 +1740,7 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
 
     
 
-    const sumOf = p => { const of = id => (p ? p[id] / m.den : m.scen[id].ret); return '<span>' + (p ? '「' + esc(p.label) + '」方案' : '现有组合') + '</span><b>较可能 ' + pct(of(top), true) + '</b><span>最差 ' + pct(of('worst'), true) + ' · 机会 ' + pct(worstNow.prob) + '</span>'; };
+    const sumOf = p => { const of = id => (p ? p[id] / m.den : m.scen[id].ret); return '<span>' + (p ? '「' + esc(p.label) + '」方案' : '现有组合') + '</span><b>' + (moved ? '最新估算 ' + pct(at(of), true) : '较可能 ' + pct(of(top), true)) + '</b><span>最差 ' + pct(of('worst'), true) + ' · 机会 ' + pct(worstNow.prob) + '</span>'; };
     function sum() { $('sumLine').innerHTML = sumOf(state.plan && !state.plan.ref && m.den > 0 ? state.plan : null); }
     
 
@@ -1662,10 +1755,16 @@ window.GcrmReviewData={"info":{"packId":"2027Q1-web-20261223","asOf":"2026-12-08
     if (win && win.IntersectionObserver) { const io = new win.IntersectionObserver(es => { for (const e of es) $('sum').classList.toggle('on', !e.isIntersecting); }); io.observe($('hero')); }
     $('dataDate').textContent = ymd(info.asOf) || '最近';
     if (win) { win.addEventListener('resize', pin); if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) doc.fonts.ready.then(pin, () => {}); }
-    if (!samePack) { $('packNote').hidden = false; $('packNote').textContent = (sameQuarter ? '本页的情景说明为 ' + (packDay(info.packId) || '最新') + '版本' : '本页的情景说明已更新') + '；您的数字按客户经理制作时的情景计算。'; }
-    if (link && $('netNote')) $('netNote').textContent = '本页的组合数字由客户经理加密后暂存于其资料中转服务，解密密钥只在您的链接内，该服务无法读取您的组合数字，资料于有效期（一般约 30 日）后自动删除；数字只在本机显示及计算。您按「发送」时，您的选择会经该服务及即时通讯工具通知客户经理。';
+    if (!samePack) { $('packNote').hidden = false; $('packNote').textContent = (sameQuarter ? '本页的情景说明为 ' + (packDay(info.packId) || '最新') + '版本' : '本页的情景说明已更新') + (moved ? '，最新估算已计入事件结果；您的持仓及三个情景的数字以客户经理制作时为准。' : '；您的数字按客户经理制作时的情景计算。'); }
+    { const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); 
+
+      if (sameQuarter && info.end && today > info.end) { $('packNote').hidden = false; $('packNote').textContent = '本季已于' + K.mdOf(info.end) + '结束，本页数字只供回顾，请向客户经理索取新一季的检视。'; } }
+    if (link && $('netNote')) $('netNote').textContent = '本页的组合数字由客户经理加密后暂存于其资料中转服务，解密密钥只在您的链接内，该服务无法读取您的组合数字，资料于有效期后自动删除（一般为季度结束后约两星期）；数字只在本机显示及计算。您按「发送」时，您的选择会经该服务及即时通讯工具通知客户经理。';
     if (link && $('linkNote')) $('linkNote').textContent = '打开此链接即可查看您的组合数字，请勿转发他人。'; 
 
+    
+
+    if (!meeting && !sample && win && win.location && win.location.reload) { const born = Date.now(); doc.addEventListener('visibilitychange', () => { if (doc.hidden || Date.now() - born < 15 * 60e3 || (win.navigator && win.navigator.onLine === false)) return; if (state.plan || todo.picks().some(v => v != null)) toast('重新载入本页可查看最新进展；已选的项目会清除。', 5200); else win.location.reload(); }); }
     sum(); pin(); adj();
     return { model: m, text, codes, send };
   }

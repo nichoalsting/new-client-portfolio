@@ -531,7 +531,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.92';
+  const ENGINE_VERSION = '1.12.94';
+  const ISO_DAY = t => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t));
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
   function num(v) {
@@ -666,6 +667,21 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
       if (!Array.isArray(pack.roadmap)) errors.push('roadmap 必須是陣列');
       else if (pack.roadmap.some(e => !e || !str(e.title) || !e.outcomes || SCENARIO_IDS.some(id => !str(e.outcomes[id])))) errors.push('roadmap 每個事件須有 title 及 best、base、worst 三個結果');
+      else for (const e of pack.roadmap) { 
+
+        const from = Date.parse((pack.horizon || {}).start) - 31 * 864e5, to = Date.parse((pack.horizon || {}).end) + 14 * 864e5, inQ = t => !(Date.parse(t) < from) && !(Date.parse(t) > to); 
+
+        const bad = x => typeof x !== 'object' || !inQ(x.date) || !ISO_DAY(x.date) || !str(x.note) || Array.from(str(x.note)).length > 60;
+        if (e.result != null && (bad(e.result) || !SCENARIO_IDS.includes(e.result.outcome))) errors.push('roadmap「' + e.title + '」的 result 須有 outcome（best、base 或 worst）、date（YYYY-MM-DD）及 60 字內的 note');
+        if (e.progress != null && bad(e.progress)) errors.push('roadmap「' + e.title + '」的 progress 須有 date（YYYY-MM-DD）及 60 字內的 note');
+      }
+    }
+    if (pack.marketUpdate != null) { 
+
+      const u = pack.marketUpdate, len = (t, n) => str(t) && Array.from(str(t)).length <= n;
+      if (typeof u !== 'object' || !ISO_DAY(u.date) || !len(u.title, 24) || !len(u.text, 120)) errors.push('marketUpdate 須有 date（YYYY-MM-DD）、24 字內的 title 及 120 字內的 text');
+      else if (/組合|组合|持倉|持仓|您|範圍之內|范围之内|無須|无须|買入|买入|沽出|賣出|卖出/.test(u.title + u.text)) errors.push('marketUpdate 只寫市場事實：同一段文字給所有客戶看，不可評論客戶的組合或提示買賣'); 
+
     }
     if (pack.historicalStress != null) {
       if (!Array.isArray(pack.historicalStress)) errors.push('historicalStress 必須是陣列');
@@ -3165,6 +3181,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     '.k-road li.open .q,.k-road li.open .k-eo{white-space:normal}.k-road li.open .k-eo::before{transform:rotate(45deg);margin-bottom:3px}',
     '.k-lt{display:grid;grid-template-columns:repeat(3,36px)}.k-lt button{min-height:50px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}',
     '.k-lt button::before{content:"";box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:2px solid var(--c);opacity:.5;transition:transform .15s,opacity .15s,background .15s}.k-lt button[data-t="-1"]{--c:var(--red)}.k-lt button[data-t="0"]{--c:var(--mid)}.k-lt button[data-t="1"]{--c:var(--up)}',
+    '.k-ltd i{display:flex;align-items:center;justify-content:center}.k-ltd i::before{content:"";box-sizing:border-box;width:8px;height:8px;border-radius:50%;background:var(--line)}.k-ltd i.on::before{width:19px;height:19px;background:var(--c)}.k-ltd i[data-t="-1"]{--c:var(--red)}.k-ltd i[data-t="0"]{--c:var(--mid)}.k-ltd i[data-t="1"]{--c:var(--up)}',
+    '.k-dn{font-style:normal;font-size:12px;font-weight:700;color:var(--bg);background:var(--title);border-radius:5px;padding:1px 5px;margin-right:6px}.k-dn.nw{color:var(--acc);background:transparent;box-shadow:inset 0 0 0 1px var(--acc)}.k-nws{padding:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink)}.k-nws[hidden]{display:none}.k-nws p{margin:0 0 4px}.k-nws b{color:var(--title)}',
     '.k-lt button[aria-checked=true]::before{background:var(--c);opacity:1;transform:scale(1.35)}.k-road .k-opt{padding:0 0 10px}.k-road .k-opt[hidden]{display:none}',
     '.k-ra{margin:10px 0 0}.k-ra[hidden]{display:none}.k-rab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}.k-rab .k-alb{height:10px;margin:0}',
     '.k-ral{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 12px;font-size:12.5px;color:var(--ink)}.k-ral li{display:flex;align-items:center;gap:5px;white-space:nowrap}.k-ral i{width:8px;height:8px;border-radius:2px}.k-ral b{min-width:2.4em;text-align:right;color:var(--title);font-variant-numeric:tabular-nums}',
@@ -3556,57 +3574,96 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   
 
+   
+  
+
+  function resultOf(e, S) {
+    const r = e.result, p = e.progress, t = r ? { best: 1, base: 0, worst: -1 }[r.outcome] : undefined;
+    return t !== undefined ? { done: { t, date: String(r.date || ''), note: S(r.note || '') } } : p && p.note ? { news: { date: String(p.date || ''), note: S(p.note) } } : {};
+  }
+   
+  const mdOf = iso => { const x = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || '')); return x ? Number(x[1]) + '月' + Number(x[2]) + '日' : ''; };
+  const eventsFor = (road, day) => (road || []).map(e => Object.assign({}, e, e.done ? { done: Object.assign({}, e.done, { iso: e.done.date, date: mdOf(e.done.date), priced: !!(day && e.done.date && e.done.date <= day) }) } : {},
+    e.news ? { news: { iso: e.news.date, date: mdOf(e.news.date), note: e.news.note } } : {}));
+  const doneWeight = e => (e && e.done && !e.done.priced ? e.done.t : 0);
+   
+  const mixOf = (events, picks) => { const n = events.filter(e => !(e.done && e.done.priced)).length || 1; return { u: picks.filter(x => x > 0).length / n, d: picks.filter(x => x < 0).length / n }; };
+   
+  function progress(events) {
+    const ev = events || [], done = ev.filter(e => e.done).length, priced = ev.filter(e => e.done && e.done.priced).length;
+    return { done, priced, counted: done - priced, open: ev.length - done, mix: mixOf(ev, ev.map(doneWeight)) };
+  }
+   
+  function roadTexts(section, events) {
+    const p = progress(events), h = section.querySelector('h2'), f = section.querySelector('.fine'); if (!p.done) return;
+    if (!p.open) { h.textContent = '本季各事件的结果'; f.textContent = '各事件比重相同，按比例估算，并非预测，只供参考。事件均已有结果，不代表最差情景不会出现。'; return; }
+    f.append(p.counted ? '已有结果的事件不再变动，较粗一段只计其余事件仍可带来的变化；这不代表最差情景不会出现。' : '已反映在市价的事件不再计算。');
+  }
+  const gradeOf = (v, x) => v.base + (v.best - v.base) * x.u + (v.worst - v.base) * x.d;
   let seq = 0; 
 
   function roadmap(el, m) {
     style(el.ownerDocument);
     const L = m.labels || SHORT, w = win(el), doc = el.ownerDocument;
     const ev = m.events || [], T = [1, 0, -1], LT = [-1, 0, 1], n0 = ev.length, uid = 'k-ev' + (++seq) + '-';
-    let pick = ev.map(() => 0), open = -1;
+    const start = ev.map(doneWeight), fixed = ev.map(e => !!e.done), nDone = fixed.filter(Boolean).length, nPriced = ev.filter(e => e.done && e.done.priced).length, nOpen = n0 - nDone, s0 = start.reduce((a, b) => a + b, 0), kLo = s0 - nOpen, kHi = s0 + nOpen; 
+
+    const lastOf = v => { for (let i = n0 - 1; i >= 0; i--) if (!fixed[i] && pick[i] === v) return i; return -1; }, firstOf = v => pick.findIndex((x, i) => !fixed[i] && x === v);
+    let pick = start.slice(), open = -1;
     let raw = null, moved = '', busy = false, flashT = null; 
 
     const tone = t => (t < 0 ? 'worst' : t > 0 ? 'best' : 'base'), fin = v => typeof v === 'number' && isFinite(v), qn = o => (/[「」]/.test(o.name) ? o.name : '「' + o.name + '」');
     
 
+    const noteOf = x => '<p>' + (x.date ? '<b>' + esc(x.date) + '</b>　' : '') + esc(x.note || '') + '</p>';
+     
+    const fact = (e, i) => '<div class="k-lt k-ltd" role="img" aria-label="已发生，' + L[tone(e.done.t)] + '结果">' + LT.map(t => '<i data-t="' + t + '"' + (t === e.done.t ? ' class="on"' : '') + '></i>').join('') + '</div></div>' +
+      '<div class="k-nws" id="' + uid + i + '" hidden><p><b>' + esc(e.done.date) + '</b>　' + esc(e.o[1 - e.done.t]) + '</p>' + noteOf({ note: e.done.note }) + (e.done.priced ? '<p>此结果已反映在市价，不再重复计算。</p>' : '') + '</div>';
     const compass = '<div class="k-dock k-compass"><div class="k-rv"><span>假设的一季回报<small></small></span><b></b><em></em></div>' +
       (n0 ? '<div class="k-rw k-grab"><input type="range" class="k-ret" step="any" min="-1" max="1" value="0" aria-label="拖动选择一季回报，上面各事件的结果会相应更改"></div>' : '') +
       '<div class="k-czl" aria-hidden="true"><span></span><span></span><span></span></div><p class="k-cmsg" aria-live="polite"></p><div class="k-csub"></div></div><p class="k-sr" data-k="say" aria-live="polite"></p>';
-    el.innerHTML = (n0 ? '<div class="k-eh" aria-hidden="true"><span>事件 · 点选圆点可更改结果</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
-      '<ol class="k-road">' + ev.map((e, i) => '<li data-e="' + i + '"><div class="k-er"><button type="button" class="k-et" aria-expanded="false" aria-controls="' + uid + i + '"><span class="q">' + esc(e.title) + '</span><em class="k-eo">' + (e.when ? '<small>' + esc(e.when) + '</small>' : '') + '<span></span></em></button>' +
+    el.innerHTML = (n0 ? '<div class="k-eh" aria-hidden="true"><span>' + (!nDone ? '事件 · 点选圆点可更改结果' : nOpen ? '已有 ' + nDone + ' 项结果 · 其余可点选更改' : '本季事件均已有结果') + '</span>' + LT.map(t => '<i>' + L[tone(t)] + '</i>').join('') + '</div>' : '') +
+      '<ol class="k-road">' + ev.map((e, i) => '<li data-e="' + i + '"' + (e.done ? ' class="done"' : '') + '><div class="k-er"><button type="button" class="k-et" aria-expanded="false" aria-controls="' + uid + i + '"><span class="q">' + esc(e.title) + '</span><em class="k-eo">' + (e.done ? '<i class="k-dn">已发生</i>' : e.news ? '<i class="k-dn nw">有进展</i>' : '') + (e.when && !e.done ? '<small>' + esc(e.when) + '</small>' : '') + '<span></span></em></button>' +
+        (e.done ? fact(e, i) :
         '<div class="k-lt" role="radiogroup" aria-label="' + esc(e.title) + '的结果">' + LT.map(t => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + t + '" aria-label="' + L[tone(t)] + '结果：' + esc(e.o[1 - t]) + '"></button>').join('') + '</div></div>' +
-        '<div class="k-opt" id="' + uid + i + '" role="radiogroup" aria-label="' + esc(e.title) + '的结果（文字，由' + L.best + '至' + L.worst + '）" hidden>' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div></li>').join('') + '</ol>' +
+        (e.news ? '<div class="k-nws" hidden>' + noteOf(e.news) + '</div>' : '') +
+        '<div class="k-opt" id="' + uid + i + '" role="radiogroup" aria-label="' + esc(e.title) + '的结果（文字，由' + L.best + '至' + L.worst + '）" hidden>' + e.o.map((o, j) => '<button type="button" role="radio" aria-checked="false" data-i="' + i + '" data-t="' + T[j] + '">' + esc(o) + '</button>').join('') + '</div>') + '</li>').join('') + '</ol>' +
       '<div class="k-ra" hidden><div class="k-rab"><span>仓位</span><div class="k-alb" aria-hidden="true"></div></div><ul class="k-ral"></ul></div>' +
-      (n0 ? '<button type="button" class="k-rst" data-k="reset">回到' + L.base + '情景</button>' : '') + compass;
+      (nOpen ? '<button type="button" class="k-rst" data-k="reset">' + (nDone ? '其余事件回到' + L.base : '回到' + L.base + '情景') + '</button>' : '') + compass;
     const rv = el.querySelector('.k-rv'), rw = el.querySelector('.k-rw'), r = el.querySelector('.k-ret'), ends = el.querySelectorAll('.k-czl span'), msg = el.querySelector('.k-cmsg'), sub = el.querySelector('.k-csub'), road = el.querySelector('.k-road'), ra = el.querySelector('.k-ra'), say = el.querySelector('[data-k="say"]');
     const sum = () => pick.reduce((a, b) => a + b, 0);
     const lead = () => (m.lead && m.lead()) || { name: '', worst: m.scen.worst, base: m.scen.base, best: m.scen.best };
-    const grade = (v, t) => (t < 0 ? v.base + (v.worst - v.base) * -t : v.base + (v.best - v.base) * t);
-    const retAt = (ld, k) => grade({ worst: ld.worst.ret || 0, base: ld.base.ret || 0, best: ld.best.ret || 0 }, n0 ? k / n0 : 0);
+    const retAt = (ld, picks) => gradeOf({ worst: ld.worst.ret || 0, base: ld.base.ret || 0, best: ld.best.ret || 0 }, mixOf(ev, picks)), allOpen = t => mixOf(ev, start.map((v, i) => (fixed[i] ? v : t)));
      
     function scale(ld) {
-      const x = (m.range && m.range()) || {}, mine = [ld.worst.ret || 0, ld.base.ret || 0, ld.best.ret || 0], a = Math.min(...mine), b = Math.max(...mine);
-      return { lo: fin(x.lo) ? Math.min(a, x.lo) : a, hi: fin(x.hi) ? Math.max(b, x.hi) : b, a, b, all: x.all || '各方案', others: (x.others || []).filter(o => o && o.name && fin(o.lo) && fin(o.hi)), keys: x.keys || null };
+      const x = (m.range && m.range()) || {}, mine = [ld.worst.ret || 0, ld.base.ret || 0, ld.best.ret || 0], full = [Math.min(...mine), Math.max(...mine)];
+      
+
+      const still = v => [gradeOf(v, allOpen(-1)), gradeOf(v, allOpen(1))], reach = nDone ? still({ worst: mine[0], base: mine[1], best: mine[2] }) : full, a = Math.min(...reach), b = Math.max(...reach);
+      const others = (x.others || []).filter(o => o && o.name && fin(o.lo) && fin(o.hi)).map(o => { if (!nDone || !o.scen) return o; const y = still(o.scen); return Object.assign({}, o, { lo: Math.min(...y), hi: Math.max(...y) }); });
+      return { lo: fin(x.lo) ? Math.min(full[0], x.lo) : full[0], hi: fin(x.hi) ? Math.max(full[1], x.hi) : full[1], a, b, all: x.all || '各方案', others, keys: x.keys || null };
     }
     
 
     const cent = v => Math.round(v * 100);
     const further = (S, dir) => (dir < 0 ? S.others.filter(o => cent(o.lo) < cent(S.a)).sort((x, y) => y.lo - x.lo || x.hi - y.hi) : S.others.filter(o => cent(o.hi) > cent(S.b)).sort((x, y) => x.hi - y.hi || y.lo - x.lo))[0] || null;
      
-    function toSum(k) {
-      for (let s = sum(), i; s > k; s--) { i = pick.lastIndexOf(1); if (i < 0) i = pick.indexOf(0); if (i < 0) break; pick[i] -= 1; }
-      for (let s = sum(), i; s < k; s++) { i = pick.lastIndexOf(-1); if (i < 0) i = pick.indexOf(0); if (i < 0) break; pick[i] += 1; }
-    }
+    const down = () => { let i = lastOf(1); if (i < 0) i = firstOf(0); if (i < 0) return false; pick[i] -= 1; return true; }, up = () => { let i = lastOf(-1); if (i < 0) i = firstOf(0); if (i < 0) return false; pick[i] += 1; return true; };
+     
+    function toSum(k) { while (sum() > k && down()); while (sum() < k && up()); }
     function show(silent) {
-      const ld = lead(), s = sum(), t = n0 ? s / n0 : 0, est = v => grade(v, t);
+      const ld = lead(), s = sum(), x0 = mixOf(ev, pick), both = x0.u > 0 && x0.d > 0, est = v => gradeOf(v, x0);
       const of = k => est({ worst: ld.worst[k] || 0, base: ld.base[k] || 0, best: ld.best[k] || 0 });
-      const side = t < 0 ? 'worst' : 'best', a = Math.abs(t), end = a > 1 - 1e-9 ? side : null, mid = a < 1 - 1e-9 && a > 1e-9;
+      const t = both ? Math.sign(of('ret') - (ld.base.ret || 0)) * 1e-6 : x0.u - x0.d; 
+
+      const side = t < 0 ? 'worst' : 'best', a = Math.abs(t), end = a > 1 - 1e-9 ? side : null, mid = both || (a < 1 - 1e-9 && a > 1e-9);
       const about = v => (Math.abs(v) < 5000 ? '变动不足1万' : '约 ' + wan(v, true)); 
 
       const ret = of('ret'), pnl = of('pnl'), S = scale(ld), W = S.hi - S.lo, wide = S.others.length > 0;
       const at = v => 'calc(' + (THUMB / 2) + 'px + (100% - ' + THUMB + 'px) * ' + Math.max(0, Math.min(1, W > 0 ? (v - S.lo) / W : 0)).toFixed(4) + ')';
-      rv.className = 'k-rv' + (Math.round(ret * 100) < 0 ? ' neg' : Math.round(ret * 100) > 0 ? ' pos' : ''); rv.querySelector('small').textContent = ld.name || ''; rv.querySelector('b').textContent = pct(ret, true); rv.querySelector('em').textContent = about(pnl);
+      rv.className = 'k-rv' + (Math.round(ret * 100) < 0 ? ' neg' : Math.round(ret * 100) > 0 ? ' pos' : ''); if (nDone > nPriced) rv.querySelector('span').firstChild.nodeValue = pick.every((v, i) => v === start[i]) ? '最新估算的一季回报' : '假设的一季回报'; rv.querySelector('small').textContent = ld.name || ''; rv.querySelector('b').textContent = pct(ret, true); rv.querySelector('em').textContent = about(pnl);
       if (r) {
-        rw.hidden = !(W > 1e-6); 
+        rw.hidden = !(W > 1e-6) || !nOpen; 
 
         if (!rw.hidden) {
           const base = ld.base.ret || 0;
@@ -3624,7 +3681,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       
 
       for (const li of road.children) {
-        const i = Number(li.dataset.e), v = pick[i], eo = li.querySelector('.k-eo span');
+        const i = Number(li.dataset.e), v = fixed[i] ? ev[i].done.t : pick[i], eo = li.querySelector('.k-eo span');
         for (const b of li.querySelectorAll('[role=radio]')) { const on = Number(b.dataset.t) === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; } 
 
         if (eo.textContent !== ev[i].o[1 - v]) eo.textContent = ev[i].o[1 - v];
@@ -3632,14 +3689,17 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
       }
       const chance = id => L[id] + '情景（机会 ' + pct(m.scen[id].prob) + '）。';
-      msg.textContent = end ? '各事件均取' + L[end] + '结果，即' + chance(end)
-        : a < 1e-9 ? (pick.every(v => v === 0) ? '各事件均取' + L.base + '结果，即' + chance('base') : '有利与不利的结果各半，估算接近' + L.base + '情景。')
+      const nCount = nDone - nPriced;
+      msg.textContent = nDone ? '已发生的 ' + [nCount ? nCount + ' 项按实际结果' + (nOpen ? '' : '估算') : '', nPriced ? nPriced + ' 项已反映在市价' : ''].filter(Boolean).join('，另 ') + (nOpen ? '，其余按' + (pick.every((v, i) => fixed[i] || v === 0) ? L.base + '结果' : '所选假设') + '估算' : '') + '。'
+        : both ? '有利与不利的结果并存，按各自幅度合计。'
+        : end ? '各事件均取' + L[end] + '结果，即' + chance(end)
+        : a < 1e-9 ? '各事件均取' + L.base + '结果，即' + chance('base')
           : '介乎' + L.base + '与' + L[side] + '情景之间' + (a < 0.5 - 1e-9 ? '，较接近' + L.base : a > 0.5 + 1e-9 ? '，较接近' + L[side] : '') + '。';
       
 
-      const edge = n0 && end ? (t < 0 ? -1 : 1) : 0, nx = edge && m.onPlan && !moved ? further(S, edge) : null;
+      const edge = nOpen && s <= kLo ? -1 : nOpen && s >= kHi ? 1 : 0, nx = edge && m.onPlan && !moved ? further(S, edge) : null;
       if (nx) {
-        const worst = fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + '（机会 ' + pct(m.scen.worst.prob) + '）' : '最低 ' + pct(nx.lo, true), high = '最高 ' + pct(nx.hi, true);
+        const worst = fin(nx.worst) ? L.worst + ' ' + pct(nx.worst, true) + '（机会 ' + pct(m.scen.worst.prob) + '）' : '最低 ' + pct(nx.lo, true), high = (nDone > nPriced ? '其余事件最高可达 ' : '最高 ') + pct(nx.hi, true);
         
 
         const txt = '改为' + qn(nx), fig = edge > 0 ? high + '，' + worst : worst + '，' + high, cls = 'k-csub nx'; 
@@ -3662,9 +3722,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     }
      
     function toReturn(x) {
-      const ld = lead(); let k0 = 0, d0 = Infinity;
-      for (let k = -n0; k <= n0; k++) { const d = Math.abs(retAt(ld, k) - x); if (d < d0 - 1e-12) { d0 = d; k0 = k; } }
-      toSum(k0);
+      const ld = lead(), from = pick.slice(); let best = from, d0 = Math.abs(retAt(ld, from) - x);
+      for (const go of [down, up]) { pick = from.slice(); while (go()) { const d = Math.abs(retAt(ld, pick) - x); if (d < d0 - 1e-12) { d0 = d; best = pick.slice(); } } }
+      pick = best;
     }
     
 
@@ -3684,10 +3744,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     function step() { if (raw != null) toReturn(raw); show(); }
     on(sub, 'click', 'next', e => { const b = e.target.closest('[data-k="next"]'); if (b) { next(b.dataset.id); reveal(el); } });
     on(road, 'click', 'ev', e => {
-      const b = e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
+      const lamp = e.target.closest('.k-ltd'), b = lamp ? lamp.closest('li').querySelector('.k-et') : e.target.closest('button'); if (!b || !road.contains(b)) return; const li = b.closest('li'), i = Number(li.dataset.e);
       if (b.classList.contains('k-et')) { 
 
-        steady(b, () => { open = open === i ? -1 : i; for (const x of road.children) { const o = Number(x.dataset.e) === open; x.classList.toggle('open', o); x.querySelector('.k-opt').hidden = !o; x.querySelector('.k-et').setAttribute('aria-expanded', String(o)); } });
+        steady(b, () => { open = open === i ? -1 : i; for (const x of road.children) { const o = Number(x.dataset.e) === open; x.classList.toggle('open', o); for (const y of x.querySelectorAll('.k-opt,.k-nws')) y.hidden = !o; x.querySelector('.k-et').setAttribute('aria-expanded', String(o)); } });
       } else if (b.getAttribute('role') === 'radio') { pick[i] = Number(b.dataset.t); raw = null; moved = ''; steady(b, () => show()); }
     });
     arrows(road, '.k-lt button'); arrows(road, '.k-opt button');
@@ -3696,12 +3756,12 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
       
 
-      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: -n0, End: n0 }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(-n0, Math.min(n0, k))); show(); });
+      on(r, 'keydown', 'ret', e => { const s = sum(), k = { ArrowLeft: s - 1, ArrowDown: s - 1, ArrowRight: s + 1, ArrowUp: s + 1, PageDown: s - 1, PageUp: s + 1, Home: kLo, End: kHi }[e.key]; if (k == null) return; e.preventDefault(); raw = null; moved = ''; toSum(Math.max(kLo, Math.min(kHi, k))); show(); });
       on(r, 'change', 'reveal', () => reveal(el));
       grab(r, { down: () => { raw = null; if (moved) { moved = ''; if (say) say.textContent = ''; show(true); } }, up: () => { raw = null; show(true); } }); 
 
     }
-    const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = ev.map(() => 0); raw = null; moved = ''; steady(reset, () => show()); });
+    const reset = el.querySelector('[data-k="reset"]'); if (reset) on(reset, 'click', 'reset', () => { pick = start.slice(); raw = null; moved = ''; steady(reset, () => show()); });
     show(true);
     return { refresh: () => { if (busy) return; moved = ''; show(true); }, picks: () => pick.slice() }; 
 
@@ -3871,7 +3931,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     return { set: (key, j) => { const i = T.findIndex(t => t.key === key); if (i >= 0 && (j === null || (j >= 0 && j < T[i].options.length))) { pick[i] = j; show(true); } },   picks: () => pick.slice(), summary: () => T.map((t, i) => (pick[i] == null ? null : t.title + '：' + t.options[pick[i]].label)).filter(Boolean) };
   }
 
-  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, sink, grab, scenarioSwitch, planSlider, planTitle, planControl, roadmap, fcnAtMaturity, checklist };
+  return { CSS, style, fallbackCss, esc, wan, pct, IDS, SHORT, tween, steady, reveal, sink, grab, scenarioSwitch, planSlider, planTitle, planControl, resultOf, eventsFor, mdOf, progress, roadTexts, gradeOf, roadmap, fcnAtMaturity, checklist };
 });
 
 ;
@@ -3940,7 +4000,12 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   }
   const auth = cfg => ({ authorization: 'Bearer ' + String(cfg.token || '') });
    
-  const put = (cfg, id, blob, o = {}) => call(cfg.url, '/v1/s/' + id, { method: 'PUT', headers: Object.assign(auth(cfg), { 'content-type': 'application/octet-stream', 'x-kind': o.kind || 'r' }, o.alias ? { 'x-alias': encodeURIComponent(o.alias) } : {}), body: blob || undefined, timeout: 15000 });
+  
+
+  const keepUntil = (end, at, floor = 14) => { const now = Math.floor((at == null ? Date.now() : at) / 1000), e = /^\d{4}-\d{2}-\d{2}$/.test(String(end || '')) ? Math.floor(Date.parse(end + 'T16:00:00Z') / 1000) + 14 * 86400 : 0; return Math.max(e || 0, floor ? now + floor * 86400 : 0); };
+  const q = (until, quarter) => (until > 0 ? '?until=' + Math.floor(until) + (quarter ? '&q=' + quarter : '') : '');
+  const keep = (cfg, id, until) => call(cfg.url, '/v1/s/' + id + q(until), { method: 'POST', headers: auth(cfg), timeout: 15000 });
+  const put = (cfg, id, blob, o = {}) => call(cfg.url, '/v1/s/' + id + q(o.until, o.quarter), { method: 'PUT', headers: Object.assign(auth(cfg), { 'content-type': 'application/octet-stream', 'x-kind': o.kind || 'r' }, o.alias ? { 'x-alias': encodeURIComponent(o.alias) } : {}), body: blob || undefined, timeout: 15000 });
   const del = (cfg, id) => call(cfg.url, '/v1/s/' + id, { method: 'DELETE', headers: auth(cfg) });
   const ping = cfg => call(cfg.url, '/v1/admin/ping', { headers: auth(cfg) });
   const list = cfg => call(cfg.url, '/v1/admin/list', { headers: auth(cfg) });
@@ -3954,7 +4019,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   const newCode = () => { const r = subtle().getRandomValues(new Uint32Array(1))[0]; return String(10000000 + (r % 90000000)); }; 
 
 
-  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, put, del, ping, list, telegram, get, notify, newToken, newCode };
+  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, keepUntil, keep, put, del, ping, list, telegram, get, notify, newToken, newCode };
 });
 
 ;
@@ -4037,9 +4102,9 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   async function ticketLink(p, pack, cfg, opts = {}) {
     if (!R) throw new Error('unsupported');
     let id; try { id = R.newId(); } catch (e) { throw new Error('crypto'); }
-    const res = await R.put(cfg, id, null, { kind: 'p', alias: opts.alias || '' });
+    const until = R.keepUntil(pack.horizon && pack.horizon.end), res = await R.put(cfg, id, null, { kind: 'p', alias: opts.alias || '', until, quarter: quarterOf(pack) });
     if (!res.ok) throw new Error(res.status === 0 ? 'network' : res.status === 401 ? 'unauthorized' : res.status === 503 ? 'not-configured' : 'refused');
-    return { url: clientLink(p, pack, Object.assign({}, opts, { ticket: id })), id, expires: (res.json && res.json.expires) || 0 };
+    return { url: clientLink(p, pack, Object.assign({}, opts, { ticket: id })), id, expires: (res.json && res.json.expires) || 0, until };
   }
 
   
@@ -4172,8 +4237,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     const hold = (el, fn) => (K && K.steady && el ? K.steady(el, fn) : fn());
     if (K) {
-      rm.events = (pack.roadmap || []).filter(e => e && e.title && e.outcomes && SCN.every(id => e.outcomes[id])).slice(0, 6).map(e => ({ when: word(e.when), title: word(e.title), o: SCN.map(id => word(e.outcomes[id])) }));
-      if (rm.events.length) road = K.roadmap($('rBox'), rm); else $('road').hidden = true;
+      rm.events = (pack.roadmap || []).filter(e => e && e.title && e.outcomes && SCN.every(id => e.outcomes[id])).slice(0, 6).map(e => Object.assign({ when: word(e.when), title: word(e.title), o: SCN.map(id => word(e.outcomes[id])) }, K.resultOf(e, word)));
+      rm.events = K.eventsFor(rm.events, '9999-12-31'); 
+
+      if (rm.events.length) { road = K.roadmap($('rBox'), rm); K.roadTexts($('road'), rm.events); } else $('road').hidden = true;
       todo = K.checklist($('tBox'), { kick: '您的意向', title: '请逐项选择，客户经理会按此跟进', sendLabel: '发送试算给客户经理', onSend: () => share(),
         tasks: [{ key: 'plan', title: '是否按此方案安排', sub: '可先在上方调整条件', options: [{ label: '按本页现时的方案安排' }, { label: '希望与客户经理商讨后再决定' }, { label: '暂不安排' }] },
           { key: 'entry', title: '投入方式', options: [{ label: '一次投入', small: '即时按方案买入' }, { label: '分3个月', small: '每月四成、三成、三成' }] },
@@ -4279,7 +4346,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
     function renderRisk() {
       if (!K) return; const ALLOC_KEY = { equity: 'eq', bond: 'bd', gold: 'gd', cash: 'ca' };
-      const plan = (k, vk) => { const g = id => vk.scen.find(s => s.id === id), w = g('worst'); return { id: String(k), k, lv: vk.level, label: vk.level + '级 ' + vk.levelName, ref: k === o.willingness, worst: w.pnl, base: g('base').pnl, best: g('best').pnl, ret: w.ret, lo: Math.min(w.ret, g('base').ret, g('best').ret), hi: Math.max(w.ret, g('base').ret, g('best').ret), lines: [], alloc: vk.groups.map(x => ({ key: ALLOC_KEY[x.cls] || 'ot', label: x.label, share: x.weight })),
+      const plan = (k, vk) => { const g = id => vk.scen.find(s => s.id === id), w = g('worst'); return { id: String(k), k, lv: vk.level, label: vk.level + '级 ' + vk.levelName, ref: k === o.willingness, worst: w.pnl, base: g('base').pnl, best: g('best').pnl, ret: w.ret, scen: { worst: w.ret, base: g('base').ret, best: g('best').ret }, lo: Math.min(w.ret, g('base').ret, g('best').ret), hi: Math.max(w.ret, g('base').ret, g('best').ret), lines: [], alloc: vk.groups.map(x => ({ key: ALLOC_KEY[x.cls] || 'ot', label: x.label, share: x.weight })),
         note: vk.limit == null ? null : { ok: !!vk.withinLimit, text: '最差情景' + (vk.withinLimit ? '在' : (Math.round(-w.ret * 100) <= Math.round(vk.limit * 100) ? '略' : '') + '高于') + vk.levelName + '可承受的一季跌幅（' + pct(-vk.limit, true) + '）' + (vk.withinLimit ? '之内。' : '。') } }; };
       const all = levels.map(k => { if (k === st.w) return plan(k, v); try { return plan(k, view(build(Object.assign(inputNow(), { willingness: k })), pack, { phased: st.ph })); } catch (e) { return null; } }).filter(Boolean);
       const mine = all.find(x => x.k === st.w), plans = [];
@@ -4287,7 +4354,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
       plans.sort((a, b) => a.lv - b.lv);
       const allocKeys = []; for (const x of plans) for (const y of x.alloc) if (!allocKeys.some(z => z.key === y.key)) allocKeys.push({ key: y.key, label: y.label });
       rm.name = mine ? mine.label : ''; rm.alloc = mine ? mine.alloc : null;
-      rm.span = plans.length ? { lo: Math.min(...plans.map(x => x.lo)), hi: Math.max(...plans.map(x => x.hi)), all: '各等级', keys: allocKeys, others: plans.filter(x => x !== mine).map(x => ({ id: x.id, name: x.label, lo: x.lo, hi: x.hi, worst: x.ret })) } : null;
+      rm.span = plans.length ? { lo: Math.min(...plans.map(x => x.lo)), hi: Math.max(...plans.map(x => x.hi)), all: '各等级', keys: allocKeys, others: plans.filter(x => x !== mine).map(x => ({ id: x.id, name: x.label, lo: x.lo, hi: x.hi, worst: x.ret, scen: x.scen })) } : null;
       $('risk').hidden = !plans.length; if (!plans.length) return;
       $('kTitle').textContent = K.planTitle(plans);
       if ($('kFine')) $('kFine').textContent = (plans.length > 1 ? (K.planControl(plans) === 'slider' ? '拉杆的每一格' : '每个选项') + '是一个问卷等级的模型方案，并非任意比例。' : '') + '各等级的数字为一季的模型估算，并非实际损失或收益的上限。' + (plans.length > 1 ? '选择等级即按该等级试算，不改变您的风险评估结果。' : '');
