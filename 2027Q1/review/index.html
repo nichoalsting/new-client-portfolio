@@ -179,6 +179,7 @@ section h2+.lead{margin-top:-6px}
 .adjt th,.adjt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
 .adjt th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:600;width:44%}
 .adjt.b th:first-child{width:64%}
+.adj .ask{margin:0 0 12px}
 .adjt thead th{font-size:12.5px;font-weight:600;color:var(--muted)}
 .adjt tr.tot th,.adjt tr.tot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 html.loading #app>:not(#hero),html.loading .dock,html.loading .sum{display:none}
@@ -1566,7 +1567,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
     if (rest.length) rows.push([1, rest.length, ...BMW.map((id, i) => k2(rest.reduce((t, x) => t + x.v[i], 0)))]);
     const carry = BMW.map((id, i) => sc[id].pnl - hs.reduce((t, x) => t + x.v[i], 0));
     if (carry.some(v => Math.abs(v) >= 5000)) rows.push([F.loan > 0 ? 2 : 3, k2(F.loan > 0 ? F.loan : F.cash), ...carry.map(k2)]);
-    const LM = F.limit || null, full = [];
+    const LM = F.limit || null, full = [], ct = (r.plan && r.plan.coreTrim) || null;
     const plans = (F.rows || []).map(x => {
       const code = PLAN_CODE[x.id] || 'h', f = F.flows && F.flows[x.id];
       let flow = 0, list = 0; const asNow = F.now && BMW.every(id => Math.abs(x.S[id] - F.now.S[id]) < 1); 
@@ -1584,7 +1585,10 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
       
 
       const ab = a4.allocBuckets ? a4.allocBuckets(F, x.ref || asNow ? null : f) : null, tot = ab ? ab.ta : 0;
-      return [code, ...BMW.map(id => k2(x.S[id])), flow, tot > 0 ? ALLOC_KEYS.map(k => Math.max(0, Math.round((ab.aft[k] || 0) / tot * 1000))) : 0];
+      return [code, ...BMW.map(id => k2(x.S[id])), flow, tot > 0 ? ALLOC_KEYS.map(k => Math.max(0, Math.round((ab.aft[k] || 0) / tot * 1000))) : 0]
+        
+
+        .concat(code === 'h' && flow && ct ? [[ct.names.slice(0, 3).map(n => { const i = top.findIndex(t => t.h.name === n); return i >= 0 ? i : shortName({ name: n }); }), ct.names.length]] : []);
     });
     const notes = ((r.fcn && r.fcn.rows) || []).filter(x => x.note && x.note.maturityDate && x.outcomes && x.outcomes.base).sort((p, q) => String(p.note.maturityDate).localeCompare(String(q.note.maturityDate)));
     const fcn = notes.slice(0, MAX_FCN).map(x => {
@@ -1687,7 +1691,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
     const lim = Array.isArray(p[7]) ? { pref: int(p[7][0], 1, 5), pct: num(p[7][1], 0, 1000) / 1000 } : null;
     const few = (a, n) => a.slice(0, 2).join('、') + (n > 2 ? ' 等 ' + n + ' 项' : '');
     const lists = arr(p[13], 5), seen = new Set(), plans = arr(p[8], 5).map((x, pi) => {
-      const a = arr(x, 6), code = own(PLAN_ZH, a[0]) ? a[0] : null, v = tri(a.slice(1)), f = a[4], lines = []; let full = null;
+      const a = arr(x, 7), code = own(PLAN_ZH, a[0]) ? a[0] : null, v = tri(a.slice(1)), f = a[4], lines = []; let full = null;
       
 
       const raw = Array.isArray(a[5]) && a[5].length === ALLOC_KEYS.length ? a[5].map(t => num(t, 0, 1000) / 1000) : null, sum = raw ? raw.reduce((t, y) => t + y, 0) : 0;
@@ -1712,7 +1716,12 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
 
         }
       }
-      return Object.assign({ id: PLAN_ID[code], code, label: PLAN_ZH[code], ref: code === 'n', ret: den > 0 ? v.worst / den : 0, lines, alloc, full }, v);
+      
+
+      const cn = Array.isArray(a[6]) ? arr(a[6][0], 3).map(s => (typeof s === 'number' ? names[s] || '' : name(s))).filter(Boolean) : [], more = cn.length ? num(a[6][1], 0, 99) : 0;
+      const core = cn.length ? (cn.length > 1 ? cn.slice(0, -1).join('、') + (more > cn.length ? '、' : '及') + cn[cn.length - 1] : cn[0]) + (more > cn.length ? '等 ' + more + ' 项' : '') + '属于高流通指数核心持股，未必需要减持，本方案只供参考。' : '';
+      if (core && !full) lines.push(core);
+      return Object.assign({ id: PLAN_ID[code], code, label: PLAN_ZH[code], ref: code === 'n', ret: den > 0 ? v.worst / den : 0, lines, alloc, full, core }, v);
     }).filter(Boolean);
     
 
@@ -1893,7 +1902,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
       const sells = F.sells.map(y => row('', [esc(y.name), W(y.before), cut(y.sold), W(y.after)])).concat(F.cash > 0 ? [row('', ['现金', m.cash > 0 ? W(m.cash) : '', cut(F.cash), m.cash > 0 ? W(Math.max(0, m.cash - F.cash)) : ''])] : []);
       const sold = F.sells.reduce((t, y) => t + y.sold, 0) + F.cash, bought = F.buys.reduce((t, y) => t + y.amount, 0) + F.repay;
       const buys = F.buys.map(y => row('', [esc(y.name), '+' + W(y.amount)])).concat(F.repay > 0 ? [row('', ['偿还孖展借款', W(F.repay)])] : []);
-      box.innerHTML = '<h3>「' + esc(x.label) + '」方案的调整内容</h3>' +
+      box.innerHTML = '<h3>「' + esc(x.label) + '」方案的调整内容</h3>' + (x.core ? '<p class="ask"><b>提示</b>' + esc(x.core) + '</p>' : '') +
         (sells.length ? '<table class="adjt s"><thead><tr><th scope="col">减持</th><th scope="col">原持仓</th><th scope="col">减持</th><th scope="col">剩余</th></tr></thead><tbody>' + sells.join('') + row('tot', ['资金来源合计', '', cut(sold), '']) + '</tbody></table>' : '') +
         (buys.length ? '<table class="adjt b"><thead><tr><th scope="col">转投</th><th scope="col">金额</th></tr></thead><tbody>' + buys.join('') + row('tot', ['资金用途合计', '+' + W(bought)]) + '</tbody></table>' : '') +
         '<p class="fine">港元估算金额，未计交易成本及税费；只供讨论，并非交易指示，实际买卖以客户经理确认为准。</p>';
