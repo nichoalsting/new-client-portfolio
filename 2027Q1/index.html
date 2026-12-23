@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.94';
+  const ENGINE_VERSION = '1.12.97';
   const ISO_DAY = t => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t));
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
@@ -3960,9 +3960,20 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   const ID = /^[A-Za-z0-9_-]{16,32}$/, KEY = /^[A-Za-z0-9_-]{43}$/;
   const newId = () => b64u(subtle().getRandomValues(new Uint8Array(12)));
   const aad = id => new TextEncoder().encode('gcrm-link-1|' + id);
+  
+
+  const SECRET = /^[A-Za-z0-9_-]{21}[AQgw]$/;
+  const newSecret = () => b64u(subtle().getRandomValues(new Uint8Array(16)));
+  async function derive(secret) {
+    if (!SECRET.test(String(secret || ''))) throw new Error('sealed');
+    const c = subtle(), text = new TextEncoder(), k = await c.subtle.importKey('raw', unb64u(secret), 'HKDF', false, ['deriveBits']);
+    const part = async (label, bytes) => b64u(new Uint8Array(await c.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: text.encode('gcrm-link-2'), info: text.encode(label) }, k, bytes * 8)));
+    const [id, key] = await Promise.all([part('id', 12), part('key', 32)]); return { id, key };
+  }
    
-  async function seal(bytes, id) {
-    const c = subtle(), raw = c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
+  async function seal(bytes, id, given) {
+    if (given != null && !KEY.test(given)) throw new Error('sealed');
+    const c = subtle(), raw = given != null ? unb64u(given) : c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
     const key = await c.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']);
     const ct = new Uint8Array(await c.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(id) }, key, bytes));
     const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
@@ -3974,8 +3985,11 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const k = await c.subtle.importKey('raw', unb64u(key), { name: 'AES-GCM' }, false, ['decrypt']);
     return new Uint8Array(await c.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: aad(id) }, k, u.slice(12)));
   }
+  
+
+  function parse(hash) { const h = String(hash || ''), n = /^#?([A-Za-z0-9_-]{21}[AQgw])(?![A-Za-z0-9_-])/.exec(h); if (n) return { secret: n[1] }; const m = /(?:^|[#&])s=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(h); return m ? { id: m[1], key: m[2] } : null; }
    
-  function parse(hash) { const m = /(?:^|[#&])s=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(String(hash || '')); return m ? { id: m[1], key: m[2] } : null; }
+  const damaged = hash => !parse(hash) && (/(?:^|[#&])s=/.test(String(hash || '')) || /^#[A-Za-z0-9_-]{8,}[^=&]*$/.test(String(hash || '')));
   function ticket(hash) { const m = /(?:^|[#&])k=([A-Za-z0-9_-]{16,32})(?:&|$)/.exec(String(hash || '')); return m ? m[1] : null; }
 
    
@@ -4019,7 +4033,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   const newCode = () => { const r = subtle().getRandomValues(new Uint32Array(1))[0]; return String(10000000 + (r % 90000000)); }; 
 
 
-  return { ID, origin, b64u, unb64u, newId, seal, open, parse, ticket, call, keepUntil, keep, put, del, ping, list, telegram, get, notify, newToken, newCode };
+  return { ID, origin, b64u, unb64u, newId, newSecret, derive, seal, open, parse, damaged, ticket, call, keepUntil, keep, put, del, ping, list, telegram, get, notify, newToken, newCode };
 });
 
 ;
