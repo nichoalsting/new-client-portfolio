@@ -1310,8 +1310,8 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
     const ys = list.map((_, i) => (i + 0.5) / n * 100), X = i => (i % 2 ? 66 : 26), seg = []; let px = 46, py = -6;
     ys.concat([100]).forEach((y, i) => { const x = i < n ? X(i) : 46, c = (py + y) / 2; seg.push([px, c, x, c, x, y]); px = x; py = y; });
     let H = 0, P = null, L = 0, at = [];
-    return { ms: 4650,
-      html: '<div class="in-way"><svg aria-hidden="true"><path class="r0"/><path class="r1"/>' + list.map((_, i) => '<circle class="ring" cx="' + X(i) + '" r="0"/><circle class="nd" cx="' + X(i) + '" r="8"/>').join('') + '<circle class="halo" r="15"/><circle class="lamp" r="6"/></svg><ol>' + list.map((e, i) => '<li style="top:' + ys[i].toFixed(2) + '%"><span>' + esc(e.done ? e.done.date + ' 已发生' : e.when) + '</span><b>' + esc(e.title) + '</b></li>').join('') + '</ol></div>' + heading(['未来一季，', CN[n] + '件大事值得留意'], s.sub),
+    return { ms: s.ms || 4650,
+      html: '<div class="in-way"' + (n < 3 ? ' style="height:min(34vh,' + (130 + n * 50) + 'px)"' : '') + '><svg aria-hidden="true"><path class="r0"/><path class="r1"/>' + list.map((_, i) => '<circle class="ring" cx="' + X(i) + '" r="0"/><circle class="nd" cx="' + X(i) + '" r="8"/>').join('') + '<circle class="halo" r="15"/><circle class="lamp" r="6"/></svg><ol>' + list.map((e, i) => '<li style="top:' + ys[i].toFixed(2) + '%"><span>' + esc(e.done ? e.done.date + ' 已发生' : e.when) + '</span><b>' + esc(e.title) + '</b></li>').join('') + '</ol></div>' + heading(s.title || ['未来一季，', CN[n] + '件大事值得留意'], s.sub),
       draw(el, t) {
         rise(el.querySelector('.in-hd'), out3(part(t, 80, 600)), 16);
         const h = el.querySelector('.in-way').clientHeight; if (!h) return; const Y = y => (y * h / 100).toFixed(1);
@@ -1342,8 +1342,8 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
 
   const SPEED = 1.25; 
 
-  function playScenes(doc, scenes, done) {
-    const w = doc.defaultView, root = doc.documentElement, ov = doc.createElement('div'); ov.className = 'in-ov'; ov.tabIndex = -1; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '本页简介');
+  function playScenes(doc, scenes, done, label) {
+    const w = doc.defaultView, root = doc.documentElement, ov = doc.createElement('div'); ov.className = 'in-ov'; ov.tabIndex = -1; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', label || '本页简介');
     ov.innerHTML = '<div class="in-top"><div class="in-seg">' + scenes.map(() => '<i></i>').join('') + '</div><button type="button" class="in-skip">跳过</button></div><div class="in-track">' + scenes.map(s => '<div class="in-sc">' + s.html + '</div>').join('') + '</div>';
     doc.body.appendChild(ov); const over = root.style.overflow; root.style.overflow = 'hidden'; try { ov.focus({ preventScroll: true }); } catch (e) {   }
     const els = [...ov.querySelectorAll('.in-sc')], segs = [...ov.querySelectorAll('.in-seg i')], track = ov.querySelector('.in-track'); let i = 0, t = 0, last = null, live = true, press = null;
@@ -1420,7 +1420,14 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
 
   
 
-  const MARK = 'gcrm-intro-';
+  const MARK = 'gcrm-intro-', NEWS = '-news';
+  
+
+  function unseen(events, before) {
+    const old = (Array.isArray(before) ? before : []).filter(Array.isArray), take = f => { const i = old.findIndex(f); if (i < 0) return false; old.splice(i, 1); return true; };
+    return events.filter(e => e.done).filter(e => !take(x => x[0] === e.done.iso && x[1] === e.done.t && x[2] === e.title)).filter(e => !take(x => x[0] === e.done.iso && x[1] === e.done.t));
+  }
+  const newsScene = s => { const n = s.events.length; return roadScene({ events: s.events, sub: s.sub, title: n === 1 ? ['本季大事有新结果'] : ['本季' + CN[Math.min(n, 6)] + '件大事', '有新结果'], ms: 3750 + 625 * (n - 1) }); };
   function open(doc, o) {
     const w = doc && doc.defaultView; if (!w || !w.requestAnimationFrame || !w.matchMedia || !w.performance || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
     if (!doc.getElementById('in-style')) { const s = doc.createElement('style'); s.id = 'in-style'; s.textContent = CSS; doc.head.appendChild(s); }
@@ -1428,7 +1435,10 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
     function play() { if (busy) return false; busy = true; const off = () => { busy = false; }, list = make(), demo = () => playDemo(doc, o.demo, off); if (list.length) playScenes(doc, list, whole => (whole ? w.setTimeout(demo, 350) : off())); else demo(); return true; }
     if (o.again) { const b = doc.createElement('button'); b.type = 'button'; b.className = 'in-again'; b.textContent = '重看操作示范'; b.addEventListener('click', () => { w.scrollTo(0, 0); play(); }); o.again.appendChild(b); }
     let seen = false; try { seen = w.localStorage.getItem(MARK + o.key) === '1'; w.localStorage.setItem(MARK + o.key, '1'); } catch (e) {   }
-    if (!seen) play();
+    let fresh = []; if (o.news) try { const k = MARK + o.key + NEWS; let old = []; try { old = JSON.parse(w.localStorage.getItem(k)) || []; } catch (e) {   } fresh = unseen(o.news.events, old); if (fresh.length) w.localStorage.setItem(k, JSON.stringify([].concat(old, fresh.map(e => [e.done.iso, e.done.t, e.title])).slice(-24))); } catch (e) { fresh = []; }
+    if (!seen) play(); 
+
+    else if (fresh.length) { busy = true; playScenes(doc, [newsScene({ events: fresh, sub: o.news.sub })], () => { busy = false; }, '本季最新进展'); }
     return { play, first: !seen };
   }
   return { CSS, open, ringScene, roadScene, planScene, MARK };
@@ -2024,6 +2034,8 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
         scenes: { ring: { alloc: m.now && m.now.alloc, amount: m.total, label: '总资产', title: ['这是您的组合'], sub: m.date ? '按您 ' + ymd(m.date) + '的持仓编制' : '按您的持仓编制' },
           road: { events: ev, sub: '点选不同结果，查看对您组合的影响' },
           plans: { plans: byRisk.filter(x => !x.ref).reverse(), title: n => ['如需调整，', '有' + n + '个方案可以比较'], sub: (K.planControl(byRisk) === 'slider' ? '拖动拉杆' : '点选方案') + '，比较各方案的风险与回报', note: '图示为各方案的仓位分配，只供讨论。' } },
+        news: { events: ev.filter(e => e.done && !e.done.priced), sub: (moved ? '最新估算及' : '') + '详情，请看「本季最新进展」' }, 
+
         demo: { plan: $('pBox'), road: $('rBox'), what: '您的组合', base,
           save: () => { const plan = state.plan, stop = slider.current(), picks = todo.picks(), ro = road && road.picks(); return () => { state.plan = plan; tasks.forEach((t, i) => todo.set(t.key, picks[i])); if (stop) slider.pick(stop.id); if (road) road.restore(ro); sum(); adj(); }; } } });
     }

@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.13.2';
+  const ENGINE_VERSION = '1.13.3';
   const ISO_DAY = t => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t));
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
@@ -1964,8 +1964,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
           
 
           let amt = want, imp = Math.max(0, -trim * sumWorst(hs));
-          const freed = o.coreTrim && fund && rule.trigger === 'market' ? fund.sell.filter(x => isCore(x.h)).map(x => Object.assign({}, x, { frac: Math.min(x.frac, CORE_TRIM_MAX), core: true })) : [];
-          if (fund) { const rest = freed.length ? fund.sell.filter(x => !isCore(x.h)) : fund.sell, sell = freed.concat(dropCore(rest, kept, keptE)); if (freed.length || kept.length || keptE.length) { if (!sell.length) break; fund = Object.assign({}, fund, { sell }); amt = sell.reduce((t, x) => t + x.frac * x.h.mv, 0); imp = sell.reduce((t, x) => t + Math.max(0, -x.frac * x.h.mv * worstOf(x.h).r), 0); } }
+          const freed = o.coreTrim && fund && rule.trigger === 'market' ? fund.sell.filter(x => isCore(x.h) && x.h.model.factor === 'EQ_HK').map(x => Object.assign({}, x, { frac: Math.min(x.frac, CORE_TRIM_MAX), core: true })) : [];
+          if (fund) { const rest = freed.length ? fund.sell.filter(x => !freed.some(y => y.h === x.h)) : fund.sell, sell = freed.concat(dropCore(rest, kept, keptE)); if (freed.length || kept.length || keptE.length) { if (!sell.length) break; fund = Object.assign({}, fund, { sell }); amt = sell.reduce((t, x) => t + x.frac * x.h.mv, 0); imp = sell.reduce((t, x) => t + Math.max(0, -x.frac * x.h.mv * worstOf(x.h).r), 0); } }
           hit = { fact: (rule.label || '相關持倉') + '佔持倉市值 ' + P(share) + '（' + names(hs) + ' 等），最差情景下合共損益 ' + S(sumWorst(hs)) + '。' + (freed.length ? freed.map(x => x.h.name).filter((n, i, L) => L.indexOf(n) === i).join('、') + ' 屬高流通指數核心持股，未必需要減持；「均衡」為分散單一市場風險而減持部分，只供參考。' : '') + keptWhy(kept, keptE, '，不在減持之列。'), amount: amt, improvement: imp, weight: -sumWorst(hs), vars: { pct: P(share), names: names(hs) }, fund }; break;
         }
         case 'fcn_delivery': {
@@ -2757,7 +2757,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const within = ok(w.ret), fix = within ? null : rows.find(x => !x.ref && x.ok) || null;
     return { pref, limit, den, ret: w.ret, pnl: w.pnl, limitHkd: limit * den, within, plans: rows, fix };
   }
-  return { ENGINE_VERSION, LOSS_LIMIT_REF, lossCheck, CIES_PREFIXES, ciesRegime, ciesView, ciesStockOk, packFor, industryModelOf, isPhysicalGold, stockMove, IM, YI, yiText, EVENT_BRIEF_MAX, eventBrief, EVENT_WHEN_MAX, eventWhen, probabilityCheck, singleNameStress, singleExposures, ltKey, holdingKey, CORE_MAX_SHARE, coreStocks, coreStockOf, coreHoldings, isEtfLike, indexEtfOf, indexEtfHoldings, HK_ETF_RANGES, HK_LI_RANGES, structKey, leverageOf, isGovtName, singleNameText, dataQuality, footNote, nameScenarios, holdingImpact, impactColor, impactWidths, impactHtml, worstContext, clientKeyPoints, holdingReason, SECTOR_ZH, PRODUCT_TRIGGERS, productModel, proForma, bondPricePct, bondTerms, bondYieldDuration, estimateBond, cholesky, factorRisk, holdingExposure, riskModelFromHistory, histDate, RISK_GROUP_LABEL, LIQ_TIERS, holdingLiquidity, seededRandom, fcnMonteCarlo, adjustmentIdeas, IDEA_TRIGGERS, marketRequestCsv, evaluateFcn, FCN_OUTCOME_LABEL, fcnCell, fcnProbText, FCN_BANDS, scenarioName, scenarioTag, gicsSector, SCENARIO_IDS, CLASS_LABEL, parseCsv, toCsv, num, date, round, validatePack, parseSecurityData, normCode, classify, equityMarket, modelPosition, positionReturn, bondReturn, readPortfolio, analyzeAccount, analyze, summaryRows, SUMMARY_COLUMNS, bloombergRequestRows, bloombergRequestCsv, missingSecurityRows, missingSecurityCsv, mergeSecurityData };
+  return { ENGINE_VERSION, LOSS_LIMIT_REF, lossCheck, CIES_PREFIXES, ciesRegime, ciesView, ciesStockOk, packFor, industryModelOf, isPhysicalGold, stockMove, IM, YI, yiText, EVENT_BRIEF_MAX, eventBrief, EVENT_WHEN_MAX, eventWhen, probabilityCheck, singleNameStress, singleExposures, ltKey, holdingKey, CORE_MAX_SHARE, coreStocks, CORE_TRIM_MAX, coreStockOf, coreHoldings, isEtfLike, indexEtfOf, indexEtfHoldings, HK_ETF_RANGES, HK_LI_RANGES, structKey, leverageOf, isGovtName, singleNameText, dataQuality, footNote, nameScenarios, holdingImpact, impactColor, impactWidths, impactHtml, worstContext, clientKeyPoints, holdingReason, SECTOR_ZH, PRODUCT_TRIGGERS, productModel, proForma, bondPricePct, bondTerms, bondYieldDuration, estimateBond, cholesky, factorRisk, holdingExposure, riskModelFromHistory, histDate, RISK_GROUP_LABEL, LIQ_TIERS, holdingLiquidity, seededRandom, fcnMonteCarlo, adjustmentIdeas, IDEA_TRIGGERS, marketRequestCsv, evaluateFcn, FCN_OUTCOME_LABEL, fcnCell, fcnProbText, FCN_BANDS, scenarioName, scenarioTag, gicsSector, SCENARIO_IDS, CLASS_LABEL, parseCsv, toCsv, num, date, round, validatePack, parseSecurityData, normCode, classify, equityMarket, modelPosition, positionReturn, bondReturn, readPortfolio, analyzeAccount, analyze, summaryRows, SUMMARY_COLUMNS, bloombergRequestRows, bloombergRequestCsv, missingSecurityRows, missingSecurityCsv, mergeSecurityData };
 });
 
 ;
@@ -4148,8 +4148,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     const ys = list.map((_, i) => (i + 0.5) / n * 100), X = i => (i % 2 ? 66 : 26), seg = []; let px = 46, py = -6;
     ys.concat([100]).forEach((y, i) => { const x = i < n ? X(i) : 46, c = (py + y) / 2; seg.push([px, c, x, c, x, y]); px = x; py = y; });
     let H = 0, P = null, L = 0, at = [];
-    return { ms: 4650,
-      html: '<div class="in-way"><svg aria-hidden="true"><path class="r0"/><path class="r1"/>' + list.map((_, i) => '<circle class="ring" cx="' + X(i) + '" r="0"/><circle class="nd" cx="' + X(i) + '" r="8"/>').join('') + '<circle class="halo" r="15"/><circle class="lamp" r="6"/></svg><ol>' + list.map((e, i) => '<li style="top:' + ys[i].toFixed(2) + '%"><span>' + esc(e.done ? e.done.date + ' 已发生' : e.when) + '</span><b>' + esc(e.title) + '</b></li>').join('') + '</ol></div>' + heading(['未来一季，', CN[n] + '件大事值得留意'], s.sub),
+    return { ms: s.ms || 4650,
+      html: '<div class="in-way"' + (n < 3 ? ' style="height:min(34vh,' + (130 + n * 50) + 'px)"' : '') + '><svg aria-hidden="true"><path class="r0"/><path class="r1"/>' + list.map((_, i) => '<circle class="ring" cx="' + X(i) + '" r="0"/><circle class="nd" cx="' + X(i) + '" r="8"/>').join('') + '<circle class="halo" r="15"/><circle class="lamp" r="6"/></svg><ol>' + list.map((e, i) => '<li style="top:' + ys[i].toFixed(2) + '%"><span>' + esc(e.done ? e.done.date + ' 已发生' : e.when) + '</span><b>' + esc(e.title) + '</b></li>').join('') + '</ol></div>' + heading(s.title || ['未来一季，', CN[n] + '件大事值得留意'], s.sub),
       draw(el, t) {
         rise(el.querySelector('.in-hd'), out3(part(t, 80, 600)), 16);
         const h = el.querySelector('.in-way').clientHeight; if (!h) return; const Y = y => (y * h / 100).toFixed(1);
@@ -4180,8 +4180,8 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   const SPEED = 1.25; 
 
-  function playScenes(doc, scenes, done) {
-    const w = doc.defaultView, root = doc.documentElement, ov = doc.createElement('div'); ov.className = 'in-ov'; ov.tabIndex = -1; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '本页简介');
+  function playScenes(doc, scenes, done, label) {
+    const w = doc.defaultView, root = doc.documentElement, ov = doc.createElement('div'); ov.className = 'in-ov'; ov.tabIndex = -1; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', label || '本页简介');
     ov.innerHTML = '<div class="in-top"><div class="in-seg">' + scenes.map(() => '<i></i>').join('') + '</div><button type="button" class="in-skip">跳过</button></div><div class="in-track">' + scenes.map(s => '<div class="in-sc">' + s.html + '</div>').join('') + '</div>';
     doc.body.appendChild(ov); const over = root.style.overflow; root.style.overflow = 'hidden'; try { ov.focus({ preventScroll: true }); } catch (e) {   }
     const els = [...ov.querySelectorAll('.in-sc')], segs = [...ov.querySelectorAll('.in-seg i')], track = ov.querySelector('.in-track'); let i = 0, t = 0, last = null, live = true, press = null;
@@ -4258,7 +4258,14 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
 
   
 
-  const MARK = 'gcrm-intro-';
+  const MARK = 'gcrm-intro-', NEWS = '-news';
+  
+
+  function unseen(events, before) {
+    const old = (Array.isArray(before) ? before : []).filter(Array.isArray), take = f => { const i = old.findIndex(f); if (i < 0) return false; old.splice(i, 1); return true; };
+    return events.filter(e => e.done).filter(e => !take(x => x[0] === e.done.iso && x[1] === e.done.t && x[2] === e.title)).filter(e => !take(x => x[0] === e.done.iso && x[1] === e.done.t));
+  }
+  const newsScene = s => { const n = s.events.length; return roadScene({ events: s.events, sub: s.sub, title: n === 1 ? ['本季大事有新结果'] : ['本季' + CN[Math.min(n, 6)] + '件大事', '有新结果'], ms: 3750 + 625 * (n - 1) }); };
   function open(doc, o) {
     const w = doc && doc.defaultView; if (!w || !w.requestAnimationFrame || !w.matchMedia || !w.performance || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
     if (!doc.getElementById('in-style')) { const s = doc.createElement('style'); s.id = 'in-style'; s.textContent = CSS; doc.head.appendChild(s); }
@@ -4266,7 +4273,10 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
     function play() { if (busy) return false; busy = true; const off = () => { busy = false; }, list = make(), demo = () => playDemo(doc, o.demo, off); if (list.length) playScenes(doc, list, whole => (whole ? w.setTimeout(demo, 350) : off())); else demo(); return true; }
     if (o.again) { const b = doc.createElement('button'); b.type = 'button'; b.className = 'in-again'; b.textContent = '重看操作示范'; b.addEventListener('click', () => { w.scrollTo(0, 0); play(); }); o.again.appendChild(b); }
     let seen = false; try { seen = w.localStorage.getItem(MARK + o.key) === '1'; w.localStorage.setItem(MARK + o.key, '1'); } catch (e) {   }
-    if (!seen) play();
+    let fresh = []; if (o.news) try { const k = MARK + o.key + NEWS; let old = []; try { old = JSON.parse(w.localStorage.getItem(k)) || []; } catch (e) {   } fresh = unseen(o.news.events, old); if (fresh.length) w.localStorage.setItem(k, JSON.stringify([].concat(old, fresh.map(e => [e.done.iso, e.done.t, e.title])).slice(-24))); } catch (e) { fresh = []; }
+    if (!seen) play(); 
+
+    else if (fresh.length) { busy = true; playScenes(doc, [newsScene({ events: fresh, sub: o.news.sub })], () => { busy = false; }, '本季最新进展'); }
     return { play, first: !seen };
   }
   return { CSS, open, ringScene, roadScene, planScene, MARK };
