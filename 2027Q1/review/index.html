@@ -1309,7 +1309,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
     const ys = list.map((_, i) => (i + 0.5) / n * 100), X = i => (i % 2 ? 66 : 26), seg = []; let px = 46, py = -6;
     ys.concat([100]).forEach((y, i) => { const x = i < n ? X(i) : 46, c = (py + y) / 2; seg.push([px, c, x, c, x, y]); px = x; py = y; });
     let H = 0, P = null, L = 0, at = [];
-    return { ms: 3400,
+    return { ms: 4650,
       html: '<div class="in-way"><svg aria-hidden="true"><path class="r0"/><path class="r1"/>' + list.map((_, i) => '<circle class="ring" cx="' + X(i) + '" r="0"/><circle class="nd" cx="' + X(i) + '" r="8"/>').join('') + '<circle class="halo" r="15"/><circle class="lamp" r="6"/></svg><ol>' + list.map((e, i) => '<li style="top:' + ys[i].toFixed(2) + '%"><span>' + esc(e.done ? e.done.date + ' 已发生' : e.when) + '</span><b>' + esc(e.title) + '</b></li>').join('') + '</ol></div>' + heading(['未来一季，', CN[n] + '件大事值得留意'], s.sub),
       draw(el, t) {
         rise(el.querySelector('.in-hd'), out3(part(t, 80, 600)), 16);
@@ -1330,7 +1330,7 @@ window.GcrmReviewData={"info":{"news":null,"packId":"2027Q1-web-20261223b","asOf
 
     const list = (s.plans || []).map(p => ({ label: p.label, alloc: shown(p.alloc) })).filter(p => p.alloc.length).slice(0, 4), n = list.length; if (!n) return null;
     const keys = []; for (const p of list) for (const x of p.alloc) if (!keys.some(k => k.key === x.key)) keys.push(x); keys.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
-    return { ms: 3400,
+    return { ms: 4650,
       html: '<div><div class="in-cols" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + list.map(p => '<div class="in-col"><div class="in-st"><div>' + p.alloc.map(x => '<i style="background:' + COLOR[x.key] + ';flex:' + x.share.toFixed(3) + ' 1 0">' + (x.share >= 0.1 ? pct(x.share) : '') + '</i>').join('') + '</div></div><b>' + esc(p.label) + '</b></div>').join('') + '</div><ul class="in-keys" style="margin-top:16px">' + keys.map(x => '<li>' + dot(x.key) + esc(x.label) + '</li>').join('') + '</ul></div>' +
         heading(s.title(CN[n]), s.sub) + '<p class="in-note">' + esc(s.note) + '</p>',
       draw(el, t) {
