@@ -531,7 +531,7 @@ body.adjusted .sum>div::before{content:"试算";flex-shrink:0;font-size:12px;fon
   else root.GcrmScenarioCore = factory(root.GcrmOutlook, root.GcrmIndustryModel);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (outlookCore, IM) {
   'use strict';
-  const ENGINE_VERSION = '1.12.96';
+  const ENGINE_VERSION = '1.12.97';
   const ISO_DAY = t => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t));
   const SCENARIO_IDS = ['best', 'base', 'worst'];
   const str = v => v == null ? '' : String(v).trim();
